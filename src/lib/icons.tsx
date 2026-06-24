@@ -1,0 +1,86 @@
+import type { ComponentType } from 'react';
+import Svg, { Ellipse, Path } from 'react-native-svg';
+import {
+  Bell,
+  Bone,
+  Brain,
+  Calendar,
+  CalendarPlus,
+  Camera,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheckBig,
+  Ellipsis,
+  FileText,
+  Heart,
+  House,
+  LogOut,
+  MessageCircle,
+  Pencil,
+  Phone,
+  Plus,
+  Scale,
+  Send,
+  Settings,
+  ShieldCheck,
+  ShieldPlus,
+  Star,
+  Stethoscope,
+  Syringe,
+  Pill,
+  User,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react-native';
+import { colors } from './theme';
+
+export type IconProps = { size?: number; color?: string; strokeWidth?: number };
+
+// The brand paw — the prototype's exact shape, kept as bespoke SVG.
+export function Paw({ size = 22, color = colors.gold }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Ellipse cx="6.5" cy="12" rx="1.7" ry="2.3" />
+      <Ellipse cx="10" cy="9" rx="1.7" ry="2.5" />
+      <Ellipse cx="14" cy="9" rx="1.7" ry="2.5" />
+      <Ellipse cx="17.5" cy="12" rx="1.7" ry="2.3" />
+      <Path d="M12 13c-2.6 0-4.7 2-4.7 4 0 1.4 1.2 2.1 2.5 2.1.9 0 1.4-.4 2.2-.4s1.3.4 2.2.4c1.3 0 2.5-.7 2.5-2.1 0-2-2.1-4-4.7-4Z" />
+    </Svg>
+  );
+}
+
+export {
+  Bell, Bone, Calendar, CalendarPlus, Camera, Check, ChevronDown, ChevronLeft,
+  ChevronRight, CircleCheckBig, Ellipsis, FileText, Heart, House, LogOut,
+  MessageCircle, Pencil, Phone, Plus, Scale, Send, Settings, ShieldPlus, Star,
+  Stethoscope, User, X,
+};
+
+type IconCmp = ComponentType<IconProps>;
+
+// service.icon → component
+export const ServiceIconMap: Record<string, IconCmp> = {
+  heart: Heart,
+  shield: ShieldPlus,
+  cross: Stethoscope,
+  paw: Paw,
+  brain: Brain,
+  bowl: UtensilsCrossed,
+};
+
+// care_event.icon → component
+export const CareIconMap: Record<string, IconCmp> = {
+  shieldcheck: ShieldCheck,
+  syringe: Syringe,
+  pill: Pill,
+  star: Star,
+};
+
+// reminder.icon → component
+export const ReminderIconMap: Record<string, IconCmp> = {
+  shield: ShieldPlus,
+  heart: Heart,
+  calendar: Calendar,
+};

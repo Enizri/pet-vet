@@ -1,0 +1,191 @@
+import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import { Alert, Pressable, RefreshControl, Text, View } from 'react-native';
+import { Badge } from '../../components/Badge';
+import { Card } from '../../components/Card';
+import { IconChip } from '../../components/IconChip';
+import { Screen } from '../../components/Screen';
+import { Loading } from '../../components/Loading';
+import { getPrimaryPet, getProfile, listAppointments, listCareEvents } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import { ageString, formatApptDateTime, formatLongDate } from '../../lib/format';
+import { CalendarPlus, FileText, House, Paw, Phone } from '../../lib/icons';
+import { colors, fonts, radius } from '../../lib/theme';
+import type { Appointment, Pet, Profile } from '../../lib/types';
+import { useLoad } from '../../lib/useLoad';
+
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+type HomeData = {
+  profile: Profile | null;
+  pet: Pet | null;
+  nextAppt: Appointment | null;
+  vaccineCount: number;
+};
+
+export default function Home() {
+  const router = useRouter();
+  const { user } = useAuth();
+
+  const { data, loading, reload } = useLoad<HomeData>(async () => {
+    const [profile, pet, appts] = await Promise.all([
+      getProfile(user!.id),
+      getPrimaryPet(),
+      listAppointments(),
+    ]);
+    const now = Date.now();
+    const nextAppt =
+      appts.find((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now) ?? null;
+    const events = pet ? await listCareEvents(pet.id) : [];
+    const vaccineCount = events.filter((e) => e.type === 'vaccine').length;
+    return { profile, pet, nextAppt, vaccineCount };
+  });
+
+  if (loading && !data) return <Loading />;
+
+  const firstName = data?.profile?.full_name?.trim().split(/\s+/)[0] || 'there';
+  const pet = data?.pet ?? null;
+  const nextAppt = data?.nextAppt ?? null;
+
+  return (
+    <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.gold} />}>
+      {/* greeting */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 6 }}>
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 28, lineHeight: 31, color: colors.ink }}>
+            {greeting()},{'\n'}
+            {firstName}
+            {pet ? ` & ${pet.name}` : ''}
+          </Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 9, lineHeight: 18 }}>
+            We're here for every step of your pet's wellness.
+          </Text>
+        </View>
+        <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.cardAlt, alignItems: 'center', justifyContent: 'center' }}>
+          {data?.profile?.avatar_url ? (
+            <Image source={{ uri: data.profile.avatar_url }} style={{ width: 46, height: 46, borderRadius: 23 }} />
+          ) : (
+            <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.goldDeep }}>
+              {firstName[0]?.toUpperCase()}
+            </Text>
+          )}
+        </View>
+      </View>
+
+      {/* pet hero or add-pet CTA */}
+      {pet ? (
+        <Pressable
+          onPress={() => router.push(`/pet/${pet.id}`)}
+          style={{ marginTop: 18, borderRadius: 24, overflow: 'hidden', height: 234, backgroundColor: colors.cardAlt }}>
+          {pet.photo_url ? (
+            <Image source={{ uri: pet.photo_url }} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" />
+          ) : (
+            <View style={{ position: 'absolute', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+              <Paw size={64} color={colors.sand} />
+            </View>
+          )}
+          <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(20,18,12,0.28)' }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, backgroundColor: 'rgba(20,18,12,0.55)' }} />
+          <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18 }}>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 34, color: '#fff' }}>{pet.name}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: 'rgba(255,255,255,0.86)', marginTop: 4 }}>
+              {[pet.breed, ageString(pet.birthdate)].filter(Boolean).join(' • ')}
+            </Text>
+            <View style={{ marginTop: 12, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(20,18,12,0.5)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', paddingVertical: 9, paddingHorizontal: 16, borderRadius: 30 }}>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.cream }}>VIEW PROFILE</Text>
+            </View>
+          </View>
+        </Pressable>
+      ) : (
+        <Pressable onPress={() => router.push('/pet/new')} style={{ marginTop: 18 }}>
+          <Card style={{ alignItems: 'center', paddingVertical: 30, gap: 10 }}>
+            <IconChip size={56} rounded={18}><Paw size={28} color={colors.gold} /></IconChip>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: colors.ink }}>Add your pet</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>
+              Set up a profile to see their care at a glance.
+            </Text>
+          </Card>
+        </Pressable>
+      )}
+
+      {/* upcoming visit */}
+      <Card style={{ marginTop: 16 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>Upcoming</Text>
+          <CalendarPlus size={19} color={colors.gold} strokeWidth={1.7} />
+        </View>
+        {nextAppt ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, backgroundColor: colors.field, borderWidth: 1, borderColor: colors.borderAlt, borderRadius: radius.lg, padding: 12 }}>
+            <IconChip><House size={19} color={colors.gold} strokeWidth={1.7} /></IconChip>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{nextAppt.service_name}</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted, marginTop: 3 }}>{formatApptDateTime(nextAppt.scheduled_at)}</Text>
+              {nextAppt.vet_name ? <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted }}>with {nextAppt.vet_name}</Text> : null}
+            </View>
+            <Badge label="Scheduled" tone="scheduled" />
+          </View>
+        ) : (
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 12 }}>
+            No upcoming visits. Book one below.
+          </Text>
+        )}
+      </Card>
+
+      {/* care summary */}
+      {pet ? (
+        <Card style={{ marginTop: 14 }}>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink, marginBottom: 14 }}>Care Summary</Text>
+          <View style={{ flexDirection: 'row' }}>
+            <SummaryCell value={data && data.vaccineCount > 0 ? 'Current' : '—'} label="Vaccines" />
+            <SummaryCell value="Excellent" label="Health" />
+            <SummaryCell value={nextAppt ? formatLongDate(nextAppt.scheduled_at).split(',')[0] : '—'} label="Next Visit" />
+            {/* ponytail: wellness score is post-MVP analytics — shown static, not computed */}
+            <SummaryCell value="96%" label="Wellness" last />
+          </View>
+        </Card>
+      ) : null}
+
+      {/* quick actions */}
+      <View style={{ flexDirection: 'row', gap: 11, marginTop: 14 }}>
+        <QuickAction label={'Book\nAppointment'} onPress={() => router.push('/(tabs)/appointments')}>
+          <CalendarPlus size={21} color={colors.gold} strokeWidth={1.6} />
+        </QuickAction>
+        <QuickAction
+          label={'Consultation\nCall'}
+          onPress={() => Alert.alert('Consultation Call', 'Video & voice calls are coming soon. For now, message your care team.')}>
+          <Phone size={21} color={colors.gold} strokeWidth={1.6} />
+        </QuickAction>
+        <QuickAction label={'Health\nRecords'} onPress={() => router.push('/(tabs)/pets')}>
+          <FileText size={21} color={colors.gold} strokeWidth={1.6} />
+        </QuickAction>
+      </View>
+    </Screen>
+  );
+}
+
+function SummaryCell({ value, label, last }: { value: string; label: string; last?: boolean }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', borderRightWidth: last ? 0 : 1, borderRightColor: colors.borderAlt, paddingHorizontal: 2 }}>
+      <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      <Text style={{ fontFamily: fonts.sans, fontSize: 9.5, color: colors.muted2, marginTop: 4 }}>{label}</Text>
+    </View>
+  );
+}
+
+function QuickAction({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{ flex: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.xl, paddingVertical: 16, paddingHorizontal: 6, alignItems: 'center', gap: 10 }}>
+      <IconChip><>{children}</></IconChip>
+      <Text style={{ fontFamily: fonts.sansMed, fontSize: 11, color: colors.ink, textAlign: 'center', lineHeight: 14 }}>{label}</Text>
+    </Pressable>
+  );
+}

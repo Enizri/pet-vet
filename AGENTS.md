@@ -1,0 +1,89 @@
+# AGENTS.md
+
+Working guide for AI agents (Claude Code, Cursor, Codex) in this repo.
+`CLAUDE.md` points here; this is the canonical instruction file.
+
+## What this is
+
+**Preferred Paws** — a concierge veterinary care app. React Native + Expo
+(TypeScript) client talking **directly** to Supabase (Postgres + Auth +
+Storage). **No backend server.** Postgres Row-Level Security is the whole
+authorization layer.
+
+- Product vision & MVP scope → [`VISION.md`](VISION.md)
+- System design & data flow → [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- Setup (Supabase + app) → [`README.md`](README.md)
+
+## Stack
+
+Expo SDK 56 · React 19 · React Native 0.85 · expo-router (file routes, typed) ·
+`@supabase/supabase-js` · TypeScript `strict`. Fonts: Cormorant Garamond +
+Mulish. Icons: lucide-react-native.
+
+## Commands
+
+```bash
+npm run typecheck   # tsc --noEmit  — run before declaring done
+npm run lint        # expo lint
+npm start           # expo start  (npm run ios | android | web)
+```
+
+There is no test suite. `typecheck` is the gate.
+
+## Repo map
+
+```
+src/
+  app/            expo-router routes
+    (auth)/       login, signup
+    (tabs)/       home, pets, appointments, messages, more + custom TabBar
+    pet/[id].tsx  pet create/edit (id="new" creates) with photo upload
+    _layout.tsx   fonts + AuthProvider + Stack + splash gate
+  components/     presentational UI (Card, Badge, Button, Screen, TabBar, …)
+  lib/            supabase client, auth context, api (CRUD), useLoad, theme, icons, types, services, format
+supabase/
+  migrations/0001_init.sql   schema + RLS + handle_new_user trigger + storage bucket
+  seed.sql                   demo data (looks up demo user by email)
+```
+
+## Rules — follow these
+
+1. **Data access goes through `src/lib/api.ts`.** Only `lib/` imports
+   `supabase-js`. Screens import from `lib/api`, never the client directly.
+2. **Never send `owner_id`.** It defaults to `auth.uid()` in SQL; the RLS policy
+   `owner_id = auth.uid()` enforces ownership. Don't add app-side authz — there's
+   no server; SQL policies *are* the boundary.
+3. **Schema and types move together.** `supabase/migrations/0001_init.sql` and
+   `src/lib/types.ts` mirror each other by hand — change both. Keep migrations
+   re-runnable (guard tables, drop policies before recreate).
+4. **Load data with `useLoad`** (`src/lib/useLoad.ts`) — refetch-on-focus. No
+   realtime, no global store. Use `setData` for optimistic updates.
+5. **Style from theme tokens** (`src/lib/theme.ts`): `colors`, `fonts`,
+   `radius`, `sp()`. No new styling deps, no hardcoded hex/font names.
+6. **Icons via the maps** in `src/lib/icons.tsx` (`ServiceIconMap`,
+   `CareIconMap`, `ReminderIconMap`). Add the icon there, not inline.
+7. **Components stay presentational.** Data fetching lives in screens.
+8. **Stay in MVP scope** (`VISION.md` §6). Deferred features (realtime, voice,
+   multi-pet, billing, push) stay deferred unless asked.
+9. **Be lazy on purpose.** Mark deliberate simplifications with a `ponytail:`
+   comment naming the seam. Don't add abstractions, deps, or scaffolding for a
+   need that isn't here yet.
+
+## Conventions
+
+- Path alias `@/*` → `src/*` (tsconfig); relative imports are also used — match
+  the file you're editing.
+- Env vars are `EXPO_PUBLIC_*` (public by design; RLS protects data). Read from
+  `process.env` in `src/lib/supabase.ts`.
+- Static product data (service menu, canned replies) lives in
+  `src/lib/services.ts`, not the DB.
+- Dates/age/duration → helpers in `src/lib/format.ts`.
+
+## Known shortcuts (don't "fix" without intent)
+
+- **Canned care-team replies** (`services.ts`) stand in for a vet client; chat is
+  optimistic-append + refetch, not realtime.
+- **Service menu is a code constant**; appointments store `service_name`/`price`
+  as text.
+- **Wellness score is static** ("96%") — post-MVP analytics.
+- **Session in AsyncStorage**, not SecureStore (session JSON > 2 KB limit).

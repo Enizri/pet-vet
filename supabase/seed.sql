@@ -1,0 +1,58 @@
+-- Preferred Paws — demo seed data.
+-- Prereq: create the demo user first (Auth → Users → Add user):
+--   email: demo@preferredpaws.app   (set any password)
+-- Then run this file. Re-runnable: it clears the demo user's data and re-inserts.
+-- Dates are relative to now() so the demo always looks current.
+
+do $$
+declare
+  uid uuid;
+  luna_id uuid;
+begin
+  select id into uid from auth.users where email = 'demo@preferredpaws.app';
+  if uid is null then
+    raise exception 'Demo user demo@preferredpaws.app not found. Create it in Auth → Users first.';
+  end if;
+
+  -- clean slate for the demo account
+  delete from public.appointments where owner_id = uid;
+  delete from public.reminders    where owner_id = uid;
+  delete from public.messages     where owner_id = uid;
+  delete from public.pets         where owner_id = uid;  -- cascades care_events + reminders
+
+  update public.profiles set full_name = 'Alex Morgan' where id = uid;
+
+  -- Luna ------------------------------------------------------------------------
+  insert into public.pets (owner_id, name, species, breed, sex, spayed, birthdate,
+                           weight_lbs, allergies, medical_notes, photo_url, is_primary)
+  values (uid, 'Luna', 'Dog', 'Golden Retriever', 'Female', true,
+          (current_date - interval '3 years')::date, 62,
+          array['Chicken', 'Pollen'],
+          'Mild seasonal skin sensitivity. Otherwise healthy and active.',
+          'https://images.unsplash.com/photo-1552053831-71594a27632d?w=800&q=80', true)
+  returning id into luna_id;
+
+  -- care timeline (matches prototype) -------------------------------------------
+  insert into public.care_events (owner_id, pet_id, type, title, subtitle, icon, occurred_at) values
+    (uid, luna_id, 'visit',     'Wellness Check',           'Routine exam • All good!', 'shieldcheck', (current_date - interval '1 month')::date),
+    (uid, luna_id, 'vaccine',   'Rabies Vaccine',           '1-Year Vaccination',       'syringe',     (current_date - interval '1 month')::date),
+    (uid, luna_id, 'treatment', 'Heartworm Prevention',     'Monthly Chewable',         'pill',        (current_date - interval '6 weeks')::date),
+    (uid, luna_id, 'treatment', 'Skin Treatment Follow-Up', 'Topical Care',             'star',        (current_date - interval '7 weeks')::date);
+
+  -- appointments ----------------------------------------------------------------
+  insert into public.appointments (owner_id, pet_id, service_name, price, visit_type, scheduled_at, vet_name, status) values
+    (uid, luna_id, 'Wellness Check',       '$250', 'In-Clinic', now() + interval '5 days',  'Dr. Sophia Harper', 'scheduled'),
+    (uid, luna_id, 'Vaccine & Prevention', '$275', 'In-Clinic', now() - interval '6 weeks', 'Dr. Sophia Harper', 'completed');
+
+  -- care-team message thread ----------------------------------------------------
+  insert into public.messages (owner_id, sender, body, created_at) values
+    (uid, 'care_team', 'Hi Alex! 🐾 This is the Preferred Paws care team. We''re here whenever you need us — how is Luna doing today?', now() - interval '2 days'),
+    (uid, 'owner',     'She''s doing great, thank you! Just a little itchy lately.', now() - interval '2 days' + interval '6 minutes'),
+    (uid, 'care_team', 'Thanks for letting us know — it may be seasonal with the pollen. Keep an eye on it and we''ll take a closer look at her next visit. 💛', now() - interval '2 days' + interval '9 minutes');
+
+  -- reminders -------------------------------------------------------------------
+  insert into public.reminders (owner_id, pet_id, type, title, subtitle, icon, due_at, status) values
+    (uid, luna_id, 'vaccine',    'Rabies Vaccine',       'Luna • Vaccination', 'shield',   now() + interval '21 days', 'upcoming'),
+    (uid, luna_id, 'medication', 'Heartworm Prevention', 'Luna • Medication',  'heart',    now() + interval '26 days', 'upcoming'),
+    (uid, luna_id, 'appointment','Wellness Check',       'Luna • Checkup',     'calendar', now() + interval '63 days', 'upcoming');
+end $$;

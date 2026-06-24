@@ -1,0 +1,125 @@
+import { useState } from 'react';
+import { Alert, Pressable, RefreshControl, Switch, Text, View } from 'react-native';
+import { Badge } from '../../components/Badge';
+import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
+import { IconChip } from '../../components/IconChip';
+import { Loading } from '../../components/Loading';
+import { Screen } from '../../components/Screen';
+import { CircleButton, ScreenHeader } from '../../components/ScreenHeader';
+import { SegmentedControl } from '../../components/SegmentedControl';
+import { getProfile, listReminders } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import { dueLabel } from '../../lib/format';
+import { Bell, ChevronRight, FileText, LogOut, Paw, ReminderIconMap, Settings, User } from '../../lib/icons';
+import { colors, fonts } from '../../lib/theme';
+import type { Profile, Reminder } from '../../lib/types';
+import { useLoad } from '../../lib/useLoad';
+
+export default function More() {
+  const { user, signOut } = useAuth();
+  const { data, loading, reload } = useLoad<{ reminders: Reminder[]; profile: Profile | null }>(async () => {
+    const [reminders, profile] = await Promise.all([listReminders(), getProfile(user!.id)]);
+    return { reminders, profile };
+  });
+  const [view, setView] = useState('Reminders');
+  const [notif, setNotif] = useState(true);
+
+  if (loading && !data) return <Loading />;
+
+  const reminders = (data?.reminders ?? []).filter((r) => r.status === 'upcoming');
+  const profile = data?.profile ?? null;
+
+  function confirmSignOut() {
+    Alert.alert('Sign out', 'Sign out of Preferred Paws?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
+    ]);
+  }
+
+  return (
+    <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.gold} />}>
+      <ScreenHeader title="More" right={<CircleButton><Bell size={17} color={colors.gold} strokeWidth={1.6} /></CircleButton>} />
+
+      <SegmentedControl segments={['Reminders', 'Treatment Plans']} value={view} onChange={setView} dark={false} />
+
+      {view === 'Reminders' ? (
+        <View style={{ marginTop: 18 }}>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Upcoming</Text>
+          <View style={{ gap: 10, marginTop: 12 }}>
+            {reminders.length === 0 ? (
+              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>No reminders yet.</Text>
+            ) : (
+              reminders.map((r) => {
+                const Icon = ReminderIconMap[r.icon] ?? ReminderIconMap.calendar;
+                return (
+                  <Card key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 13 }}>
+                    <IconChip size={40} rounded={12}><Icon size={19} color={colors.goldDeep} strokeWidth={1.6} /></IconChip>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{r.title}</Text>
+                      {r.subtitle ? <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.muted, marginTop: 2 }}>{r.subtitle}</Text> : null}
+                    </View>
+                    <Badge label={dueLabel(r.due_at)} />
+                  </Card>
+                );
+              })
+            )}
+          </View>
+
+          <Card style={{ marginTop: 16, backgroundColor: '#EFE7D5', borderColor: colors.borderSoft, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: fonts.serifItalic, fontSize: 15, color: '#5E5645' }}>Never miss a moment of care.</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted, marginTop: 3, lineHeight: 16 }}>
+                We'll gently remind you so your pet stays happy and healthy.
+              </Text>
+            </View>
+            <Paw size={34} color={colors.sand} />
+          </Card>
+        </View>
+      ) : (
+        <Card style={{ marginTop: 18, alignItems: 'center', paddingVertical: 34, gap: 10 }}>
+          <IconChip size={52} rounded={16}><FileText size={24} color={colors.gold} strokeWidth={1.5} /></IconChip>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>Treatment plans</Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>Coming soon — your vet's care plans will live here.</Text>
+        </Card>
+      )}
+
+      {/* account / settings */}
+      <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink, marginTop: 24, marginBottom: 12 }}>Account</Text>
+      <Card style={{ paddingVertical: 4 }}>
+        <SettingRow icon={<User size={18} color={colors.gold} strokeWidth={1.7} />} label={profile?.full_name || 'Your profile'} sub={user?.email ?? undefined} />
+        <Divider />
+        <SettingRow
+          icon={<Bell size={18} color={colors.gold} strokeWidth={1.7} />}
+          label="Notifications"
+          right={<Switch value={notif} onValueChange={setNotif} trackColor={{ true: colors.forest, false: colors.borderSoft }} thumbColor={colors.white} />}
+        />
+        <Divider />
+        <SettingRow icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />} label="Help & Support" chevron />
+      </Card>
+
+      <Button label="Sign Out" variant="secondary" onPress={confirmSignOut} style={{ marginTop: 16 }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 16 }}>
+        <LogOut size={13} color={colors.muted2} strokeWidth={1.7} />
+        <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>Preferred Paws • v1.0</Text>
+      </View>
+    </Screen>
+  );
+}
+
+function SettingRow({ icon, label, sub, right, chevron }: { icon: React.ReactNode; label: string; sub?: string; right?: React.ReactNode; chevron?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 14, paddingHorizontal: 12 }}>
+      <IconChip size={36} rounded={11}>{icon}</IconChip>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.sansMed, fontSize: 13.5, color: colors.ink }}>{label}</Text>
+        {sub ? <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted, marginTop: 1 }}>{sub}</Text> : null}
+      </View>
+      {right ?? (chevron ? <ChevronRight size={17} color={colors.muted2} strokeWidth={1.9} /> : null)}
+    </View>
+  );
+}
+
+function Divider() {
+  return <View style={{ height: 1, backgroundColor: colors.borderAlt, marginHorizontal: 12 }} />;
+}
