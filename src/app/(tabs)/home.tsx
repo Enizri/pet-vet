@@ -26,7 +26,7 @@ type HomeData = {
   profile: Profile | null;
   pet: Pet | null;
   nextAppt: Appointment | null;
-  vaccineCount: number;
+  hasVaccines: boolean;
 };
 
 export default function Home() {
@@ -42,9 +42,11 @@ export default function Home() {
     const now = Date.now();
     const nextAppt =
       appts.find((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now) ?? null;
+    // ponytail: full events fetch for one summary cell — a head-count query
+    // isn't worth an api fn until this list grows.
     const events = pet ? await listCareEvents(pet.id) : [];
-    const vaccineCount = events.filter((e) => e.type === 'vaccine').length;
-    return { profile, pet, nextAppt, vaccineCount };
+    const hasVaccines = events.some((e) => e.type === 'vaccine');
+    return { profile, pet, nextAppt, hasVaccines };
   });
 
   if (loading && !data) return <Loading />;
@@ -143,7 +145,7 @@ export default function Home() {
         <Card style={{ marginTop: 14 }}>
           <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink, marginBottom: 14 }}>Care Summary</Text>
           <View style={{ flexDirection: 'row' }}>
-            <SummaryCell value={data && data.vaccineCount > 0 ? 'Current' : '—'} label="Vaccines" />
+            <SummaryCell value={data?.hasVaccines ? 'Current' : '—'} label="Vaccines" />
             <SummaryCell value="Excellent" label="Health" />
             <SummaryCell value={nextAppt ? formatLongDate(nextAppt.scheduled_at).split(',')[0] : '—'} label="Next Visit" />
             {/* ponytail: wellness score is post-MVP analytics — shown static, not computed */}
