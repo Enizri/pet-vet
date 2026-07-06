@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Alert, Pressable, RefreshControl, Text, View } from 'react-native';
 import { Badge } from '../../components/Badge';
 import { Card } from '../../components/Card';
+import { PetModel3D } from '../../components/PetModel3D';
 import { IconChip } from '../../components/IconChip';
 import { Screen } from '../../components/Screen';
 import { Loading } from '../../components/Loading';
@@ -11,6 +12,7 @@ import { getPrimaryPet, getProfile, listAppointments, listCareEvents } from '../
 import { useAuth } from '../../lib/auth';
 import { ageString, formatApptDateTime, formatLongDate } from '../../lib/format';
 import { CalendarPlus, FileText, House, Paw, Phone } from '../../lib/icons';
+import { petModelAvailable } from '../../lib/petModels';
 import { colors, fonts, radius } from '../../lib/theme';
 import type { Appointment, Pet, Profile } from '../../lib/types';
 import { useLoad } from '../../lib/useLoad';
@@ -81,8 +83,24 @@ export default function Home() {
         </View>
       </View>
 
-      {/* pet hero or add-pet CTA */}
-      {pet ? (
+      {/* pet hero: interactive 3D model for dogs/cats, photo card otherwise */}
+      {pet && petModelAvailable(pet.species) ? (
+        <View style={{ marginTop: 18, borderRadius: 24, overflow: 'hidden', height: 234, backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border }}>
+          {/* WebView owns drag gestures (360° orbit) — navigation lives on the pill below */}
+          <PetModel3D species={pet.species} style={{ position: 'absolute', inset: 0 }} />
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 16 }}>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }}>{pet.name}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+              {[pet.breed, ageString(pet.birthdate)].filter(Boolean).join(' • ')}
+            </Text>
+            <Pressable
+              onPress={() => router.push(`/pet/${pet.id}`)}
+              style={{ marginTop: 10, alignSelf: 'flex-start', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 30 }}>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>VIEW PROFILE</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : pet ? (
         <Pressable
           onPress={() => router.push(`/pet/${pet.id}`)}
           style={{ marginTop: 18, borderRadius: 24, overflow: 'hidden', height: 234, backgroundColor: colors.cardAlt }}>
