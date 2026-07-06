@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/Button';
@@ -33,6 +33,9 @@ export default function PetForm() {
   const [allergies, setAllergies] = useState('');
   const [notes, setNotes] = useState('');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  // Seeded age/birthdate pair — keeps the exact stored birthdate when the
+  // Age field is left untouched (the age→birthdate roundtrip is lossy).
+  const initial = useRef<{ age: string; birthdate: string | null } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -59,7 +62,9 @@ export default function PetForm() {
     setBreed(p.breed ?? '');
     setSex(p.sex ?? 'Female');
     setSpayed(!!p.spayed);
-    setAge(p.birthdate ? String(Math.max(0, new Date().getFullYear() - new Date(p.birthdate).getFullYear())) : '');
+    const seededAge = p.birthdate ? String(Math.max(0, new Date().getFullYear() - new Date(p.birthdate).getFullYear())) : '';
+    initial.current = { age: seededAge, birthdate: p.birthdate };
+    setAge(seededAge);
     setWeight(p.weight_lbs != null ? String(p.weight_lbs) : '');
     setAllergies(p.allergies.join(', '));
     setNotes(p.medical_notes ?? '');
@@ -98,10 +103,14 @@ export default function PetForm() {
       Alert.alert('Name required', "Please enter your pet's name.");
       return;
     }
+    // ponytail: age-as-input is inherently lossy; real fix is a birthdate picker.
     const ageNum = parseFloat(age);
-    const birthdate = !isNaN(ageNum) && ageNum > 0
-      ? new Date(Date.now() - ageNum * 365.25 * 86400000).toISOString().slice(0, 10)
-      : null;
+    const birthdate =
+      initial.current && age === initial.current.age
+        ? initial.current.birthdate // Age untouched — keep the exact stored date
+        : !isNaN(ageNum) && ageNum > 0
+          ? new Date(Date.now() - ageNum * 365.25 * 86400000).toISOString().slice(0, 10)
+          : null;
     const payload = {
       name: name.trim(),
       breed: breed.trim() || null,
