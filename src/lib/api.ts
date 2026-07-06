@@ -105,6 +105,12 @@ export async function createAppointment(input: NewAppointment): Promise<Appointm
   return data;
 }
 
+// ponytail: dedicated cancel, not a generic updateAppointment — smallest seam.
+export async function cancelAppointment(id: string): Promise<void> {
+  const { error } = await supabase.from('appointments').update({ status: 'cancelled' }).eq('id', id);
+  if (error) throw error;
+}
+
 // ── messages ─────────────────────────────────────────────────────────────────
 export async function listMessages(): Promise<Message[]> {
   const { data, error } = await supabase

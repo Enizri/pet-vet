@@ -11,7 +11,7 @@ import { Screen } from '../../components/Screen';
 import { CircleButton, ScreenHeader } from '../../components/ScreenHeader';
 import { SectionTitle } from '../../components/SectionTitle';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { createAppointment, getPrimaryPet, listAppointments } from '../../lib/api';
+import { cancelAppointment, createAppointment, getPrimaryPet, listAppointments } from '../../lib/api';
 import { formatApptDateTime } from '../../lib/format';
 import { Bell, House, Phone, ServiceIconMap } from '../../lib/icons';
 import { SERVICES, VISIT_TYPES } from '../../lib/services';
@@ -27,6 +27,12 @@ const TIMES = [
   { label: '2:00 PM', h: 14, m: 0 },
   { label: '3:30 PM', h: 15, m: 30 },
 ];
+
+function slotDate(day: Date, t: { h: number; m: number }): Date {
+  const d = new Date(day);
+  d.setHours(t.h, t.m, 0, 0);
+  return d;
+}
 
 function nextDays(count: number): Date[] {
   const base = new Date();
@@ -54,7 +60,10 @@ export default function Appointments() {
   const [visitType, setVisitType] = useState<VisitType>('In-Clinic');
   const [serviceIdx, setServiceIdx] = useState(0);
   const [dayIdx, setDayIdx] = useState(0);
-  const [timeIdx, setTimeIdx] = useState(1);
+  // Default to the first slot still in the future today (fallback: first slot).
+  const [timeIdx, setTimeIdx] = useState(() =>
+    Math.max(0, TIMES.findIndex((t) => slotDate(new Date(), t).getTime() > Date.now())),
+  );
   const [submitting, setSubmitting] = useState(false);
 
   if (loading && !data) return <Loading />;
@@ -67,8 +76,26 @@ export default function Appointments() {
   const now = Date.now();
   const upcoming = appts.filter((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now);
   const recent = appts
-    .filter((a) => a.status === 'completed' || new Date(a.scheduled_at).getTime() < now)
+    .filter((a) => a.status !== 'cancelled' && (a.status === 'completed' || new Date(a.scheduled_at).getTime() < now))
     .sort((a, b) => new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime());
+
+  function onCancel(a: Appointment) {
+    Alert.alert('Cancel visit?', `${a.service_name} • ${formatApptDateTime(a.scheduled_at)}`, [
+      { text: 'Keep', style: 'cancel' },
+      {
+        text: 'Cancel visit',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await cancelAppointment(a.id);
+            await reload();
+          } catch (e: any) {
+            Alert.alert('Could not cancel', e?.message ?? String(e));
+          }
+        },
+      },
+    ]);
+  }
 
   async function onRequest() {
     if (!pet) {
@@ -80,8 +107,11 @@ export default function Appointments() {
     }
     const svc = services[serviceIdx];
     const t = TIMES[timeIdx];
-    const dt = new Date(days[dayIdx]);
-    dt.setHours(t.h, t.m, 0, 0);
+    const dt = slotDate(days[dayIdx], t);
+    if (dt.getTime() <= Date.now()) {
+      Alert.alert('That time has passed', 'Pick a later slot.');
+      return;
+    }
     setSubmitting(true);
     try {
       await createAppointment({
@@ -151,8 +181,9 @@ export default function Appointments() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={{ gap: 8 }}>
         {TIMES.map((t, i) => {
           const selected = i === timeIdx;
+          const past = slotDate(days[dayIdx], t).getTime() <= Date.now();
           return (
-            <Pressable key={t.label} onPress={() => setTimeIdx(i)} style={{ paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.md, backgroundColor: selected ? colors.forest : colors.card, borderWidth: 1, borderColor: selected ? colors.forest : colors.border }}>
+            <Pressable key={t.label} disabled={past} onPress={() => setTimeIdx(i)} style={{ paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.md, backgroundColor: selected ? colors.forest : colors.card, borderWidth: 1, borderColor: selected ? colors.forest : colors.border, opacity: past ? 0.4 : 1 }}>
               <Text style={{ fontFamily: fonts.sansMed, fontSize: 13, color: selected ? colors.cream : colors.ink }}>{t.label}</Text>
             </Pressable>
           );
@@ -167,7 +198,7 @@ export default function Appointments() {
         {upcoming.length === 0 ? (
           <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>Nothing booked yet.</Text>
         ) : (
-          upcoming.map((a) => <ApptRow key={a.id} appt={a} />)
+          upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => onCancel(a)} />)
         )}
       </View>
 
@@ -184,10 +215,10 @@ export default function Appointments() {
   );
 }
 
-function ApptRow({ appt }: { appt: Appointment }) {
+function ApptRow({ appt, onPress }: { appt: Appointment; onPress?: () => void }) {
   const Icon = appt.visit_type === 'Virtual' ? Phone : House;
   const done = appt.status === 'completed' || new Date(appt.scheduled_at).getTime() < Date.now();
-  return (
+  const row = (
     <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 }}>
       <IconChip size={38} rounded={11}><Icon size={18} color={colors.goldDeep} strokeWidth={1.6} /></IconChip>
       <View style={{ flex: 1 }}>
@@ -199,4 +230,5 @@ function ApptRow({ appt }: { appt: Appointment }) {
       <Badge label={done ? 'Completed' : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
     </Card>
   );
+  return onPress ? <Pressable onPress={onPress}>{row}</Pressable> : row;
 }
