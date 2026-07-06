@@ -4,12 +4,13 @@ import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorView } from '../../components/ErrorView';
+import { Field } from '../../components/Field';
 import { IconChip } from '../../components/IconChip';
 import { Loading } from '../../components/Loading';
 import { Screen } from '../../components/Screen';
 import { CircleButton, ScreenHeader } from '../../components/ScreenHeader';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { getProfile, listReminders } from '../../lib/api';
+import { getProfile, listReminders, updateProfile } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { dueLabel } from '../../lib/format';
 import { Bell, ChevronRight, FileText, LogOut, Paw, ReminderIconMap, Settings, User } from '../../lib/icons';
@@ -24,12 +25,32 @@ export default function More() {
     return { reminders, profile };
   });
   const [view, setView] = useState('Reminders');
+  const [editingName, setEditingName] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const reminders = (data?.reminders ?? []).filter((r) => r.status === 'upcoming');
   const profile = data?.profile ?? null;
+
+  async function saveName() {
+    const name = editingName?.trim();
+    if (!name) {
+      Alert.alert('Name required', 'Please enter your name.');
+      return;
+    }
+    setSavingName(true);
+    try {
+      await updateProfile(user!.id, { full_name: name });
+      await reload();
+      setEditingName(null);
+    } catch (e: any) {
+      Alert.alert('Could not save', e?.message ?? String(e));
+    } finally {
+      setSavingName(false);
+    }
+  }
 
   function confirmSignOut() {
     Alert.alert('Sign out', 'Sign out of Preferred Paws?', [
@@ -88,7 +109,23 @@ export default function More() {
       {/* account / settings */}
       <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink, marginTop: 24, marginBottom: 12 }}>Account</Text>
       <Card style={{ paddingVertical: 4 }}>
-        <SettingRow icon={<User size={18} color={colors.gold} strokeWidth={1.7} />} label={profile?.full_name || 'Your profile'} sub={user?.email ?? undefined} />
+        {editingName !== null ? (
+          <View style={{ padding: 12, gap: 10 }}>
+            <Field label="Your name" value={editingName} onChangeText={setEditingName} placeholder="Full name" autoFocus />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button label="Cancel" variant="secondary" style={{ flex: 1 }} onPress={() => setEditingName(null)} />
+              <Button label="Save" style={{ flex: 1 }} loading={savingName} onPress={saveName} />
+            </View>
+          </View>
+        ) : (
+          <SettingRow
+            icon={<User size={18} color={colors.gold} strokeWidth={1.7} />}
+            label={profile?.full_name || 'Your profile'}
+            sub={user?.email ?? undefined}
+            chevron
+            onPress={() => setEditingName(profile?.full_name ?? '')}
+          />
+        )}
         <Divider />
         {/* ponytail: notifications toggle deleted — push is deferred (VISION §6);
             a persisted-nowhere switch is worse than absence. See ISSUES 010. */}
