@@ -25,6 +25,7 @@ export default function PetForm() {
   const [uploading, setUploading] = useState(false);
 
   const [name, setName] = useState('');
+  const [species, setSpecies] = useState('Dog');
   const [breed, setBreed] = useState('');
   const [sex, setSex] = useState<string>('Female');
   const [spayed, setSpayed] = useState(true);
@@ -59,6 +60,7 @@ export default function PetForm() {
 
   function seed(p: Pet) {
     setName(p.name);
+    setSpecies(p.species);
     setBreed(p.breed ?? '');
     setSex(p.sex ?? 'Female');
     setSpayed(!!p.spayed);
@@ -113,6 +115,7 @@ export default function PetForm() {
           : null;
     const payload = {
       name: name.trim(),
+      species,
       breed: breed.trim() || null,
       sex,
       spayed,
@@ -166,21 +169,9 @@ export default function PetForm() {
 
             <View style={{ gap: 14 }}>
               <Field label="Name" value={name} onChangeText={setName} placeholder="Luna" />
+              <PillRow label="Species" options={['Dog', 'Cat', 'Other']} value={species} onChange={setSpecies} />
               <Field label="Breed" value={breed} onChangeText={setBreed} placeholder="Golden Retriever" />
-
-              <View>
-                <Text style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: colors.muted, marginBottom: 7 }}>Sex</Text>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  {['Female', 'Male'].map((s) => {
-                    const on = sex === s;
-                    return (
-                      <Pressable key={s} onPress={() => setSex(s)} style={{ flex: 1, paddingVertical: 13, borderRadius: radius.md, alignItems: 'center', backgroundColor: on ? colors.forest : colors.card, borderWidth: 1, borderColor: on ? colors.forest : colors.border }}>
-                        <Text style={{ fontFamily: fonts.sansMed, fontSize: 13.5, color: on ? colors.cream : colors.ink }}>{s}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
+              <PillRow label="Sex" options={['Female', 'Male']} value={sex} onChange={setSex} />
 
               <Pressable onPress={() => setSpayed((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 14 }}>
                 <Text style={{ fontFamily: fonts.sansMed, fontSize: 13.5, color: colors.ink }}>{sex === 'Male' ? 'Neutered' : 'Spayed'}</Text>
@@ -202,6 +193,24 @@ export default function PetForm() {
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
+    </View>
+  );
+}
+
+function PillRow({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <View>
+      <Text style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: colors.muted, marginBottom: 7 }}>{label}</Text>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {options.map((o) => {
+          const on = value === o;
+          return (
+            <Pressable key={o} onPress={() => onChange(o)} style={{ flex: 1, paddingVertical: 13, borderRadius: radius.md, alignItems: 'center', backgroundColor: on ? colors.forest : colors.card, borderWidth: 1, borderColor: on ? colors.forest : colors.border }}>
+              <Text style={{ fontFamily: fonts.sansMed, fontSize: 13.5, color: on ? colors.cream : colors.ink }}>{o}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
