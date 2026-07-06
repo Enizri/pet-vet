@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -60,8 +61,10 @@ export default function Messages() {
         }
       }, 1300);
     } catch {
-      // drop the optimistic bubble if the send failed
+      // drop the optimistic bubble, put the text back in the composer
       setData((prev) => (prev ?? []).filter((m) => m.id !== optimistic.id));
+      setDraft(body);
+      Alert.alert('Message not sent', 'Check your connection and try again.');
     }
   }
 
