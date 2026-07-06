@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, RefreshControl, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, Text, View } from 'react-native';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -24,7 +24,6 @@ export default function More() {
     return { reminders, profile };
   });
   const [view, setView] = useState('Reminders');
-  const [notif, setNotif] = useState(true);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
@@ -91,13 +90,14 @@ export default function More() {
       <Card style={{ paddingVertical: 4 }}>
         <SettingRow icon={<User size={18} color={colors.gold} strokeWidth={1.7} />} label={profile?.full_name || 'Your profile'} sub={user?.email ?? undefined} />
         <Divider />
+        {/* ponytail: notifications toggle deleted — push is deferred (VISION §6);
+            a persisted-nowhere switch is worse than absence. See ISSUES 010. */}
         <SettingRow
-          icon={<Bell size={18} color={colors.gold} strokeWidth={1.7} />}
-          label="Notifications"
-          right={<Switch value={notif} onValueChange={setNotif} trackColor={{ true: colors.forest, false: colors.borderSoft }} thumbColor={colors.white} />}
+          icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />}
+          label="Help & Support"
+          chevron
+          onPress={() => Alert.alert('Help & Support', "Email care@preferredpaws.com and we'll get back within a day.")}
         />
-        <Divider />
-        <SettingRow icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />} label="Help & Support" chevron />
       </Card>
 
       <Button label="Sign Out" variant="secondary" onPress={confirmSignOut} style={{ marginTop: 16 }} />
@@ -109,8 +109,8 @@ export default function More() {
   );
 }
 
-function SettingRow({ icon, label, sub, right, chevron }: { icon: React.ReactNode; label: string; sub?: string; right?: React.ReactNode; chevron?: boolean }) {
-  return (
+function SettingRow({ icon, label, sub, right, chevron, onPress }: { icon: React.ReactNode; label: string; sub?: string; right?: React.ReactNode; chevron?: boolean; onPress?: () => void }) {
+  const row = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 14, paddingHorizontal: 12 }}>
       <IconChip size={36} rounded={11}>{icon}</IconChip>
       <View style={{ flex: 1 }}>
@@ -120,6 +120,7 @@ function SettingRow({ icon, label, sub, right, chevron }: { icon: React.ReactNod
       {right ?? (chevron ? <ChevronRight size={17} color={colors.muted2} strokeWidth={1.9} /> : null)}
     </View>
   );
+  return onPress ? <Pressable onPress={onPress}>{row}</Pressable> : row;
 }
 
 function Divider() {
