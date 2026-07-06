@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, RefreshControl, Text, View } from 'react-native';
 import { Badge } from '../../components/Badge';
 import { Card } from '../../components/Card';
+import { ErrorView } from '../../components/ErrorView';
 import { IconChip } from '../../components/IconChip';
 import { Loading } from '../../components/Loading';
 import { Screen } from '../../components/Screen';
@@ -19,7 +20,7 @@ type PetsData = { pets: Pet[]; primary: Pet | null; events: CareEvent[] };
 
 export default function Pets() {
   const router = useRouter();
-  const { data, loading, reload } = useLoad<PetsData>(async () => {
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<PetsData>(async () => {
     const pets = await listPets();
     const primary = pets[0] ?? null;
     const events = primary ? await listCareEvents(primary.id) : [];
@@ -27,6 +28,7 @@ export default function Pets() {
   });
 
   if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const pets = data?.pets ?? [];
   const primary = data?.primary ?? null;
@@ -34,7 +36,7 @@ export default function Pets() {
   const lastVisit = events[0]?.occurred_at ?? null;
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.gold} />}>
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
         title="My Pets"
         right={<CircleButton onPress={() => router.push('/pet/new')}><Plus size={17} color={colors.gold} strokeWidth={1.8} /></CircleButton>}

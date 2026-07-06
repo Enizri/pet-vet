@@ -4,6 +4,7 @@ import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { ErrorView } from '../../components/ErrorView';
 import { IconChip } from '../../components/IconChip';
 import { Loading } from '../../components/Loading';
 import { Screen } from '../../components/Screen';
@@ -45,7 +46,7 @@ const CTA_LABEL: Record<VisitType, string> = {
 
 export default function Appointments() {
   const router = useRouter();
-  const { data, loading, reload } = useLoad<{ appts: Appointment[]; pet: Pet | null }>(async () => {
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<{ appts: Appointment[]; pet: Pet | null }>(async () => {
     const [appts, pet] = await Promise.all([listAppointments(), getPrimaryPet()]);
     return { appts, pet };
   });
@@ -57,6 +58,7 @@ export default function Appointments() {
   const [submitting, setSubmitting] = useState(false);
 
   if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const appts = data?.appts ?? [];
   const pet = data?.pet ?? null;
@@ -100,7 +102,7 @@ export default function Appointments() {
   }
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.gold} />}>
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader title="Appointments" right={<CircleButton><Bell size={17} color={colors.gold} strokeWidth={1.6} /></CircleButton>} />
 
       <SegmentedControl segments={VISIT_TYPES} value={visitType} onChange={(v) => { setVisitType(v as VisitType); setServiceIdx(0); }} />

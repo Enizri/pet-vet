@@ -3,6 +3,7 @@ import { Alert, Pressable, RefreshControl, Switch, Text, View } from 'react-nati
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { ErrorView } from '../../components/ErrorView';
 import { IconChip } from '../../components/IconChip';
 import { Loading } from '../../components/Loading';
 import { Screen } from '../../components/Screen';
@@ -18,7 +19,7 @@ import { useLoad } from '../../lib/useLoad';
 
 export default function More() {
   const { user, signOut } = useAuth();
-  const { data, loading, reload } = useLoad<{ reminders: Reminder[]; profile: Profile | null }>(async () => {
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<{ reminders: Reminder[]; profile: Profile | null }>(async () => {
     const [reminders, profile] = await Promise.all([listReminders(), getProfile(user!.id)]);
     return { reminders, profile };
   });
@@ -26,6 +27,7 @@ export default function More() {
   const [notif, setNotif] = useState(true);
 
   if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const reminders = (data?.reminders ?? []).filter((r) => r.status === 'upcoming');
   const profile = data?.profile ?? null;
@@ -38,7 +40,7 @@ export default function More() {
   }
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.gold} />}>
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader title="More" right={<CircleButton><Bell size={17} color={colors.gold} strokeWidth={1.6} /></CircleButton>} />
 
       <SegmentedControl segments={['Reminders', 'Treatment Plans']} value={view} onChange={setView} dark={false} />

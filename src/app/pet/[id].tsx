@@ -36,14 +36,20 @@ export default function PetForm() {
 
   useEffect(() => {
     (async () => {
-      if (isNew) {
-        const pets = await listPets();
-        setIsFirst(pets.length === 0);
-        return;
+      try {
+        if (isNew) {
+          const pets = await listPets();
+          setIsFirst(pets.length === 0);
+          return;
+        }
+        const p = await getPet(id);
+        if (p) seed(p);
+      } catch (e: any) {
+        Alert.alert('Could not load', e?.message ?? String(e));
+        router.back();
+      } finally {
+        setLoading(false);
       }
-      const p = await getPet(id);
-      if (p) seed(p);
-      setLoading(false);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);

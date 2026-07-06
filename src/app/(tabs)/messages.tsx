@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ErrorView } from '../../components/ErrorView';
 import { IconChip } from '../../components/IconChip';
 import { Loading } from '../../components/Loading';
 import { listMessages, sendMessage } from '../../lib/api';
@@ -21,7 +22,7 @@ import { useLoad } from '../../lib/useLoad';
 
 export default function Messages() {
   const insets = useSafeAreaInsets();
-  const { data, loading, setData } = useLoad<Message[]>(() => listMessages());
+  const { data, loading, error, reload, setData } = useLoad<Message[]>(() => listMessages());
   const [draft, setDraft] = useState('');
   const scrollRef = useRef<ScrollView>(null);
 
@@ -65,6 +66,7 @@ export default function Messages() {
   }
 
   if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

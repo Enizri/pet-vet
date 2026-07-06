@@ -6,6 +6,7 @@ import { Card } from '../../components/Card';
 import { IconChip } from '../../components/IconChip';
 import { Screen } from '../../components/Screen';
 import { Loading } from '../../components/Loading';
+import { ErrorView } from '../../components/ErrorView';
 import { getPrimaryPet, getProfile, listAppointments, listCareEvents } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { ageString, formatApptDateTime, formatLongDate } from '../../lib/format';
@@ -32,7 +33,7 @@ export default function Home() {
   const router = useRouter();
   const { user } = useAuth();
 
-  const { data, loading, reload } = useLoad<HomeData>(async () => {
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<HomeData>(async () => {
     const [profile, pet, appts] = await Promise.all([
       getProfile(user!.id),
       getPrimaryPet(),
@@ -47,13 +48,14 @@ export default function Home() {
   });
 
   if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const firstName = data?.profile?.full_name?.trim().split(/\s+/)[0] || 'there';
   const pet = data?.pet ?? null;
   const nextAppt = data?.nextAppt ?? null;
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.gold} />}>
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       {/* greeting */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 6 }}>
         <View style={{ flex: 1, paddingRight: 12 }}>

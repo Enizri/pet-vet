@@ -7,10 +7,13 @@ import { useCallback, useRef, useState } from 'react';
 export function useLoad<T>(loader: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loaderRef = useRef(loader);
   loaderRef.current = loader;
 
+  // ponytail: a reload failure when stale data exists stays silent — stale
+  // beats blank; screens only gate on error when there's no data at all.
   const reload = useCallback(async () => {
     try {
       setError(null);
@@ -23,11 +26,22 @@ export function useLoad<T>(loader: () => Promise<T>) {
     }
   }, []);
 
+  // Pull-to-refresh wrapper: same load, visible spinner. `reload` stays
+  // silent because it runs on every focus and after mutations.
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await reload();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [reload]);
+
   useFocusEffect(
     useCallback(() => {
       reload();
     }, [reload]),
   );
 
-  return { data, loading, error, reload, setData };
+  return { data, loading, refreshing, error, reload, refresh, setData };
 }
