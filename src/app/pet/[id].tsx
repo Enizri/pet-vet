@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, Sc
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
-import { createPet, getPet, listPets, updatePet, uploadPetPhoto } from '../../lib/api';
+import { createPet, getPet, listPets, setPrimaryPet, updatePet, uploadPetPhoto } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { Loading } from '../../components/Loading';
 import { Camera, ChevronLeft, Paw } from '../../lib/icons';
@@ -21,7 +21,9 @@ export default function PetForm() {
 
   const [loading, setLoading] = useState(!isNew);
   const [isFirst, setIsFirst] = useState(false);
+  const [isPrimary, setIsPrimary] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [makingPrimary, setMakingPrimary] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   const [name, setName] = useState('');
@@ -60,6 +62,7 @@ export default function PetForm() {
 
   function seed(p: Pet) {
     setName(p.name);
+    setIsPrimary(p.is_primary);
     setSpecies(p.species);
     setBreed(p.breed ?? '');
     setSex(p.sex ?? 'Female');
@@ -97,6 +100,18 @@ export default function PetForm() {
       Alert.alert('Upload failed', e?.message ?? String(e));
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function makePrimary() {
+    setMakingPrimary(true);
+    try {
+      await setPrimaryPet(id);
+      setIsPrimary(true);
+    } catch (e: any) {
+      Alert.alert('Could not update', e?.message ?? String(e));
+    } finally {
+      setMakingPrimary(false);
     }
   }
 
@@ -190,6 +205,9 @@ export default function PetForm() {
             </View>
 
             <Button label={isNew ? 'Add Pet' : 'Save Changes'} onPress={save} loading={saving} style={{ marginTop: 22 }} />
+            {!isNew && !isPrimary ? (
+              <Button label="Make Primary Pet" variant="secondary" onPress={makePrimary} loading={makingPrimary} style={{ marginTop: 12 }} />
+            ) : null}
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

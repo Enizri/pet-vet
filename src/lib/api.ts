@@ -69,6 +69,15 @@ export async function updatePet(id: string, patch: Partial<NewPet>): Promise<Pet
   return data;
 }
 
+// ponytail: two sequential updates, no transaction — RLS scopes both to the
+// owner; worst case is a brief no-primary window that the second write closes.
+export async function setPrimaryPet(id: string): Promise<void> {
+  const clear = await supabase.from('pets').update({ is_primary: false }).eq('is_primary', true);
+  if (clear.error) throw clear.error;
+  const set = await supabase.from('pets').update({ is_primary: true }).eq('id', id);
+  if (set.error) throw set.error;
+}
+
 // ── care timeline ────────────────────────────────────────────────────────────
 export async function listCareEvents(petId: string): Promise<CareEvent[]> {
   const { data, error } = await supabase
