@@ -48,6 +48,9 @@ export default function Home() {
   // While a finger is on the 3D WebView, freeze the page scroll so orbit drags
   // don't scroll the screen instead of the model.
   const [scrollLock, setScrollLock] = useState(false);
+  // Active 3D clip (shared by the card + fullscreen viewers). 'Idle' loops a
+  // gentle breathing; WALK/SIT buttons toggle to those clips and back to Idle.
+  const [anim, setAnim] = useState<'Idle' | 'Walk' | 'Sit'>('Idle');
 
   const { data, loading, refreshing, error, reload, refresh } = useLoad<HomeData>(async () => {
     const [profile, pet, appts] = await Promise.all([
@@ -103,7 +106,7 @@ export default function Home() {
       {pet && show3D && petModelAvailable(pet.species) ? (
         <View style={{ marginTop: 18, borderRadius: 24, overflow: 'hidden', height: 234, backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border }}>
           {/* WebView owns drag gestures (360° orbit) — navigation lives on the pill below */}
-          <PetModel3D species={pet.species} onTouchLock={setScrollLock} style={{ position: 'absolute', inset: 0 }} />
+          <PetModel3D species={pet.species} anim={anim} onTouchLock={setScrollLock} style={{ position: 'absolute', inset: 0 }} />
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 16 }}>
             <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }}>{pet.name}</Text>
             <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
@@ -115,19 +118,15 @@ export default function Home() {
               <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>VIEW PROFILE</Text>
             </Pressable>
           </View>
-          <View style={{ position: 'absolute', top: 14, right: 14, flexDirection: 'row', gap: 8 }}>
-            <Pressable
-              onPress={() => setFullscreen3D(true)}
-              hitSlop={8}
-              style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 30 }}>
-              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>EXPAND</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => { setShow3D(false); setScrollLock(false); }}
-              hitSlop={8}
-              style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 30 }}>
-              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>PHOTO</Text>
-            </Pressable>
+          <View style={{ position: 'absolute', top: 14, right: 14, gap: 8, alignItems: 'flex-end' }}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <CtrlPill label={anim === 'Walk' ? 'STOP' : 'WALK'} active={anim === 'Walk'} onPress={() => setAnim((a) => (a === 'Walk' ? 'Idle' : 'Walk'))} />
+              <CtrlPill label={anim === 'Sit' ? 'STAND' : 'SIT'} active={anim === 'Sit'} onPress={() => setAnim((a) => (a === 'Sit' ? 'Idle' : 'Sit'))} />
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <CtrlPill label="EXPAND" onPress={() => setFullscreen3D(true)} />
+              <CtrlPill label="PHOTO" onPress={() => { setShow3D(false); setScrollLock(false); setAnim('Idle'); }} />
+            </View>
           </View>
         </View>
       ) : pet ? (
@@ -189,12 +188,16 @@ export default function Home() {
       {pet ? (
         <Modal visible={fullscreen3D} animationType="slide" onRequestClose={() => setFullscreen3D(false)}>
           <View style={{ flex: 1, backgroundColor: colors.cardAlt }}>
-            <PetModel3D species={pet.species} interactive style={{ position: 'absolute', inset: 0 }} />
+            <PetModel3D species={pet.species} interactive anim={anim} style={{ position: 'absolute', inset: 0 }} />
             <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 40 }}>
               <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }}>{pet.name}</Text>
               <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
                 Drag to rotate • pinch to zoom
               </Text>
+            </View>
+            <View style={{ position: 'absolute', top: 64, left: 20, flexDirection: 'row', gap: 8 }}>
+              <CtrlPill label={anim === 'Walk' ? 'STOP' : 'WALK'} active={anim === 'Walk'} onPress={() => setAnim((a) => (a === 'Walk' ? 'Idle' : 'Walk'))} />
+              <CtrlPill label={anim === 'Sit' ? 'STAND' : 'SIT'} active={anim === 'Sit'} onPress={() => setAnim((a) => (a === 'Sit' ? 'Idle' : 'Sit'))} />
             </View>
             <Pressable
               onPress={() => setFullscreen3D(false)}
@@ -258,6 +261,18 @@ export default function Home() {
         </QuickAction>
       </View>
     </Screen>
+  );
+}
+
+// Small gold-outline pill for the 3D card/fullscreen controls; fills gold when active.
+function CtrlPill({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      style={{ backgroundColor: active ? colors.gold : colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 30 }}>
+      <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: active ? colors.card : colors.goldDeep }}>{label}</Text>
+    </Pressable>
   );
 }
 

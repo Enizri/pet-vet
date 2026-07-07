@@ -6,8 +6,9 @@ import { Platform } from 'react-native';
 // add a Cat entry here when a cat model lands in the bucket.
 const BASE = 'https://iqsszxdnzlasvehoabsv.supabase.co/storage/v1/object/public/pet-models';
 
+// ?v= busts the WebView/CDN HTTP cache — bump it whenever dog.glb is re-uploaded.
 export const petModelUrl: Record<string, string> = {
-  Dog: `${BASE}/dog.glb`,
+  Dog: `${BASE}/dog.glb?v=7`,
 };
 
 // react-native-webview doesn't render on web — keep the photo hero there.

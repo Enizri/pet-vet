@@ -142,7 +142,11 @@ These are intentional MVP simplifications, marked `ponytail:` in code where they
 - **Push reminders are out** — the one feature needing server code (Expo
   Notifications + a scheduled Supabase Edge Function). See `VISION.md` §6.
 
-## 9. Key decisions, recapped
+## 9. 3D Demo dog 
+ - 3D dog with 4 different colors
+ - Demo animation Idle/Walk/Sit  
+ 
+## 10. Key decisions, recapped
 
 - **Direct-to-Supabase, RLS-as-authz** — no backend to run, deploy, or secure;
   the trade is that all authorization logic lives in SQL policies.

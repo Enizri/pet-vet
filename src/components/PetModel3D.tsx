@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { petModelUrl } from '../lib/petModels';
@@ -13,7 +13,7 @@ import { colors } from '../lib/theme';
 // Touch lock: the page posts lock/unlock on touchstart/touchend so the caller
 // can freeze the outer ScrollView while the user orbits (otherwise vertical
 // drags sometimes scroll the screen instead of the model).
-function html(modelUrl: string, interactive: boolean): string {
+function html(modelUrl: string, interactive: boolean, anim: string): string {
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -48,6 +48,33 @@ function html(modelUrl: string, interactive: boolean): string {
 <script>
   const mv = document.querySelector('model-viewer');
   const post = (m) => window.ReactNativeWebView && window.ReactNativeWebView.postMessage(m);
+  // Animation clips baked into dog.glb: Idle (breathing loop), Walk (loops),
+  // Sit (plays once, holds the sit pose). RN swaps via injectJavaScript.
+  // Unknown/absent clip names no-op safely.
+  let animName = ${JSON.stringify(anim)};
+  let sitRaf = 0;
+  const applyAnim = () => {
+    try {
+      cancelAnimationFrame(sitRaf);
+      mv.animationName = animName;
+      mv.currentTime = 0;
+      mv.play(animName === 'Sit' ? { repetitions: 1 } : undefined);
+      // Sit holds its final seated frame. model-viewer's repetitions:1 is racy
+      // when the clip changes in the same tick (it sometimes loops), so pause at
+      // the end of the first pass by watching currentTime — frame-accurate and
+      // robust to a stray loop. Idle/Walk just loop.
+      if (animName === 'Sit') {
+        const hold = () => {
+          if (animName !== 'Sit') return;
+          if (mv.currentTime >= (mv.duration || 2) - 0.05) { mv.pause(); return; }
+          sitRaf = requestAnimationFrame(hold);
+        };
+        sitRaf = requestAnimationFrame(hold);
+      }
+    } catch (e) {}
+  };
+  window.__setAnim = (n) => { animName = n; applyAnim(); };
+  mv.addEventListener('load', applyAnim);
   // Freeze the RN ScrollView while a finger is on the page so orbit drags
   // never fall through to page scroll.
   document.addEventListener('touchstart', () => post('lock'), { passive: true });
@@ -100,25 +127,35 @@ export function PetModel3D({
   species,
   style,
   interactive = false,
+  anim = 'Idle',
   onTouchLock,
 }: {
   species: string;
   style?: StyleProp<ViewStyle>;
   /** Enable pinch-zoom and pan (fullscreen viewer). Card mode keeps them off. */
   interactive?: boolean;
+  /** Animation clip to play: 'Idle' | 'Walk' | 'Sit'. No-op if the clip is absent. */
+  anim?: string;
   /** Called with true while a finger is down on the model, false on release. */
   onTouchLock?: (locked: boolean) => void;
 }) {
   // Remount the WebView if its content process dies (iOS jetsam / Android GPU
   // process gone) — the reported "crash" on coat swap; otherwise it stays blank.
   const [webviewKey, setWebviewKey] = useState(0);
+  const webviewRef = useRef<WebView>(null);
+  // Live clip swap after mount; initial clip is baked into the html so a
+  // crash-remount restarts on the right animation too.
+  useEffect(() => {
+    webviewRef.current?.injectJavaScript(`window.__setAnim && window.__setAnim(${JSON.stringify(anim)}); true;`);
+  }, [anim]);
   const modelUrl = petModelUrl[species];
   if (!modelUrl) return null;
   return (
     <View style={[{ backgroundColor: colors.cardAlt }, style]}>
       <WebView
         key={webviewKey}
-        source={{ html: html(modelUrl, interactive) }}
+        ref={webviewRef}
+        source={{ html: html(modelUrl, interactive, anim) }}
         originWhitelist={['*']}
         scrollEnabled={false}
         overScrollMode="never"
