@@ -135,21 +135,29 @@ export default function Home() {
           onPress={() => router.push(`/pet/${pet.id}`)}
           style={{ marginTop: 18, borderRadius: 24, overflow: 'hidden', height: 234, backgroundColor: colors.cardAlt }}>
           {pet.photo_url || placeholderImage[pet.species] ? (
-            <Image
-              source={pet.photo_url ? { uri: pet.photo_url } : placeholderImage[pet.species]}
-              style={{ position: 'absolute', width: '100%', height: '100%' }}
-              contentFit="cover"
-            />
+            <>
+              {/* blurred cover copy fills the card so the contained photo has no empty bars */}
+              <Image
+                source={pet.photo_url ? { uri: pet.photo_url } : placeholderImage[pet.species]}
+                style={{ position: 'absolute', width: '100%', height: '100%' }}
+                contentFit="cover"
+                blurRadius={18}
+              />
+              <Image
+                source={pet.photo_url ? { uri: pet.photo_url } : placeholderImage[pet.species]}
+                style={{ position: 'absolute', width: '100%', height: '100%' }}
+                contentFit="contain"
+              />
+            </>
           ) : (
             <View style={{ position: 'absolute', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
               <Paw size={64} color={colors.sand} />
             </View>
           )}
-          <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(20,18,12,0.28)' }} />
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, backgroundColor: 'rgba(20,18,12,0.55)' }} />
+          {/* no scrim — text stays legible via shadow so the photo keeps its colors */}
           <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18 }}>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 34, color: '#fff' }}>{pet.name}</Text>
-            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: 'rgba(255,255,255,0.86)', marginTop: 4 }}>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 34, color: '#fff', textShadowColor: 'rgba(20,18,12,0.75)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 }}>{pet.name}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: 'rgba(255,255,255,0.95)', marginTop: 4, textShadowColor: 'rgba(20,18,12,0.75)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }}>
               {[pet.breed, ageString(pet.birthdate)].filter(Boolean).join(' • ')}
             </Text>
             <View style={{ marginTop: 12, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(20,18,12,0.5)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', paddingVertical: 9, paddingHorizontal: 16, borderRadius: 30 }}>

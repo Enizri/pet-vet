@@ -14,5 +14,5 @@
 Shown on the home hero card when a pet has no uploaded photo. Source: Unsplash
 (Unsplash License — free commercial use, no attribution required; copies bundled, not hotlinked).
 
-- `placeholder-dog.jpg` — https://images.unsplash.com/photo-1552053831-71594a27632d
-- `placeholder-cat.jpg` — https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba
+- `placeholder-dog.jpg` — owner-provided photo (replaced the Unsplash tulip puppy 2026-07-07).
+- `placeholder-cat.jpg` — Unsplash: https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba
