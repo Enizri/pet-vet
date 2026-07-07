@@ -2,13 +2,12 @@ import { Platform } from 'react-native';
 
 // 3D pet models for the home hero card (tickets 015/016).
 // Hosted in the public Supabase Storage bucket `pet-models` (see migration 0002).
-// ponytail: placeholder Quaternius CC0 models until the realistic Sketchfab
-// picks from ticket 015 replace the files in the bucket — URLs stay the same.
+// ponytail: dog-only — the purchased Labrador pack (see CREDITS.md) has no cat;
+// add a Cat entry here when a cat model lands in the bucket.
 const BASE = 'https://iqsszxdnzlasvehoabsv.supabase.co/storage/v1/object/public/pet-models';
 
 export const petModelUrl: Record<string, string> = {
   Dog: `${BASE}/dog.glb`,
-  Cat: `${BASE}/cat.glb`,
 };
 
 // react-native-webview doesn't render on web — keep the photo hero there.

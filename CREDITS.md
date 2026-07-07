@@ -2,10 +2,17 @@
 
 ## 3D pet models (`pet-models` Supabase bucket)
 
-Current (placeholder, ticket 015 still open for realistic replacements):
+- `dog.glb` — Labrador from the purchased stock pack `uploads_files_6303711_Labrador`
+  (owner-purchased marketplace asset; use governed by the pack's license terms).
+  Processed 2026-07-07: v1 variant, harness mesh removed, vertex-color game data
+  stripped, all 4 pack coat textures embedded as KHR_materials_variants
+  (golden default, cream/black/chocolate swatches), Draco + WebP compressed to 2.95MB.
+- Cat model: none currently — 3D hero is dog-only (see ISSUES/solved/015).
 
-- `dog.glb` — "Husky" by Quaternius, via Poly Pizza (https://poly.pizza/m/wcWiuEqwzq). License: CC0 (public domain).
-- `cat.glb` — "Cat" by Poly by Google, via Poly Pizza (https://poly.pizza/m/6dM1J6f6pm9). License: CC-BY 3.0 — attribution required.
+## Placeholder pet photos (`assets/images/placeholder-*.jpg`)
 
-When replacing with CC-BY models (e.g. from Sketchfab), record author, model URL,
-and license here — CC-BY requires visible attribution (add a line in Help & Support).
+Shown on the home hero card when a pet has no uploaded photo. Source: Unsplash
+(Unsplash License — free commercial use, no attribution required; copies bundled, not hotlinked).
+
+- `placeholder-dog.jpg` — https://images.unsplash.com/photo-1552053831-71594a27632d
+- `placeholder-cat.jpg` — https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba

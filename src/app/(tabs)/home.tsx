@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Alert, Pressable, RefreshControl, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Modal, Pressable, RefreshControl, Text, View } from 'react-native';
 import { Badge } from '../../components/Badge';
 import { Card } from '../../components/Card';
 import { PetModel3D } from '../../components/PetModel3D';
@@ -24,6 +25,12 @@ function greeting(): string {
   return 'Good evening';
 }
 
+// Bundled fallbacks for the hero card when the pet has no photo ('Other' keeps the Paw icon).
+const placeholderImage: Record<string, number> = {
+  Dog: require('../../../assets/images/placeholder-dog.jpg'),
+  Cat: require('../../../assets/images/placeholder-cat.jpg'),
+};
+
 type HomeData = {
   profile: Profile | null;
   pet: Pet | null;
@@ -34,6 +41,13 @@ type HomeData = {
 export default function Home() {
   const router = useRouter();
   const { user } = useAuth();
+  // Photo card by default; chip swaps to the interactive 3D model. Not persisted.
+  const [show3D, setShow3D] = useState(false);
+  // Fullscreen 3D viewer (pinch-zoom/pan enabled there, off in the card).
+  const [fullscreen3D, setFullscreen3D] = useState(false);
+  // While a finger is on the 3D WebView, freeze the page scroll so orbit drags
+  // don't scroll the screen instead of the model.
+  const [scrollLock, setScrollLock] = useState(false);
 
   const { data, loading, refreshing, error, reload, refresh } = useLoad<HomeData>(async () => {
     const [profile, pet, appts] = await Promise.all([
@@ -59,7 +73,9 @@ export default function Home() {
   const nextAppt = data?.nextAppt ?? null;
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
+    <Screen
+      scrollEnabled={!scrollLock}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       {/* greeting */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 6 }}>
         <View style={{ flex: 1, paddingRight: 12 }}>
@@ -83,11 +99,11 @@ export default function Home() {
         </View>
       </View>
 
-      {/* pet hero: interactive 3D model for dogs/cats, photo card otherwise */}
-      {pet && petModelAvailable(pet.species) ? (
+      {/* pet hero: photo card by default; dogs get a chip that swaps in the interactive 3D model */}
+      {pet && show3D && petModelAvailable(pet.species) ? (
         <View style={{ marginTop: 18, borderRadius: 24, overflow: 'hidden', height: 234, backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border }}>
           {/* WebView owns drag gestures (360° orbit) — navigation lives on the pill below */}
-          <PetModel3D species={pet.species} style={{ position: 'absolute', inset: 0 }} />
+          <PetModel3D species={pet.species} onTouchLock={setScrollLock} style={{ position: 'absolute', inset: 0 }} />
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 16 }}>
             <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }}>{pet.name}</Text>
             <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
@@ -99,13 +115,31 @@ export default function Home() {
               <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>VIEW PROFILE</Text>
             </Pressable>
           </View>
+          <View style={{ position: 'absolute', top: 14, right: 14, flexDirection: 'row', gap: 8 }}>
+            <Pressable
+              onPress={() => setFullscreen3D(true)}
+              hitSlop={8}
+              style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 30 }}>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>EXPAND</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => { setShow3D(false); setScrollLock(false); }}
+              hitSlop={8}
+              style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 30 }}>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>PHOTO</Text>
+            </Pressable>
+          </View>
         </View>
       ) : pet ? (
         <Pressable
           onPress={() => router.push(`/pet/${pet.id}`)}
           style={{ marginTop: 18, borderRadius: 24, overflow: 'hidden', height: 234, backgroundColor: colors.cardAlt }}>
-          {pet.photo_url ? (
-            <Image source={{ uri: pet.photo_url }} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" />
+          {pet.photo_url || placeholderImage[pet.species] ? (
+            <Image
+              source={pet.photo_url ? { uri: pet.photo_url } : placeholderImage[pet.species]}
+              style={{ position: 'absolute', width: '100%', height: '100%' }}
+              contentFit="cover"
+            />
           ) : (
             <View style={{ position: 'absolute', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
               <Paw size={64} color={colors.sand} />
@@ -122,6 +156,14 @@ export default function Home() {
               <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.cream }}>VIEW PROFILE</Text>
             </View>
           </View>
+          {petModelAvailable(pet.species) ? (
+            <Pressable
+              onPress={() => setShow3D(true)}
+              hitSlop={8}
+              style={{ position: 'absolute', top: 14, right: 14, backgroundColor: 'rgba(20,18,12,0.5)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 30 }}>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.cream }}>3D</Text>
+            </Pressable>
+          ) : null}
         </Pressable>
       ) : (
         <Pressable onPress={() => router.push('/pet/new')} style={{ marginTop: 18 }}>
@@ -134,6 +176,27 @@ export default function Home() {
           </Card>
         </Pressable>
       )}
+
+      {/* fullscreen 3D viewer: pinch-zoom/pan enabled, own WebView instance (GLB comes from HTTP cache) */}
+      {pet ? (
+        <Modal visible={fullscreen3D} animationType="slide" onRequestClose={() => setFullscreen3D(false)}>
+          <View style={{ flex: 1, backgroundColor: colors.cardAlt }}>
+            <PetModel3D species={pet.species} interactive style={{ position: 'absolute', inset: 0 }} />
+            <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 40 }}>
+              <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }}>{pet.name}</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+                Drag to rotate • pinch to zoom
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => setFullscreen3D(false)}
+              hitSlop={8}
+              style={{ position: 'absolute', top: 64, right: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 30 }}>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>CLOSE</Text>
+            </Pressable>
+          </View>
+        </Modal>
+      ) : null}
 
       {/* upcoming visit */}
       <Card style={{ marginTop: 16 }}>

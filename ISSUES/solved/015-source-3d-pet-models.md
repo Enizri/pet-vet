@@ -1,6 +1,6 @@
 # 015 — Source & host realistic dog/cat 3D models (GLB)
 
-- Status: open — placeholders shipped 2026-07-06: bucket `pet-models` live with "Husky" (Quaternius, CC0, animated) as dog.glb and "Cat" (Poly by Google, CC-BY, no animation) as cat.glb; see CREDITS.md. Remaining: realistic replacements from Sketchfab (needs a logged-in account to download — either connect the Chrome extension or drop the GLBs in ~/Downloads).
+- Status: solved 2026-07-07 — realistic Labrador from the user-purchased pack `uploads_files_6303711_Labrador` (glTF v1 variant, harness mesh stripped, vertex-color game data removed, Draco+WebP optimized to 2.8MB) uploaded as dog.glb; placeholder cat.glb deleted by user decision — 3D is dog-only until a cat model is sourced (petModels.ts has no Cat entry). See CREDITS.md.
 - Goal: one realistic dog GLB + one realistic cat GLB, hosted at public URLs, for the 3D home hero card (016). Real sourced assets only — no self-made geometry.
 - Selection criteria: downloadable glTF/GLB, ≤ ~15MB / ≤ ~200k tris (WebView-friendly), CC0 or CC-BY, realistic look, ideally with embedded idle animation (needed by 017).
 - Candidates (Sketchfab, free account needed to download):

@@ -9,10 +9,12 @@ export function Screen({
   children,
   contentStyle,
   refreshControl,
+  scrollEnabled = true,
 }: {
   children: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   refreshControl?: React.ReactElement<any>;
+  scrollEnabled?: boolean;
 }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -20,6 +22,7 @@ export function Screen({
         <ScrollView
           showsVerticalScrollIndicator={false}
           refreshControl={refreshControl}
+          scrollEnabled={scrollEnabled}
           contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 120 }, contentStyle]}>
           {children}
         </ScrollView>
