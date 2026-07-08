@@ -80,13 +80,16 @@ function html(modelUrl: string, interactive: boolean, anim: string): string {
   document.addEventListener('touchstart', () => post('lock'), { passive: true });
   document.addEventListener('touchend', () => post('unlock'), { passive: true });
   document.addEventListener('touchcancel', () => post('unlock'), { passive: true });
-  // Swatch color per variant name baked into the GLB; unknown names get gray.
-  const coatColors = { cream: '#e6d3a8', golden: '#c1935c', black: '#26221e', choco: '#5a4331' };
+  // Offered coats (allowlist, in picker order — cream is the default). The GLB
+  // also bakes black/choco variants; they're deliberately not offered.
+  const coatColors = { cream: '#e6d3a8', golden: '#c1935c' };
   const collapsed = ${interactive};
   mv.addEventListener('load', () => {
     const row = document.getElementById('coats');
-    const variants = mv.availableVariants || [];
+    const variants = Object.keys(coatColors).filter((v) => (mv.availableVariants || []).includes(v));
     if (!variants.length) return;
+    // The GLB's own default variant may be an unoffered coat — force cream.
+    try { mv.variantName = variants[0]; } catch (e) {}
     let busy = false;
     // Coat swaps are guarded: one at a time, next one only after the renderer
     // applied the variant — rapid taps mid-decode crashed the WebView content
