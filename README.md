@@ -1,4 +1,4 @@
-# Preferred Paws
+# Pet-Vet
 
 Concierge veterinary care app — **React Native + Expo (TypeScript)** front end, **Supabase
 Postgres** backend. Built from the `Preferred Paws.dc.html` design + `VISION.md` (§6 MVP scope).
