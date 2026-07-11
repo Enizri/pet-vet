@@ -11,8 +11,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from '../lib/auth';
-import { colors } from '../lib/theme';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 

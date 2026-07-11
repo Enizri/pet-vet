@@ -2,23 +2,18 @@ import type { ComponentType } from 'react';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 import {
   Bell,
-  Bone,
   Brain,
   Calendar,
   CalendarPlus,
   Camera,
-  Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleCheckBig,
   Ellipsis,
   FileText,
   Heart,
   House,
   LogOut,
   MessageCircle,
-  Pencil,
   Phone,
   Plus,
   Scale,
@@ -34,6 +29,8 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react-native';
+import type { CareIcon, ReminderIcon } from '@/lib/types';
+import type { ServiceIcon } from '@/lib/services';
 import { colors } from './theme';
 
 export type IconProps = { size?: number; color?: string; strokeWidth?: number };
@@ -52,16 +49,16 @@ export function Paw({ size = 22, color = colors.gold }: IconProps) {
 }
 
 export {
-  Bell, Bone, Calendar, CalendarPlus, Camera, Check, ChevronDown, ChevronLeft,
-  ChevronRight, CircleCheckBig, Ellipsis, FileText, Heart, House, LogOut,
-  MessageCircle, Pencil, Phone, Plus, Scale, Send, Settings, ShieldPlus, Star,
+  Bell, Calendar, CalendarPlus, Camera, ChevronLeft,
+  ChevronRight, Ellipsis, FileText, Heart, House, LogOut,
+  MessageCircle, Phone, Plus, Scale, Send, Settings, ShieldPlus, Star,
   Stethoscope, User, X,
 };
 
 type IconCmp = ComponentType<IconProps>;
 
 // service.icon → component
-export const ServiceIconMap: Record<string, IconCmp> = {
+export const ServiceIconMap: Record<ServiceIcon, IconCmp> = {
   heart: Heart,
   shield: ShieldPlus,
   cross: Stethoscope,
@@ -71,7 +68,7 @@ export const ServiceIconMap: Record<string, IconCmp> = {
 };
 
 // care_event.icon → component
-export const CareIconMap: Record<string, IconCmp> = {
+export const CareIconMap: Record<CareIcon, IconCmp> = {
   shieldcheck: ShieldCheck,
   syringe: Syringe,
   pill: Pill,
@@ -79,7 +76,7 @@ export const CareIconMap: Record<string, IconCmp> = {
 };
 
 // reminder.icon → component
-export const ReminderIconMap: Record<string, IconCmp> = {
+export const ReminderIconMap: Record<ReminderIcon, IconCmp> = {
   shield: ShieldPlus,
   heart: Heart,
   calendar: Calendar,

@@ -3,8 +3,8 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { TabBar } from '../../components/TabBar';
-import { useAuth } from '../../lib/auth';
+import { TabBar } from '@/components/ui/TabBar';
+import { useAuth } from '@/lib/auth';
 
 const ORDER = ['home', 'pets', 'appointments', 'messages', 'more'];
 
@@ -28,7 +28,7 @@ export default function TabsLayout() {
     }
   };
 
-  // Fling-to-navigate; triggers the stock shift transition. Horizontal-only so vertical scroll is untouched.
+  // Fling-to-navigate. Horizontal-only so vertical scroll is untouched.
   const fling = Gesture.Race(
     Gesture.Fling().direction(Directions.LEFT).runOnJS(true).onEnd(() => go(1)),
     Gesture.Fling().direction(Directions.RIGHT).runOnJS(true).onEnd(() => go(-1)),
@@ -39,7 +39,11 @@ export default function TabsLayout() {
       <View collapsable={false} style={{ flex: 1 }}>
         <Tabs
           tabBar={(props) => <TabBar {...props} />}
-          screenOptions={{ headerShown: false, animation: 'shift' as const }}>
+          // ISSUE 003: any animation preset styles scenes off a per-route progress
+          // value that interrupted transitions park at ±1 — stock 'shift' fades,
+          // so a parked focused scene renders at opacity 0 (blank tab). 'none' is
+          // the only interpolator-free mode; instant swap matches native tab bars.
+          screenOptions={{ headerShown: false, animation: 'none' as const }}>
           <Tabs.Screen name="home" />
           <Tabs.Screen name="pets" />
           <Tabs.Screen name="appointments" />

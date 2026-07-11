@@ -1,6 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
-import { useAuth } from '../../lib/auth';
-import { colors } from '../../lib/theme';
+import { useAuth } from '@/lib/auth';
+import { colors } from '@/lib/theme';
 
 export default function AuthLayout() {
   const { session } = useAuth();

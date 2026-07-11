@@ -34,13 +34,19 @@ There is no test suite. `typecheck` is the gate.
 
 ```
 src/
-  app/            expo-router routes
+  app/            expo-router routes (thin screens — data via hooks, UI via components)
     (auth)/       login, signup
     (tabs)/       home, pets, appointments, messages, more + custom TabBar
     pet/[id].tsx  pet create/edit (id="new" creates) with photo upload
     _layout.tsx   fonts + AuthProvider + Stack + splash gate
-  components/     presentational UI (Card, Badge, Button, Screen, TabBar, …)
-  lib/            supabase client, auth context, api (CRUD), useLoad, theme, icons, types, services, format
+  components/
+    ui/           presentational primitives (Card, Badge, Button, Screen, TabBar, PetModel3D, …)
+    home/ appointments/ pets/ pet-form/ messages/ more/ auth/   feature components
+  hooks/          screen data + business logic (useHomeData, useAppointmentBooking, usePetForm, useChat)
+  lib/
+    api/          data-access gateway split by domain (index re-exports all)
+    supabase, auth, useLoad, theme, icons, types, services, format,
+    booking (slot/date + appt filters), photos, assets, errors, petModels
 supabase/
   migrations/0001_init.sql   schema + RLS + handle_new_user trigger + storage bucket
   seed.sql                   demo data (looks up demo user by email)
@@ -48,8 +54,9 @@ supabase/
 
 ## Rules — follow these
 
-1. **Data access goes through `src/lib/api.ts`.** Only `lib/` imports
-   `supabase-js`. Screens import from `lib/api`, never the client directly.
+1. **Data access goes through `src/lib/api/`.** Only `lib/` imports
+   `supabase-js`. Screens/hooks import from `@/lib/api` (the barrel), never the
+   client directly.
 2. **Never send `owner_id`.** It defaults to `auth.uid()` in SQL; the RLS policy
    `owner_id = auth.uid()` enforces ownership. Don't add app-side authz — there's
    no server; SQL policies *are* the boundary.
@@ -62,7 +69,9 @@ supabase/
    `radius`, `sp()`. No new styling deps, no hardcoded hex/font names.
 6. **Icons via the maps** in `src/lib/icons.tsx` (`ServiceIconMap`,
    `CareIconMap`, `ReminderIconMap`). Add the icon there, not inline.
-7. **Components stay presentational.** Data fetching lives in screens.
+7. **Components stay presentational.** Data fetching + business logic live in
+   screens or `src/hooks/` (thin hooks that wrap `useLoad`/`api`); components
+   take props in and callbacks out.
 8. **Stay in MVP scope** (`VISION.md` §6). Deferred features (realtime, voice,
    multi-pet, billing, push) stay deferred unless asked.
 9. **Be lazy on purpose.** Mark deliberate simplifications with a `ponytail:`
@@ -71,8 +80,8 @@ supabase/
 
 ## Conventions
 
-- Path alias `@/*` → `src/*` (tsconfig); relative imports are also used — match
-  the file you're editing.
+- Path alias `@/*` → `src/*` (tsconfig) is used for all cross-directory imports;
+  keep barrel-internal imports (e.g. inside `lib/api/`) relative.
 - Env vars are `EXPO_PUBLIC_*` (public by design; RLS protects data). Read from
   `process.env` in `src/lib/supabase.ts`.
 - Static product data (service menu, canned replies) lives in

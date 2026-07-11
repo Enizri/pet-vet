@@ -5,7 +5,9 @@ export const colors = {
   card: '#FBF7EF',        // card surface
   cardAlt: '#F2EAD8',     // icon chip background
   field: '#F5EFE3',       // inset field
-  skeleton: '#EFE8D9',
+
+  promoBg: '#EFE7D5',     // warm callout card (reminders promo)
+  promoInk: '#5E5645',    // text on the promo card
 
   forest: '#2F3A2A',      // nav + primary CTAs
   ink: '#2B2D26',         // headings / dark text
@@ -29,7 +31,6 @@ export const colors = {
   pillDoneBg: '#E7EDE2',
   pillDoneFg: '#4D6647',
 
-  white: '#FFFFFF',
   danger: '#B4543E',
 } as const;
 

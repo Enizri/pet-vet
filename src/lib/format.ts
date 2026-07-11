@@ -1,5 +1,13 @@
 // Small date/format helpers. (Plain Date is fine in app runtime.)
 
+// Time-of-day greeting for the home hero.
+export function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export function ageString(birthdate: string | null): string {
   if (!birthdate) return '';
   const b = new Date(birthdate);

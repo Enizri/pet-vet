@@ -1,0 +1,49 @@
+import type { Appointment, VisitType } from '@/lib/types';
+
+export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+export const TIMES = [
+  { label: '9:00 AM', h: 9, m: 0 },
+  { label: '10:00 AM', h: 10, m: 0 },
+  { label: '11:00 AM', h: 11, m: 0 },
+  { label: '2:00 PM', h: 14, m: 0 },
+  { label: '3:30 PM', h: 15, m: 30 },
+];
+
+export type TimeSlot = (typeof TIMES)[number];
+
+export const CTA_LABEL: Record<VisitType, string> = {
+  'In-Clinic': 'Request Appointment',
+  'Home Visit': 'Request Home Visit',
+  Virtual: 'Book Virtual Visit',
+};
+
+// Combine a calendar day with a time-of-day slot into a concrete Date.
+export function slotDate(day: Date, t: { h: number; m: number }): Date {
+  const d = new Date(day);
+  d.setHours(t.h, t.m, 0, 0);
+  return d;
+}
+
+// The next `count` days starting today, each normalized to midnight.
+export function nextDays(count: number): Date[] {
+  const base = new Date();
+  base.setHours(0, 0, 0, 0);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(base);
+    d.setDate(base.getDate() + i);
+    return d;
+  });
+}
+
+// Scheduled visits still in the future.
+export function upcomingAppointments(appts: Appointment[], now = Date.now()): Appointment[] {
+  return appts.filter((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now);
+}
+
+// Completed or past (non-cancelled) visits, newest first.
+export function recentAppointments(appts: Appointment[], now = Date.now()): Appointment[] {
+  return appts
+    .filter((a) => a.status !== 'cancelled' && (a.status === 'completed' || new Date(a.scheduled_at).getTime() < now))
+    .sort((a, b) => new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime());
+}

@@ -1,18 +1,11 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '../../components/Button';
-import { Field } from '../../components/Field';
-import { useAuth } from '../../lib/auth';
-import { Paw } from '../../lib/icons';
-import { colors, fonts } from '../../lib/theme';
+import { Text, View } from 'react-native';
+import { AuthScreenLayout } from '@/components/auth/AuthScreenLayout';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { useAuth } from '@/lib/auth';
+import { colors, fonts } from '@/lib/theme';
 
 export default function Signup() {
   const { signUp } = useAuth();
@@ -43,57 +36,47 @@ export default function Signup() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 26 }}
-          keyboardShouldPersistTaps="handled">
-          <View style={{ alignItems: 'center', marginBottom: 30 }}>
-            <Paw size={40} color={colors.gold} />
-            <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink, marginTop: 12 }}>
-              Create your account
-            </Text>
-            <Text style={{ fontFamily: fonts.serifItalic, fontSize: 14.5, color: colors.muted, marginTop: 4 }}>
-              We're here for every step.
-            </Text>
-          </View>
+    <AuthScreenLayout
+      title="Create your account"
+      subtitle="We're here for every step."
+      pawSize={40}
+      titleSize={30}
+      subtitleSize={14.5}
+      headerMarginBottom={30}>
+      <View style={{ gap: 14 }}>
+        <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
+        <Field
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoComplete="email"
+          placeholder="you@example.com"
+        />
+        <Field
+          label="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          placeholder="At least 6 characters"
+        />
 
-          <View style={{ gap: 14 }}>
-            <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
-            <Field
-              label="Email"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              autoComplete="email"
-              placeholder="you@example.com"
-            />
-            <Field
-              label="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              placeholder="At least 6 characters"
-            />
+        {error ? (
+          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
+        ) : null}
+        {notice ? (
+          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.pillDoneFg }}>{notice}</Text>
+        ) : null}
 
-            {error ? (
-              <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
-            ) : null}
-            {notice ? (
-              <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.pillDoneFg }}>{notice}</Text>
-            ) : null}
+        <Button label="Create Account" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
+      </View>
 
-            <Button label="Create Account" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
-          </View>
-
-          <Link href="/(auth)/login" style={{ marginTop: 24, alignSelf: 'center' }}>
-            <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
-              Already have an account? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Sign in</Text>
-            </Text>
-          </Link>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <Link href="/(auth)/login" style={{ marginTop: 24, alignSelf: 'center' }}>
+        <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
+          Already have an account? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Sign in</Text>
+        </Text>
+      </Link>
+    </AuthScreenLayout>
   );
 }

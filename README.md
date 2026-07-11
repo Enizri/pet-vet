@@ -36,14 +36,22 @@ the app populated like the design, or create a new account (starts empty).
 
 ## Project structure
 
+Imports use the `@/*` alias (→ `src/*`) configured in `tsconfig.json`.
+
 ```
 src/
-  app/                 # expo-router routes
+  app/                 # expo-router routes (thin screens; logic lives in hooks/components)
     (auth)/            # login, signup
     (tabs)/            # home, pets, appointments, messages, more + custom tab bar
     pet/[id].tsx       # pet create/edit (id="new" creates) with photo upload
-  components/          # Card, Badge, Button, SegmentedControl, TabBar, …
-  lib/                 # supabase client, auth context, api (CRUD), theme, icons, types
+  components/
+    ui/                # presentational primitives (Card, Badge, Button, Screen, TabBar, …)
+    home/ appointments/ pets/ pet-form/ messages/ more/ auth/   # feature components
+  hooks/               # useHomeData, useAppointmentBooking, usePetForm, useChat
+  lib/
+    api/               # data-access gateway split by domain (index re-exports)
+    supabase.ts auth.tsx theme.ts icons.tsx types.ts services.ts
+    format.ts booking.ts photos.ts assets.ts errors.ts useLoad.ts petModels.ts
 supabase/
   migrations/0001_init.sql   # schema + RLS + handle_new_user trigger + storage bucket
   seed.sql                   # demo data (looks up demo user by email)

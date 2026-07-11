@@ -1,4 +1,4 @@
-import type { VisitType } from './types';
+import type { VisitType } from '@/lib/types';
 
 // The curated service menu is a static constant — it never changes at runtime,
 // so it lives in code, not the database. Appointments persist service_name +

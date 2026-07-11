@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { errorMessage } from '@/lib/errors';
 
 // Loads data when the screen gains focus, so writes on other tabs (a new
 // appointment, a sent message) are reflected when you return. (No realtime —
@@ -10,7 +11,10 @@ export function useLoad<T>(loader: () => Promise<T>) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loaderRef = useRef(loader);
-  loaderRef.current = loader;
+  // Keep the latest loader without re-running the focus effect (its deps are []).
+  useEffect(() => {
+    loaderRef.current = loader;
+  });
 
   // ponytail: a reload failure when stale data exists stays silent — stale
   // beats blank; screens only gate on error when there's no data at all.
@@ -19,8 +23,8 @@ export function useLoad<T>(loader: () => Promise<T>) {
       setError(null);
       const next = await loaderRef.current();
       setData(next);
-    } catch (e: any) {
-      setError(e?.message ?? String(e));
+    } catch (e) {
+      setError(errorMessage(e));
     } finally {
       setLoading(false);
     }
