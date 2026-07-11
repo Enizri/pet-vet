@@ -5,7 +5,7 @@ Working guide for AI agents (Claude Code, Cursor, Codex) in this repo.
 
 ## What this is
 
-**Preferred Paws** — a concierge veterinary care app. React Native + Expo
+**Pet-vet** — a concierge veterinary care app. React Native + Expo
 (TypeScript) client talking **directly** to Supabase (Postgres + Auth +
 Storage). **No backend server.** Postgres Row-Level Security is the whole
 authorization layer.
