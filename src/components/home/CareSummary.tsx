@@ -4,14 +4,25 @@ import { formatLongDate } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 
-export function CareSummary({ hasVaccines, nextAppt }: { hasVaccines: boolean; nextAppt: Appointment | null }) {
+export function CareSummary({
+  hasVaccines,
+  nextAppt,
+}: {
+  hasVaccines: boolean;
+  nextAppt: Appointment | null;
+}) {
   return (
     <Card style={{ marginTop: 14 }}>
-      <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink, marginBottom: 14 }}>Care Summary</Text>
+      <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink, marginBottom: 14 }}>
+        Care Summary
+      </Text>
       <View style={{ flexDirection: 'row' }}>
         <SummaryCell value={hasVaccines ? 'Current' : '—'} label="Vaccines" />
         <SummaryCell value="Excellent" label="Health" />
-        <SummaryCell value={nextAppt ? formatLongDate(nextAppt.scheduled_at).split(',')[0] : '—'} label="Next Visit" />
+        <SummaryCell
+          value={nextAppt ? formatLongDate(nextAppt.scheduled_at).split(',')[0] : '—'}
+          label="Next Visit"
+        />
         {/* ponytail: wellness score is post-MVP analytics — shown static, not computed */}
         <SummaryCell value="96%" label="Wellness" last />
       </View>
@@ -21,11 +32,25 @@ export function CareSummary({ hasVaccines, nextAppt }: { hasVaccines: boolean; n
 
 function SummaryCell({ value, label, last }: { value: string; label: string; last?: boolean }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', borderRightWidth: last ? 0 : 1, borderRightColor: colors.borderAlt, paddingHorizontal: 2 }}>
-      <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }} numberOfLines={1} adjustsFontSizeToFit>
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        borderRightWidth: last ? 0 : 1,
+        borderRightColor: colors.borderAlt,
+        paddingHorizontal: 2,
+      }}
+    >
+      <Text
+        style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
         {value}
       </Text>
-      <Text style={{ fontFamily: fonts.sans, fontSize: 9.5, color: colors.muted2, marginTop: 4 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.sans, fontSize: 9.5, color: colors.muted2, marginTop: 4 }}>
+        {label}
+      </Text>
     </View>
   );
 }

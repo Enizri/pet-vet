@@ -1,0 +1,6 @@
+{
+  "*.{ts,tsx,js,jsx}": ["eslint --fix"],
+  "*.{ts,tsx,js,jsx,json,md,css,yml,yaml}": [
+    "prettier --config .precommit/prettier.config.json --ignore-path .precommit/prettierignore --write"
+  ]
+}

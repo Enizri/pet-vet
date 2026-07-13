@@ -5,5 +5,7 @@ import { colors } from '@/lib/theme';
 export default function AuthLayout() {
   const { session } = useAuth();
   if (session) return <Redirect href="/(tabs)/home" />;
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+  );
 }

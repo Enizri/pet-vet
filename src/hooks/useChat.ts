@@ -8,7 +8,9 @@ import { useLoad } from '@/lib/useLoad';
 // Chat state + optimistic send for the Messages screen. `onSent` fires after any
 // append so the screen can scroll to the end.
 export function useChat(onSent?: () => void) {
-  const { data, loading, error, reload, refresh, refreshing, setData } = useLoad<Message[]>(() => listMessages());
+  const { data, loading, error, reload, refresh, refreshing, setData } = useLoad<Message[]>(() =>
+    listMessages(),
+  );
   const [draft, setDraft] = useState('');
 
   const messages = data ?? [];

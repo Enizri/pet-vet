@@ -1,15 +1,18 @@
 import { Text, TextInput, View, type TextInputProps } from 'react-native';
 import { colors, fonts, radius } from '@/lib/theme';
 
-export function Field({
-  label,
-  style,
-  ...inputProps
-}: TextInputProps & { label?: string }) {
+export function Field({ label, style, ...inputProps }: TextInputProps & { label?: string }) {
   return (
     <View style={{ gap: 7 }}>
       {label ? (
-        <Text style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: colors.muted, letterSpacing: 0.3 }}>
+        <Text
+          style={{
+            fontFamily: fonts.sansMed,
+            fontSize: 11.5,
+            color: colors.muted,
+            letterSpacing: 0.3,
+          }}
+        >
           {label}
         </Text>
       ) : null}

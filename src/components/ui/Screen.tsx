@@ -23,7 +23,11 @@ export function Screen({
           showsVerticalScrollIndicator={false}
           refreshControl={refreshControl}
           scrollEnabled={scrollEnabled}
-          contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 120 }, contentStyle]}>
+          contentContainerStyle={[
+            { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 120 },
+            contentStyle,
+          ]}
+        >
           {children}
         </ScrollView>
       </SafeAreaView>

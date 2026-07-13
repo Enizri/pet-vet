@@ -20,9 +20,18 @@ export function EmptyPetState({
   return (
     <Pressable onPress={onPress} style={style}>
       <Card style={{ alignItems: 'center', paddingVertical: 32, gap: 10 }}>
-        <IconChip size={56} rounded={18}><Paw size={28} color={colors.gold} /></IconChip>
+        <IconChip size={56} rounded={18}>
+          <Paw size={28} color={colors.gold} />
+        </IconChip>
         <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: colors.ink }}>{title}</Text>
-        <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>
+        <Text
+          style={{
+            fontFamily: fonts.sans,
+            fontSize: 12.5,
+            color: colors.muted,
+            textAlign: 'center',
+          }}
+        >
           {subtitle}
         </Text>
       </Card>

@@ -1,5 +1,10 @@
 import type { Appointment, VisitType } from '@/lib/types';
 
+// Whether a visit is finished: explicitly completed, or its time has passed.
+export function isApptDone(appt: Appointment, now = Date.now()): boolean {
+  return appt.status === 'completed' || new Date(appt.scheduled_at).getTime() < now;
+}
+
 export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const TIMES = [
@@ -25,6 +30,11 @@ export function slotDate(day: Date, t: { h: number; m: number }): Date {
   return d;
 }
 
+// Whether a day+slot combination has already passed.
+export function isSlotPast(day: Date, t: TimeSlot, now = Date.now()): boolean {
+  return slotDate(day, t).getTime() <= now;
+}
+
 // The next `count` days starting today, each normalized to midnight.
 export function nextDays(count: number): Date[] {
   const base = new Date();
@@ -44,6 +54,10 @@ export function upcomingAppointments(appts: Appointment[], now = Date.now()): Ap
 // Completed or past (non-cancelled) visits, newest first.
 export function recentAppointments(appts: Appointment[], now = Date.now()): Appointment[] {
   return appts
-    .filter((a) => a.status !== 'cancelled' && (a.status === 'completed' || new Date(a.scheduled_at).getTime() < now))
+    .filter(
+      (a) =>
+        a.status !== 'cancelled' &&
+        (a.status === 'completed' || new Date(a.scheduled_at).getTime() < now),
+    )
     .sort((a, b) => new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime());
 }

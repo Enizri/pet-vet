@@ -1,4 +1,4 @@
-# AGENTS.md
+.# AGENTS.md
 
 Working guide for AI agents (Claude Code, Cursor, Codex) in this repo.
 `CLAUDE.md` points here; this is the canonical instruction file.
@@ -59,7 +59,7 @@ supabase/
    client directly.
 2. **Never send `owner_id`.** It defaults to `auth.uid()` in SQL; the RLS policy
    `owner_id = auth.uid()` enforces ownership. Don't add app-side authz — there's
-   no server; SQL policies *are* the boundary.
+   no server; SQL policies _are_ the boundary.
 3. **Schema and types move together.** `supabase/migrations/0001_init.sql` and
    `src/lib/types.ts` mirror each other by hand — change both. Keep migrations
    re-runnable (guard tables, drop policies before recreate).

@@ -18,11 +18,19 @@ export function SectionTitle({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'baseline',
-      }}>
+      }}
+    >
       <Text style={{ fontFamily: fonts.serif, fontSize: size, color: colors.ink }}>{title}</Text>
       {action ? (
         <Pressable onPress={onAction} hitSlop={8}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 0.8, color: colors.gold }}>
+          <Text
+            style={{
+              fontFamily: fonts.sansBold,
+              fontSize: 10,
+              letterSpacing: 0.8,
+              color: colors.gold,
+            }}
+          >
             {action}
           </Text>
         </Pressable>

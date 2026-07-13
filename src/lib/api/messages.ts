@@ -10,8 +10,15 @@ export async function listMessages(): Promise<Message[]> {
   return data ?? [];
 }
 
-export async function sendMessage(body: string, sender: 'owner' | 'care_team' = 'owner'): Promise<Message> {
-  const { data, error } = await supabase.from('messages').insert({ body, sender }).select().single();
+export async function sendMessage(
+  body: string,
+  sender: 'owner' | 'care_team' = 'owner',
+): Promise<Message> {
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({ body, sender })
+    .select()
+    .single();
   if (error) throw error;
   return data;
 }

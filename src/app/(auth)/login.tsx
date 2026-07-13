@@ -44,7 +44,9 @@ export default function Login() {
         />
 
         {error ? (
-          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
+          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>
+            {error}
+          </Text>
         ) : null}
 
         <Button label="Sign In" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
@@ -52,7 +54,8 @@ export default function Login() {
 
       <Link href="/(auth)/signup" style={{ marginTop: 24, alignSelf: 'center' }}>
         <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
-          New here? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Create an account</Text>
+          New here?{' '}
+          <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Create an account</Text>
         </Text>
       </Link>
 
@@ -63,7 +66,8 @@ export default function Login() {
           color: colors.muted2,
           textAlign: 'center',
           marginTop: 28,
-        }}>
+        }}
+      >
         Demo account: demo@preferredpaws.app
       </Text>
     </AuthScreenLayout>

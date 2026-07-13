@@ -22,7 +22,8 @@ export function useHomeData() {
     ]);
     const now = Date.now();
     const nextAppt =
-      appts.find((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now) ?? null;
+      appts.find((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now) ??
+      null;
     // ponytail: full events fetch for one summary cell — a head-count query
     // isn't worth an api fn until this list grows.
     const events = pet ? await listCareEvents(pet.id) : [];

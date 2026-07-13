@@ -20,7 +20,10 @@ import type { Appointment, Pet } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
 export default function Appointments() {
-  const { data, loading, refreshing, error, reload, refresh } = useLoad<{ appts: Appointment[]; pet: Pet | null }>(async () => {
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<{
+    appts: Appointment[];
+    pet: Pet | null;
+  }>(async () => {
     const [appts, pet] = await Promise.all([listAppointments(), getPrimaryPet()]);
     return { appts, pet };
   });
@@ -36,24 +39,60 @@ export default function Appointments() {
   const recent = recentAppointments(appts);
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
-      <ScreenHeader title="Appointments" right={<CircleButton><Bell size={17} color={colors.gold} strokeWidth={1.6} /></CircleButton>} />
+    <Screen
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />
+      }
+    >
+      <ScreenHeader
+        title="Appointments"
+        right={
+          <CircleButton>
+            <Bell size={17} color={colors.gold} strokeWidth={1.6} />
+          </CircleButton>
+        }
+      />
 
-      <SegmentedControl segments={VISIT_TYPES} value={booking.visitType} onChange={booking.selectVisitType} />
+      <SegmentedControl
+        segments={VISIT_TYPES}
+        value={booking.visitType}
+        onChange={booking.selectVisitType}
+      />
 
-      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 18 }}>Select a Service</Text>
-      <ServicePicker services={booking.services} selectedIdx={booking.serviceIdx} onSelect={booking.setServiceIdx} />
+      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 18 }}>
+        Select a Service
+      </Text>
+      <ServicePicker
+        services={booking.services}
+        selectedIdx={booking.serviceIdx}
+        onSelect={booking.setServiceIdx}
+      />
 
-      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>Select Date & Time</Text>
+      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>
+        Select Date & Time
+      </Text>
       <DayPicker days={booking.days} selectedIdx={booking.dayIdx} onSelect={booking.setDayIdx} />
-      <TimeSlotPicker day={booking.days[booking.dayIdx]} selectedIdx={booking.timeIdx} onSelect={booking.setTimeIdx} />
+      <TimeSlotPicker
+        day={booking.days[booking.dayIdx]}
+        selectedIdx={booking.timeIdx}
+        onSelect={booking.setTimeIdx}
+      />
 
-      <Button label={booking.ctaLabel} onPress={booking.onRequest} loading={booking.submitting} style={{ marginTop: 18 }} />
+      <Button
+        label={booking.ctaLabel}
+        onPress={booking.onRequest}
+        loading={booking.submitting}
+        style={{ marginTop: 18 }}
+      />
 
-      <View style={{ marginTop: 24 }}><SectionTitle title="Upcoming" /></View>
+      <View style={{ marginTop: 24 }}>
+        <SectionTitle title="Upcoming" />
+      </View>
       <View style={{ gap: 10, marginTop: 12 }}>
         {upcoming.length === 0 ? (
-          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>Nothing booked yet.</Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
+            Nothing booked yet.
+          </Text>
         ) : (
           upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => booking.onCancel(a)} />)
         )}
@@ -61,9 +100,13 @@ export default function Appointments() {
 
       {recent.length > 0 && (
         <>
-          <View style={{ marginTop: 22 }}><SectionTitle title="Recent Visits" /></View>
+          <View style={{ marginTop: 22 }}>
+            <SectionTitle title="Recent Visits" />
+          </View>
           <View style={{ gap: 10, marginTop: 12 }}>
-            {recent.map((a) => <ApptRow key={a.id} appt={a} />)}
+            {recent.map((a) => (
+              <ApptRow key={a.id} appt={a} />
+            ))}
           </View>
         </>
       )}

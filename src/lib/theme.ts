@@ -1,19 +1,19 @@
 // Design tokens extracted from the Preferred Paws prototype.
 
 export const colors = {
-  bg: '#F5EFE3',          // app background (cream)
-  card: '#FBF7EF',        // card surface
-  cardAlt: '#F2EAD8',     // icon chip background
-  field: '#F5EFE3',       // inset field
+  bg: '#F5EFE3', // app background (cream)
+  card: '#FBF7EF', // card surface
+  cardAlt: '#F2EAD8', // icon chip background
+  field: '#F5EFE3', // inset field
 
-  promoBg: '#EFE7D5',     // warm callout card (reminders promo)
-  promoInk: '#5E5645',    // text on the promo card
+  promoBg: '#EFE7D5', // warm callout card (reminders promo)
+  promoInk: '#5E5645', // text on the promo card
 
-  forest: '#2F3A2A',      // nav + primary CTAs
-  ink: '#2B2D26',         // headings / dark text
-  cream: '#F1ECDE',       // text on forest
+  forest: '#2F3A2A', // nav + primary CTAs
+  ink: '#2B2D26', // headings / dark text
+  cream: '#F1ECDE', // text on forest
 
-  gold: '#A98F5F',        // primary accent
+  gold: '#A98F5F', // primary accent
   goldDeep: '#9A7C4A',
   tan: '#B79A66',
   sand: '#CBB78C',

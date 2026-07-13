@@ -16,7 +16,10 @@ export function ageString(birthdate: string | null): string {
   const m = now.getMonth() - b.getMonth();
   if (m < 0 || (m === 0 && now.getDate() < b.getDate())) years--;
   if (years < 1) {
-    const months = Math.max(1, Math.round((now.getTime() - b.getTime()) / (1000 * 60 * 60 * 24 * 30)));
+    const months = Math.max(
+      1,
+      Math.round((now.getTime() - b.getTime()) / (1000 * 60 * 60 * 24 * 30)),
+    );
     return `${months} mo`;
   }
   return `${years} yr${years === 1 ? '' : 's'}`;

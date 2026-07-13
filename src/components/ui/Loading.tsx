@@ -3,7 +3,14 @@ import { colors } from '@/lib/theme';
 
 export function Loading() {
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.bg,
+      }}
+    >
       <ActivityIndicator color={colors.gold} size="large" />
     </View>
   );

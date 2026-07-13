@@ -16,9 +16,38 @@ export function DayPicker({
       {days.map((d, i) => {
         const selected = i === selectedIdx;
         return (
-          <Pressable key={i} onPress={() => onSelect(i)} style={{ flex: 1, borderRadius: radius.md, paddingVertical: 10, alignItems: 'center', backgroundColor: selected ? colors.forest : colors.card, borderWidth: 1, borderColor: selected ? colors.forest : colors.border }}>
-            <Text style={{ fontFamily: fonts.sansMed, fontSize: 10.5, color: selected ? 'rgba(241,236,222,0.7)' : colors.muted }}>{DOW[d.getDay()]}</Text>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: selected ? colors.cream : colors.ink, marginTop: 2 }}>{d.getDate()}</Text>
+          <Pressable
+            key={i}
+            onPress={() => onSelect(i)}
+            style={{
+              flex: 1,
+              borderRadius: radius.md,
+              paddingVertical: 10,
+              alignItems: 'center',
+              backgroundColor: selected ? colors.forest : colors.card,
+              borderWidth: 1,
+              borderColor: selected ? colors.forest : colors.border,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: fonts.sansMed,
+                fontSize: 10.5,
+                color: selected ? 'rgba(241,236,222,0.7)' : colors.muted,
+              }}
+            >
+              {DOW[d.getDay()]}
+            </Text>
+            <Text
+              style={{
+                fontFamily: fonts.serif,
+                fontSize: 19,
+                color: selected ? colors.cream : colors.ink,
+                marginTop: 2,
+              }}
+            >
+              {d.getDate()}
+            </Text>
           </Pressable>
         );
       })}

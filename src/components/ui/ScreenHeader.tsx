@@ -16,7 +16,8 @@ export function CircleButton({ onPress, children }: { onPress?: () => void; chil
         borderColor: colors.borderSoft,
         alignItems: 'center',
         justifyContent: 'center',
-      }}>
+      }}
+    >
       {children}
     </Pressable>
   );
@@ -41,7 +42,8 @@ export function ScreenHeader({
         justifyContent: 'space-between',
         paddingTop: 4,
         paddingBottom: 14,
-      }}>
+      }}
+    >
       <View style={{ width: 34, alignItems: 'flex-start' }}>{left}</View>
       <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: colors.ink }}>{title}</Text>
       <View style={{ width: 34, alignItems: 'flex-end' }}>{right}</View>

@@ -21,7 +21,8 @@ export function SegmentedControl({
         backgroundColor: colors.borderAlt,
         borderRadius: 14,
         padding: 4,
-      }}>
+      }}
+    >
       {segments.map((seg) => {
         const active = seg === value;
         const activeBg = dark ? colors.forest : colors.card;
@@ -36,13 +37,15 @@ export function SegmentedControl({
               borderRadius: 11,
               alignItems: 'center',
               backgroundColor: active ? activeBg : 'transparent',
-            }}>
+            }}
+          >
             <Text
               style={{
                 fontFamily: fonts.sansMed,
                 fontSize: 12.5,
                 color: active ? activeFg : colors.muted,
-              }}>
+              }}
+            >
               {seg}
             </Text>
           </Pressable>

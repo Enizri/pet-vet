@@ -41,6 +41,10 @@
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~56.0.4",
+    "eslint-config-prettier": "^10.1.8",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
+    "prettier": "^3.9.5",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -49,7 +53,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "format": "prettier --config .precommit/prettier.config.json --ignore-path .precommit/prettierignore --write .",
+    "prepare": "husky .precommit"
   },
   "private": true
 }

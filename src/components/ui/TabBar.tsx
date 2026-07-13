@@ -30,7 +30,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         shadowRadius: 20,
         shadowOffset: { width: 0, height: -6 },
         elevation: 12,
-      }}>
+      }}
+    >
       {state.routes.map((route, index) => {
         const tab = TABS.find((t) => t.name === route.name);
         if (!tab) return null;
@@ -39,7 +40,11 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         const Icon = tab.Icon;
 
         const onPress = () => {
-          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
           if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
         };
 
@@ -47,7 +52,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           <Pressable
             key={route.key}
             onPress={onPress}
-            style={{ flex: 1, alignItems: 'center', gap: 5, paddingTop: 2 }}>
+            style={{ flex: 1, alignItems: 'center', gap: 5, paddingTop: 2 }}
+          >
             <Icon size={22} color={color} strokeWidth={1.7} />
             <Text style={{ fontFamily: fonts.sansMed, fontSize: 10, color, letterSpacing: 0.2 }}>
               {tab.label}
