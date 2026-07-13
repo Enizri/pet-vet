@@ -32,15 +32,8 @@ export function PetHero3D({
         borderColor: colors.border,
       }}
     >
-      <PetModel3D
-        species={pet.species}
-        onTouchLock={onTouchLock}
-        style={{ position: 'absolute', inset: 0 }}
-      />
-      <View
-        pointerEvents="box-none"
-        style={{ position: 'absolute', left: 20, right: 20, bottom: 16 }}
-      >
+      <PetModel3D species={pet.species} onTouchLock={onTouchLock} style={{ position: 'absolute', inset: 0 }} />
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 16 }}>
         <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }}>{pet.name}</Text>
         <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
           {[pet.breed, ageString(pet.birthdate)].filter(Boolean).join(' • ')}

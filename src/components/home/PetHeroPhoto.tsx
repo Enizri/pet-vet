@@ -39,11 +39,7 @@ export function PetHeroPhoto({
             contentFit="cover"
             blurRadius={18}
           />
-          <Image
-            source={source}
-            style={{ position: 'absolute', width: '100%', height: '100%' }}
-            contentFit="contain"
-          />
+          <Image source={source} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" />
         </>
       ) : (
         <View

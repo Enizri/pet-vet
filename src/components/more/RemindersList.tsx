@@ -13,24 +13,17 @@ export function RemindersList({ reminders }: { reminders: Reminder[] }) {
       <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Upcoming</Text>
       <View style={{ gap: 10, marginTop: 12 }}>
         {reminders.length === 0 ? (
-          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
-            No reminders yet.
-          </Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>No reminders yet.</Text>
         ) : (
           reminders.map((r) => {
             const Icon = ReminderIconMap[r.icon] ?? ReminderIconMap.calendar;
             return (
-              <Card
-                key={r.id}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 13 }}
-              >
+              <Card key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 13 }}>
                 <IconChip size={40} rounded={12}>
                   <Icon size={19} color={colors.goldDeep} strokeWidth={1.6} />
                 </IconChip>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>
-                    {r.title}
-                  </Text>
+                  <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{r.title}</Text>
                   {r.subtitle ? (
                     <Text
                       style={{

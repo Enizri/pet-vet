@@ -25,15 +25,7 @@ export function CircleButton({ onPress, children }: { onPress?: () => void; chil
 
 // Centered Cormorant title with optional left/right slots (kept equal width so
 // the title stays centered).
-export function ScreenHeader({
-  title,
-  left,
-  right,
-}: {
-  title: string;
-  left?: ReactNode;
-  right?: ReactNode;
-}) {
+export function ScreenHeader({ title, left, right }: { title: string; left?: ReactNode; right?: ReactNode }) {
   return (
     <View
       style={{

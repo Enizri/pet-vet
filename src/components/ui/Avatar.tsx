@@ -46,9 +46,7 @@ export function Avatar({
         justifyContent: 'center',
       }}
     >
-      <Text style={{ fontFamily: fonts.serif, color: colors.goldDeep, fontSize: size * 0.34 }}>
-        {initialsOf(name)}
-      </Text>
+      <Text style={{ fontFamily: fonts.serif, color: colors.goldDeep, fontSize: size * 0.34 }}>{initialsOf(name)}</Text>
     </View>
   );
 }

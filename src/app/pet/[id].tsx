@@ -14,18 +14,8 @@ export default function PetForm() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'new';
-  const {
-    loading,
-    saving,
-    makingPrimary,
-    uploading,
-    isPrimary,
-    form,
-    setField,
-    pickPhoto,
-    save,
-    makePrimary,
-  } = usePetForm(id, isNew);
+  const { loading, saving, makingPrimary, uploading, isPrimary, form, setField, pickPhoto, save, makePrimary } =
+    usePetForm(id, isNew);
 
   if (loading) return <Loading />;
 
@@ -57,10 +47,7 @@ export default function PetForm() {
           <View style={{ width: 24 }} />
         </View>
 
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
             contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
             keyboardShouldPersistTaps="handled"
@@ -69,12 +56,7 @@ export default function PetForm() {
             <PetPhotoPicker photoUrl={form.photoUrl} uploading={uploading} onPress={pickPhoto} />
 
             <View style={{ gap: 14 }}>
-              <Field
-                label="Name"
-                value={form.name}
-                onChangeText={(t) => setField('name', t)}
-                placeholder="Luna"
-              />
+              <Field label="Name" value={form.name} onChangeText={(t) => setField('name', t)} placeholder="Luna" />
               <PillRow
                 label="Species"
                 options={['Dog', 'Cat', 'Other']}
@@ -87,12 +69,7 @@ export default function PetForm() {
                 onChangeText={(t) => setField('breed', t)}
                 placeholder="Golden Retriever"
               />
-              <PillRow
-                label="Sex"
-                options={['Female', 'Male']}
-                value={form.sex}
-                onChange={(v) => setField('sex', v)}
-              />
+              <PillRow label="Sex" options={['Female', 'Male']} value={form.sex} onChange={(v) => setField('sex', v)} />
 
               <Pressable
                 onPress={() => setField('spayed', !form.spayed)}
@@ -124,9 +101,7 @@ export default function PetForm() {
                   }}
                 >
                   {form.spayed ? (
-                    <Text style={{ color: colors.cream, fontSize: 13, fontFamily: fonts.sansBold }}>
-                      ✓
-                    </Text>
+                    <Text style={{ color: colors.cream, fontSize: 13, fontFamily: fonts.sansBold }}>✓</Text>
                   ) : null}
                 </View>
               </Pressable>

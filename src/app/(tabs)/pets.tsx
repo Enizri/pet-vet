@@ -35,11 +35,7 @@ export default function Pets() {
   const lastVisit = events[0]?.occurred_at ?? null;
 
   return (
-    <Screen
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />
-      }
-    >
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
         title="My Pets"
         right={
@@ -57,22 +53,12 @@ export default function Pets() {
         />
       ) : (
         <>
-          <PrimaryPetCard
-            pet={primary}
-            lastVisit={lastVisit}
-            onViewProfile={() => router.push(`/pet/${primary.id}`)}
-          />
+          <PrimaryPetCard pet={primary} lastVisit={lastVisit} onViewProfile={() => router.push(`/pet/${primary.id}`)} />
 
           {/* secondary pets */}
           {pets.slice(1).map((p) => (
-            <Pressable
-              key={p.id}
-              onPress={() => router.push(`/pet/${p.id}`)}
-              style={{ marginTop: 12 }}
-            >
-              <Card
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13 }}
-              >
+            <Pressable key={p.id} onPress={() => router.push(`/pet/${p.id}`)} style={{ marginTop: 12 }}>
+              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13 }}>
                 {p.photo_url ? (
                   <Image
                     source={{ uri: p.photo_url }}
@@ -94,12 +80,8 @@ export default function Pets() {
                   </View>
                 )}
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }}>
-                    {p.name}
-                  </Text>
-                  <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted }}>
-                    {p.breed}
-                  </Text>
+                  <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }}>{p.name}</Text>
+                  <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted }}>{p.breed}</Text>
                 </View>
                 <ChevronRight size={17} color={colors.muted2} strokeWidth={1.9} />
               </Card>

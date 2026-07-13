@@ -52,12 +52,7 @@ export function AccountSettings({
               autoFocus
             />
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button
-                label="Cancel"
-                variant="secondary"
-                style={{ flex: 1 }}
-                onPress={() => setEditingName(null)}
-              />
+              <Button label="Cancel" variant="secondary" style={{ flex: 1 }} onPress={() => setEditingName(null)} />
               <Button label="Save" style={{ flex: 1 }} loading={savingName} onPress={save} />
             </View>
           </View>
@@ -77,12 +72,7 @@ export function AccountSettings({
           icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />}
           label="Help & Support"
           chevron
-          onPress={() =>
-            Alert.alert(
-              'Help & Support',
-              "Email care@preferredpaws.com and we'll get back within a day.",
-            )
-          }
+          onPress={() => Alert.alert('Help & Support', "Email care@preferredpaws.com and we'll get back within a day.")}
         />
       </Card>
 
@@ -97,9 +87,7 @@ export function AccountSettings({
         }}
       >
         <LogOut size={13} color={colors.muted2} strokeWidth={1.7} />
-        <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>
-          Preferred Paws • v1.0
-        </Text>
+        <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>Preferred Paws • v1.0</Text>
       </View>
       {/* CC-BY attribution for 3D pet models — see CREDITS.md */}
       <Text

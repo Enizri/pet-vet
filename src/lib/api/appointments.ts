@@ -11,10 +11,7 @@ export type NewAppointment = {
 };
 
 export async function listAppointments(): Promise<Appointment[]> {
-  const { data, error } = await supabase
-    .from('appointments')
-    .select('*')
-    .order('scheduled_at', { ascending: true });
+  const { data, error } = await supabase.from('appointments').select('*').order('scheduled_at', { ascending: true });
   if (error) throw error;
   return data ?? [];
 }
@@ -27,9 +24,6 @@ export async function createAppointment(input: NewAppointment): Promise<Appointm
 
 // ponytail: dedicated cancel, not a generic updateAppointment — smallest seam.
 export async function cancelAppointment(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('appointments')
-    .update({ status: 'cancelled' })
-    .eq('id', id);
+  const { error } = await supabase.from('appointments').update({ status: 'cancelled' }).eq('id', id);
   if (error) throw error;
 }

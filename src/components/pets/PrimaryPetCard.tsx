@@ -44,24 +44,12 @@ export function PrimaryPetCard({
         )}
         <View style={{ flex: 1, paddingTop: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 25, color: colors.ink }}>
-              {pet.name}
-            </Text>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 25, color: colors.ink }}>{pet.name}</Text>
             <Paw size={15} color={colors.tan} />
           </View>
-          <Text
-            style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 4 }}
-          >
-            {pet.breed}
-          </Text>
-          <Text
-            style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }}
-          >
-            {[
-              ageString(pet.birthdate),
-              pet.sex,
-              pet.spayed ? (pet.sex === 'Male' ? 'Neutered' : 'Spayed') : null,
-            ]
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 4 }}>{pet.breed}</Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }}>
+            {[ageString(pet.birthdate), pet.sex, pet.spayed ? (pet.sex === 'Male' ? 'Neutered' : 'Spayed') : null]
               .filter(Boolean)
               .join(' • ')}
           </Text>
@@ -92,16 +80,12 @@ export function PrimaryPetCard({
         />
       </View>
 
-      <View
-        style={{ height: 1, backgroundColor: colors.borderAlt, marginTop: 15, marginBottom: 13 }}
-      />
+      <View style={{ height: 1, backgroundColor: colors.borderAlt, marginTop: 15, marginBottom: 13 }} />
       <Pressable
         onPress={onViewProfile}
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
       >
-        <Text
-          style={{ fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1, color: colors.ink }}
-        >
+        <Text style={{ fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1, color: colors.ink }}>
           VIEW FULL PROFILE
         </Text>
         <ChevronRight size={15} color={colors.gold} strokeWidth={2} />

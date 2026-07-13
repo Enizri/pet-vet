@@ -31,9 +31,7 @@ export default function Signup() {
     } else {
       // With "Confirm email" disabled, a session is created and (auth)/_layout
       // redirects. Otherwise tell the user to confirm.
-      setNotice(
-        'Account created! If you are not signed in automatically, confirm your email and log in.',
-      );
+      setNotice('Account created! If you are not signed in automatically, confirm your email and log in.');
     }
   }
 
@@ -47,12 +45,7 @@ export default function Signup() {
       headerMarginBottom={30}
     >
       <View style={{ gap: 14 }}>
-        <Field
-          label="Full name"
-          value={fullName}
-          onChangeText={setFullName}
-          placeholder="Alex Morgan"
-        />
+        <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
         <Field
           label="Email"
           value={email}
@@ -71,28 +64,18 @@ export default function Signup() {
         />
 
         {error ? (
-          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>
-            {error}
-          </Text>
+          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
         ) : null}
         {notice ? (
-          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.pillDoneFg }}>
-            {notice}
-          </Text>
+          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.pillDoneFg }}>{notice}</Text>
         ) : null}
 
-        <Button
-          label="Create Account"
-          onPress={onSubmit}
-          loading={loading}
-          style={{ marginTop: 4 }}
-        />
+        <Button label="Create Account" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
       </View>
 
       <Link href="/(auth)/login" style={{ marginTop: 24, alignSelf: 'center' }}>
         <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
-          Already have an account?{' '}
-          <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Sign in</Text>
+          Already have an account? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Sign in</Text>
         </Text>
       </Link>
     </AuthScreenLayout>

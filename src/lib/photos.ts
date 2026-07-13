@@ -1,8 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { uploadPetPhoto } from '@/lib/api';
 
-export type PickPhotoResult =
-  { status: 'success'; url: string } | { status: 'cancelled' } | { status: 'denied' };
+export type PickPhotoResult = { status: 'success'; url: string } | { status: 'cancelled' } | { status: 'denied' };
 
 // Prompt for a square photo from the library and upload it. UI concerns
 // (permission/upload alerts) stay with the caller — this only reports outcomes

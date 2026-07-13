@@ -26,11 +26,7 @@ export function PetPhotoPicker({
         }}
       >
         {photoUrl ? (
-          <Image
-            source={{ uri: photoUrl }}
-            style={{ width: 104, height: 104 }}
-            contentFit="cover"
-          />
+          <Image source={{ uri: photoUrl }} style={{ width: 104, height: 104 }} contentFit="cover" />
         ) : (
           <Paw size={40} color={colors.sand} />
         )}

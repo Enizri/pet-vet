@@ -54,10 +54,6 @@ export function upcomingAppointments(appts: Appointment[], now = Date.now()): Ap
 // Completed or past (non-cancelled) visits, newest first.
 export function recentAppointments(appts: Appointment[], now = Date.now()): Appointment[] {
   return appts
-    .filter(
-      (a) =>
-        a.status !== 'cancelled' &&
-        (a.status === 'completed' || new Date(a.scheduled_at).getTime() < now),
-    )
+    .filter((a) => a.status !== 'cancelled' && (a.status === 'completed' || new Date(a.scheduled_at).getTime() < now))
     .sort((a, b) => new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime());
 }

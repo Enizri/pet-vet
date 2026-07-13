@@ -26,11 +26,7 @@ export default function More() {
     profile: Profile | null;
     appts: Appointment[];
   }>(async () => {
-    const [reminders, profile, appts] = await Promise.all([
-      listReminders(),
-      getProfile(user!.id),
-      listAppointments(),
-    ]);
+    const [reminders, profile, appts] = await Promise.all([listReminders(), getProfile(user!.id), listAppointments()]);
     return { reminders, profile, appts };
   });
   const [view, setView] = useState('Reminders');
@@ -70,11 +66,7 @@ export default function More() {
   }
 
   return (
-    <Screen
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />
-      }
-    >
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
         title="More"
         right={
@@ -95,14 +87,10 @@ export default function More() {
         <RemindersList reminders={reminders} />
       ) : view === 'Recent' ? (
         <View style={{ marginTop: 18 }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>
-            Recent Visits
-          </Text>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Recent Visits</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
             {recent.length === 0 ? (
-              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
-                No past visits yet.
-              </Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>No past visits yet.</Text>
             ) : (
               recent.map((a) => <ApptRow key={a.id} appt={a} />)
             )}
@@ -113,9 +101,7 @@ export default function More() {
           <IconChip size={52} rounded={16}>
             <FileText size={24} color={colors.gold} strokeWidth={1.5} />
           </IconChip>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>
-            Treatment plans
-          </Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>Treatment plans</Text>
           <Text
             style={{
               fontFamily: fonts.sans,

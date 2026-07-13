@@ -12,9 +12,7 @@ const TONES: Record<Tone, [string, string]> = {
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
   const [bg, fg] = TONES[tone];
   return (
-    <View
-      style={{ backgroundColor: bg, borderRadius: 20, paddingVertical: 5, paddingHorizontal: 9 }}
-    >
+    <View style={{ backgroundColor: bg, borderRadius: 20, paddingVertical: 5, paddingHorizontal: 9 }}>
       <Text style={{ fontFamily: fonts.sansBold, fontSize: 8.5, letterSpacing: 0.6, color: fg }}>
         {label.toUpperCase()}
       </Text>

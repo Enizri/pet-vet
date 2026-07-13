@@ -15,9 +15,7 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry: () =
         padding: sp(8),
       }}
     >
-      <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.ink }}>
-        Something went wrong
-      </Text>
+      <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.ink }}>Something went wrong</Text>
       <Text
         style={{
           fontFamily: fonts.sans,
@@ -30,11 +28,7 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry: () =
       >
         {message}
       </Text>
-      <Button
-        label="Try again"
-        onPress={onRetry}
-        style={{ marginTop: sp(5), alignSelf: 'stretch' }}
-      />
+      <Button label="Try again" onPress={onRetry} style={{ marginTop: sp(5), alignSelf: 'stretch' }} />
     </View>
   );
 }

@@ -15,9 +15,7 @@ export function CareTimeline({ events }: { events: CareEvent[] }) {
       </View>
       <Card style={{ marginTop: 12, paddingVertical: 4 }}>
         {events.length === 0 ? (
-          <Text
-            style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, padding: 12 }}
-          >
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, padding: 12 }}>
             No care history yet.
           </Text>
         ) : (
@@ -42,9 +40,7 @@ export function CareTimeline({ events }: { events: CareEvent[] }) {
                 </View>
                 <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
                   <View style={{ flex: 1, paddingRight: 8 }}>
-                    <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>
-                      {e.title}
-                    </Text>
+                    <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{e.title}</Text>
                     {e.subtitle ? (
                       <Text
                         style={{

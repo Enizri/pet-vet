@@ -35,18 +35,10 @@ export default function Login() {
           autoComplete="email"
           placeholder="you@example.com"
         />
-        <Field
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="••••••••"
-        />
+        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
 
         {error ? (
-          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>
-            {error}
-          </Text>
+          <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
         ) : null}
 
         <Button label="Sign In" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
@@ -54,8 +46,7 @@ export default function Login() {
 
       <Link href="/(auth)/signup" style={{ marginTop: 24, alignSelf: 'center' }}>
         <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
-          New here?{' '}
-          <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Create an account</Text>
+          New here? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Create an account</Text>
         </Text>
       </Link>
 

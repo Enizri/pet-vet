@@ -37,9 +37,7 @@ export function ServicePicker({
               <Icon size={20} color={selected ? colors.cream : colors.gold} strokeWidth={1.6} />
             </IconChip>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>
-                {svc.name}
-              </Text>
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>{svc.name}</Text>
               <Text
                 style={{
                   fontFamily: fonts.sans,
@@ -51,9 +49,7 @@ export function ServicePicker({
                 {svc.desc}
               </Text>
             </View>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink }}>
-              {svc.price}
-            </Text>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink }}>{svc.price}</Text>
           </Pressable>
         );
       })}

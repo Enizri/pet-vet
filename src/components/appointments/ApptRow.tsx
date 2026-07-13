@@ -19,9 +19,7 @@ export function ApptRow({ appt, onPress }: { appt: Appointment; onPress?: () => 
         <Icon size={18} color={colors.goldDeep} strokeWidth={1.6} />
       </IconChip>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.sansBold, fontSize: 12.5, color: colors.ink }}>
-          {appt.service_name}
-        </Text>
+        <Text style={{ fontFamily: fonts.sansBold, fontSize: 12.5, color: colors.ink }}>{appt.service_name}</Text>
         <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.muted, marginTop: 2 }}>
           {formatApptDateTime(appt.scheduled_at)}
           {appt.vet_name ? ` • ${appt.vet_name}` : ''}

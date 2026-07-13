@@ -29,12 +29,8 @@ export function ChatHeader() {
           <Paw size={22} color={colors.gold} />
         </IconChip>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>
-            Dr. Sophia Harper
-          </Text>
-          <Text
-            style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }}
-          >
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>Dr. Sophia Harper</Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }}>
             Preferred Paws Care Team
           </Text>
         </View>

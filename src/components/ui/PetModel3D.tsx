@@ -149,9 +149,7 @@ export function PetModel3D({
   // Live clip swap after mount; initial clip is baked into the html so a
   // crash-remount restarts on the right animation too.
   useEffect(() => {
-    webviewRef.current?.injectJavaScript(
-      `window.__setAnim && window.__setAnim(${JSON.stringify(anim)}); true;`,
-    );
+    webviewRef.current?.injectJavaScript(`window.__setAnim && window.__setAnim(${JSON.stringify(anim)}); true;`);
   }, [anim]);
   const modelUrl = petModelUrl[species];
   if (!modelUrl) return null;

@@ -28,15 +28,7 @@ export function QuickActions({
   );
 }
 
-function QuickAction({
-  label,
-  onPress,
-  children,
-}: {
-  label: string;
-  onPress: () => void;
-  children: ReactNode;
-}) {
+function QuickAction({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
   return (
     <Pressable
       onPress={onPress}

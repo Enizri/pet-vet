@@ -33,17 +33,12 @@ export function SettingRow({
         {icon}
       </IconChip>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.sansMed, fontSize: 13.5, color: colors.ink }}>
-          {label}
-        </Text>
+        <Text style={{ fontFamily: fonts.sansMed, fontSize: 13.5, color: colors.ink }}>{label}</Text>
         {sub ? (
-          <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted, marginTop: 1 }}>
-            {sub}
-          </Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted, marginTop: 1 }}>{sub}</Text>
         ) : null}
       </View>
-      {right ??
-        (chevron ? <ChevronRight size={17} color={colors.muted2} strokeWidth={1.9} /> : null)}
+      {right ?? (chevron ? <ChevronRight size={17} color={colors.muted2} strokeWidth={1.9} /> : null)}
     </View>
   );
   return onPress ? <Pressable onPress={onPress}>{row}</Pressable> : row;

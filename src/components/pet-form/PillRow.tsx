@@ -15,11 +15,7 @@ export function PillRow({
 }) {
   return (
     <View>
-      <Text
-        style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: colors.muted, marginBottom: 7 }}
-      >
-        {label}
-      </Text>
+      <Text style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: colors.muted, marginBottom: 7 }}>{label}</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {options.map((o) => {
           const on = value === o;

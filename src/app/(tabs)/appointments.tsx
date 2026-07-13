@@ -39,11 +39,7 @@ export default function Appointments() {
   const recent = recentAppointments(appts);
 
   return (
-    <Screen
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />
-      }
-    >
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
         title="Appointments"
         right={
@@ -53,30 +49,16 @@ export default function Appointments() {
         }
       />
 
-      <SegmentedControl
-        segments={VISIT_TYPES}
-        value={booking.visitType}
-        onChange={booking.selectVisitType}
-      />
+      <SegmentedControl segments={VISIT_TYPES} value={booking.visitType} onChange={booking.selectVisitType} />
 
-      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 18 }}>
-        Select a Service
-      </Text>
-      <ServicePicker
-        services={booking.services}
-        selectedIdx={booking.serviceIdx}
-        onSelect={booking.setServiceIdx}
-      />
+      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 18 }}>Select a Service</Text>
+      <ServicePicker services={booking.services} selectedIdx={booking.serviceIdx} onSelect={booking.setServiceIdx} />
 
       <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>
         Select Date & Time
       </Text>
       <DayPicker days={booking.days} selectedIdx={booking.dayIdx} onSelect={booking.setDayIdx} />
-      <TimeSlotPicker
-        day={booking.days[booking.dayIdx]}
-        selectedIdx={booking.timeIdx}
-        onSelect={booking.setTimeIdx}
-      />
+      <TimeSlotPicker day={booking.days[booking.dayIdx]} selectedIdx={booking.timeIdx} onSelect={booking.setTimeIdx} />
 
       <Button
         label={booking.ctaLabel}
@@ -90,9 +72,7 @@ export default function Appointments() {
       </View>
       <View style={{ gap: 10, marginTop: 12 }}>
         {upcoming.length === 0 ? (
-          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
-            Nothing booked yet.
-          </Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>Nothing booked yet.</Text>
         ) : (
           upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => booking.onCancel(a)} />)
         )}

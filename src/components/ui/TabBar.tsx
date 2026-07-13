@@ -49,15 +49,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         };
 
         return (
-          <Pressable
-            key={route.key}
-            onPress={onPress}
-            style={{ flex: 1, alignItems: 'center', gap: 5, paddingTop: 2 }}
-          >
+          <Pressable key={route.key} onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 5, paddingTop: 2 }}>
             <Icon size={22} color={color} strokeWidth={1.7} />
-            <Text style={{ fontFamily: fonts.sansMed, fontSize: 10, color, letterSpacing: 0.2 }}>
-              {tab.label}
-            </Text>
+            <Text style={{ fontFamily: fonts.sansMed, fontSize: 10, color, letterSpacing: 0.2 }}>{tab.label}</Text>
           </Pressable>
         );
       })}
