@@ -27,16 +27,26 @@ export default function Messages() {
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={insets.bottom + 60}>
+          keyboardVerticalOffset={insets.bottom + 60}
+        >
           <ScrollView
             ref={scrollRef}
             style={{ flex: 1 }}
             contentContainerStyle={{ padding: 18, gap: 12 }}
             onContentSizeChange={scrollToEnd}
             showsVerticalScrollIndicator={false}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
+          >
             {messages.length === 0 ? (
-              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, textAlign: 'center', marginTop: 20 }}>
+              <Text
+                style={{
+                  fontFamily: fonts.sans,
+                  fontSize: 12.5,
+                  color: colors.muted,
+                  textAlign: 'center',
+                  marginTop: 20,
+                }}
+              >
                 Say hello to your care team 🐾
               </Text>
             ) : (

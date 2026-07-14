@@ -7,8 +7,25 @@ export function CtrlPill({ label, active, onPress }: { label: string; active?: b
     <Pressable
       onPress={onPress}
       hitSlop={8}
-      style={{ backgroundColor: active ? colors.gold : colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 30 }}>
-      <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: active ? colors.card : colors.goldDeep }}>{label}</Text>
+      style={{
+        backgroundColor: active ? colors.gold : colors.card,
+        borderWidth: 1,
+        borderColor: colors.gold,
+        paddingVertical: 7,
+        paddingHorizontal: 12,
+        borderRadius: 30,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: fonts.sansBold,
+          fontSize: 10,
+          letterSpacing: 1.3,
+          color: active ? colors.card : colors.goldDeep,
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }

@@ -81,11 +81,11 @@ would need server-side code).
 
 ## Troubleshooting
 
-- *"Missing Supabase env" warning* → fill `.env` and restart Expo with `npx expo start -c`.
-- *Signup says "Email not confirmed"* → you skipped step 4 (disable Confirm email).
-- *Signup says "Database error saving new user"* → the `handle_new_user` trigger (in
+- _"Missing Supabase env" warning_ → fill `.env` and restart Expo with `npx expo start -c`.
+- _Signup says "Email not confirmed"_ → you skipped step 4 (disable Confirm email).
+- _Signup says "Database error saving new user"_ → the `handle_new_user` trigger (in
   `0001_init.sql`) didn't install or errored. Re-run the migration; the trigger is what creates
   each `profiles` row on signup.
-- *Demo account is empty* → you ran `seed.sql` before creating the demo user (step 5 order).
+- _Demo account is empty_ → you ran `seed.sql` before creating the demo user (step 5 order).
 
 `0001_init.sql` and `seed.sql` are both safe to re-run.

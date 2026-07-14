@@ -1,6 +1,6 @@
 # Architecture — Preferred Paws
 
-How the app is put together. For *what* and *why* see [`VISION.md`](VISION.md);
+How the app is put together. For _what_ and _why_ see [`VISION.md`](VISION.md);
 for setup see [`README.md`](README.md); for agent working rules see
 [`AGENTS.md`](AGENTS.md).
 
@@ -25,16 +25,16 @@ Row-Level Security is the entire authorization layer.
 
 The anon key ships in the bundle on purpose — it grants nothing on its own.
 Every owner-scoped table and the storage bucket enforce `auth.uid()`, so a
-user's JWT is what unlocks *their* rows and nothing else.
+user's JWT is what unlocks _their_ rows and nothing else.
 
 ## 2. Layers
 
-| Layer | Path | Responsibility |
-|-------|------|----------------|
-| Routes / screens | `src/app/` | expo-router file routes; compose components, call `lib/api` via `useLoad` |
-| Components | `src/components/` | Presentational, theme-driven; no data fetching |
-| Data + state | `src/lib/` | supabase client, auth context, CRUD, data-loading hook, formatters, static menus |
-| Database | `supabase/` | schema, RLS, trigger, storage bucket (`0001_init.sql`) + demo data (`seed.sql`) |
+| Layer            | Path              | Responsibility                                                                   |
+| ---------------- | ----------------- | -------------------------------------------------------------------------------- |
+| Routes / screens | `src/app/`        | expo-router file routes; compose components, call `lib/api` via `useLoad`        |
+| Components       | `src/components/` | Presentational, theme-driven; no data fetching                                   |
+| Data + state     | `src/lib/`        | supabase client, auth context, CRUD, data-loading hook, formatters, static menus |
+| Database         | `supabase/`       | schema, RLS, trigger, storage bucket (`0001_init.sql`) + demo data (`seed.sql`)  |
 
 `src/lib/` is the only place that imports `supabase-js`. Screens import from
 `lib/api`, never the client directly — keep it that way.
@@ -64,7 +64,7 @@ check resolve (`initializing`), so the app never flashes the wrong screen.
 `{ session, user, initializing, signIn, signUp, signOut }`.
 
 - On mount: `getSession()` once, then subscribe to `onAuthStateChange`.
-- Session persists in **AsyncStorage** (`src/lib/supabase.ts`) — *not* SecureStore:
+- Session persists in **AsyncStorage** (`src/lib/supabase.ts`) — _not_ SecureStore:
   the session JSON (two JWTs) exceeds SecureStore's 2 KB-per-key limit, and
   AsyncStorage is the canonical Supabase + Expo adapter.
 - Token auto-refresh runs only while the app is foregrounded (`AppState` listener).
@@ -95,18 +95,18 @@ Schema lives in [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_i
 (re-runnable: guarded tables, policies dropped before recreate). Row types are
 mirrored by hand in `src/lib/types.ts` — **edit both together**.
 
-| Table | Purpose | Notes |
-|-------|---------|-------|
-| `profiles` | 1 row/user | created by `handle_new_user` trigger, `id = auth.users.id` |
-| `pets` | pet profiles | `is_primary` flags the Home hero; `owner_id default auth.uid()` |
-| `appointments` | bookings | `visit_type` + `status` CHECK-constrained; `service_name`/`price` are text |
-| `care_events` | read-only care timeline | `type`/`icon` drive the UI icon maps |
-| `messages` | one care-team thread/user | `sender in ('owner','care_team')` |
-| `reminders` | More-tab reminders | `status in ('upcoming','completed')` |
+| Table          | Purpose                   | Notes                                                                      |
+| -------------- | ------------------------- | -------------------------------------------------------------------------- |
+| `profiles`     | 1 row/user                | created by `handle_new_user` trigger, `id = auth.users.id`                 |
+| `pets`         | pet profiles              | `is_primary` flags the Home hero; `owner_id default auth.uid()`            |
+| `appointments` | bookings                  | `visit_type` + `status` CHECK-constrained; `service_name`/`price` are text |
+| `care_events`  | read-only care timeline   | `type`/`icon` drive the UI icon maps                                       |
+| `messages`     | one care-team thread/user | `sender in ('owner','care_team')`                                          |
+| `reminders`    | More-tab reminders        | `status in ('upcoming','completed')`                                       |
 
 **Authorization model:** every owner-scoped table has the identical RLS policy
 `owner_id = auth.uid()` (for all / using + with check). `owner_id` defaults to
-`auth.uid()` on insert, so the client never sends it. This single rule *is* the
+`auth.uid()` on insert, so the client never sends it. This single rule _is_ the
 security boundary — there is no server to re-check it.
 
 **Storage:** `pet-photos` bucket, public read, owner-folder write. Photos are
@@ -142,10 +142,11 @@ These are intentional MVP simplifications, marked `ponytail:` in code where they
 - **Push reminders are out** — the one feature needing server code (Expo
   Notifications + a scheduled Supabase Edge Function). See `VISION.md` §6.
 
-## 9. 3D Demo dog 
- - 3D dog with 4 different colors
- - Demo animation Idle/Walk/Sit  
- 
+## 9. 3D Demo dog
+
+- 3D dog with 4 different colors
+- Demo animation Idle/Walk/Sit
+
 ## 10. Key decisions, recapped
 
 - **Direct-to-Supabase, RLS-as-authz** — no backend to run, deploy, or secure;

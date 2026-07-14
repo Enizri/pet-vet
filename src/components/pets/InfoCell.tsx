@@ -8,7 +8,9 @@ export function InfoCell({ icon, label, value }: { icon: ReactNode; label: strin
       {icon}
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.sans, fontSize: 10, color: colors.muted2 }}>{label}</Text>
-        <Text style={{ fontFamily: fonts.sansBold, fontSize: 12.5, color: colors.ink }} numberOfLines={1}>{value}</Text>
+        <Text style={{ fontFamily: fonts.sansBold, fontSize: 12.5, color: colors.ink }} numberOfLines={1}>
+          {value}
+        </Text>
       </View>
     </View>
   );

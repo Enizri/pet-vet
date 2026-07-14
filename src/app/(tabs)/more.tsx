@@ -21,7 +21,11 @@ import { useLoad } from '@/lib/useLoad';
 
 export default function More() {
   const { user, signOut } = useAuth();
-  const { data, loading, refreshing, error, reload, refresh } = useLoad<{ reminders: Reminder[]; profile: Profile | null; appts: Appointment[] }>(async () => {
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<{
+    reminders: Reminder[];
+    profile: Profile | null;
+    appts: Appointment[];
+  }>(async () => {
     const [reminders, profile, appts] = await Promise.all([listReminders(), getProfile(user!.id), listAppointments()]);
     return { reminders, profile, appts };
   });
@@ -63,9 +67,21 @@ export default function More() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
-      <ScreenHeader title="More" right={<CircleButton><Bell size={17} color={colors.gold} strokeWidth={1.6} /></CircleButton>} />
+      <ScreenHeader
+        title="More"
+        right={
+          <CircleButton>
+            <Bell size={17} color={colors.gold} strokeWidth={1.6} />
+          </CircleButton>
+        }
+      />
 
-      <SegmentedControl segments={['Reminders', 'Recent', 'Treatment Plans']} value={view} onChange={setView} dark={false} />
+      <SegmentedControl
+        segments={['Reminders', 'Recent', 'Treatment Plans']}
+        value={view}
+        onChange={setView}
+        dark={false}
+      />
 
       {view === 'Reminders' ? (
         <RemindersList reminders={reminders} />
@@ -82,9 +98,20 @@ export default function More() {
         </View>
       ) : (
         <Card style={{ marginTop: 18, alignItems: 'center', paddingVertical: 34, gap: 10 }}>
-          <IconChip size={52} rounded={16}><FileText size={24} color={colors.gold} strokeWidth={1.5} /></IconChip>
+          <IconChip size={52} rounded={16}>
+            <FileText size={24} color={colors.gold} strokeWidth={1.5} />
+          </IconChip>
           <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>Treatment plans</Text>
-          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>Coming soon — your vet&apos;s care plans will live here.</Text>
+          <Text
+            style={{
+              fontFamily: fonts.sans,
+              fontSize: 12.5,
+              color: colors.muted,
+              textAlign: 'center',
+            }}
+          >
+            Coming soon — your vet&apos;s care plans will live here.
+          </Text>
         </Card>
       )}
 

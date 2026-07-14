@@ -35,13 +35,7 @@ export default function Login() {
           autoComplete="email"
           placeholder="you@example.com"
         />
-        <Field
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="••••••••"
-        />
+        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
 
         {error ? (
           <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
@@ -63,7 +57,8 @@ export default function Login() {
           color: colors.muted2,
           textAlign: 'center',
           marginTop: 28,
-        }}>
+        }}
+      >
         Demo account: demo@preferredpaws.app
       </Text>
     </AuthScreenLayout>

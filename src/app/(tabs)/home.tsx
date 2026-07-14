@@ -38,23 +38,23 @@ export default function Home() {
   return (
     <Screen
       scrollEnabled={!scrollLock}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
+    >
       <HomeGreeting firstName={firstName} petName={pet?.name} avatarUrl={data?.profile?.avatar_url} />
 
       {pet && show3D && petModelAvailable(pet.species) ? (
         <PetHero3D
           pet={pet}
           onExpand={() => setFullscreen3D(true)}
-          onShowPhoto={() => { setShow3D(false); setScrollLock(false); }}
+          onShowPhoto={() => {
+            setShow3D(false);
+            setScrollLock(false);
+          }}
           onViewProfile={() => router.push(`/pet/${pet.id}`)}
           onTouchLock={setScrollLock}
         />
       ) : pet ? (
-        <PetHeroPhoto
-          pet={pet}
-          onViewProfile={() => router.push(`/pet/${pet.id}`)}
-          onShow3D={() => setShow3D(true)}
-        />
+        <PetHeroPhoto pet={pet} onViewProfile={() => router.push(`/pet/${pet.id}`)} onShow3D={() => setShow3D(true)} />
       ) : (
         <EmptyPetState
           title="Add your pet"
@@ -64,9 +64,7 @@ export default function Home() {
         />
       )}
 
-      {pet ? (
-        <PetModelFullscreen pet={pet} visible={fullscreen3D} onClose={() => setFullscreen3D(false)} />
-      ) : null}
+      {pet ? <PetModelFullscreen pet={pet} visible={fullscreen3D} onClose={() => setFullscreen3D(false)} /> : null}
 
       <UpcomingApptCard appt={nextAppt} />
 
@@ -74,7 +72,9 @@ export default function Home() {
 
       <QuickActions
         onBook={() => router.navigate('/appointments')}
-        onCall={() => Alert.alert('Consultation Call', 'Video & voice calls are coming soon. For now, message your care team.')}
+        onCall={() =>
+          Alert.alert('Consultation Call', 'Video & voice calls are coming soon. For now, message your care team.')
+        }
         onRecords={() => router.navigate('/pets')}
       />
     </Screen>

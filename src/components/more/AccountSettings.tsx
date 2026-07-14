@@ -30,11 +30,27 @@ export function AccountSettings({
 
   return (
     <>
-      <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink, marginTop: 24, marginBottom: 12 }}>Account</Text>
+      <Text
+        style={{
+          fontFamily: fonts.sansBold,
+          fontSize: 13,
+          color: colors.ink,
+          marginTop: 24,
+          marginBottom: 12,
+        }}
+      >
+        Account
+      </Text>
       <Card style={{ paddingVertical: 4 }}>
         {editingName !== null ? (
           <View style={{ padding: 12, gap: 10 }}>
-            <Field label="Your name" value={editingName} onChangeText={setEditingName} placeholder="Full name" autoFocus />
+            <Field
+              label="Your name"
+              value={editingName}
+              onChangeText={setEditingName}
+              placeholder="Full name"
+              autoFocus
+            />
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button label="Cancel" variant="secondary" style={{ flex: 1 }} onPress={() => setEditingName(null)} />
               <Button label="Save" style={{ flex: 1 }} loading={savingName} onPress={save} />
@@ -61,12 +77,28 @@ export function AccountSettings({
       </Card>
 
       <Button label="Sign Out" variant="secondary" onPress={onSignOut} style={{ marginTop: 16 }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 16 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+          marginTop: 16,
+        }}
+      >
         <LogOut size={13} color={colors.muted2} strokeWidth={1.7} />
         <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>Preferred Paws • v1.0</Text>
       </View>
       {/* CC-BY attribution for 3D pet models — see CREDITS.md */}
-      <Text style={{ fontFamily: fonts.sans, fontSize: 10, color: colors.muted2, textAlign: 'center', marginTop: 6 }}>
+      <Text
+        style={{
+          fontFamily: fonts.sans,
+          fontSize: 10,
+          color: colors.muted2,
+          textAlign: 'center',
+          marginTop: 6,
+        }}
+      >
         3D pet models: Cat by Poly by Google (CC-BY) • Husky by Quaternius (CC0)
       </Text>
     </>

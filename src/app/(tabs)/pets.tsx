@@ -38,7 +38,11 @@ export default function Pets() {
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
         title="My Pets"
-        right={<CircleButton onPress={() => router.push('/pet/new')}><Plus size={17} color={colors.gold} strokeWidth={1.8} /></CircleButton>}
+        right={
+          <CircleButton onPress={() => router.push('/pet/new')}>
+            <Plus size={17} color={colors.gold} strokeWidth={1.8} />
+          </CircleButton>
+        }
       />
 
       {!primary ? (
@@ -56,9 +60,24 @@ export default function Pets() {
             <Pressable key={p.id} onPress={() => router.push(`/pet/${p.id}`)} style={{ marginTop: 12 }}>
               <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13 }}>
                 {p.photo_url ? (
-                  <Image source={{ uri: p.photo_url }} style={{ width: 54, height: 54, borderRadius: 27 }} contentFit="cover" />
+                  <Image
+                    source={{ uri: p.photo_url }}
+                    style={{ width: 54, height: 54, borderRadius: 27 }}
+                    contentFit="cover"
+                  />
                 ) : (
-                  <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: colors.cardAlt, alignItems: 'center', justifyContent: 'center' }}><Paw size={22} color={colors.sand} /></View>
+                  <View
+                    style={{
+                      width: 54,
+                      height: 54,
+                      borderRadius: 27,
+                      backgroundColor: colors.cardAlt,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Paw size={22} color={colors.sand} />
+                  </View>
                 )}
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }}>{p.name}</Text>

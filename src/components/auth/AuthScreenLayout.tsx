@@ -29,13 +29,28 @@ export function AuthScreenLayout({
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 26 }}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={{ alignItems: 'center', marginBottom: headerMarginBottom }}>
             <Paw size={pawSize} color={colors.gold} />
-            <Text style={{ fontFamily: fonts.serif, fontSize: titleSize, color: colors.ink, marginTop: 13 }}>
+            <Text
+              style={{
+                fontFamily: fonts.serif,
+                fontSize: titleSize,
+                color: colors.ink,
+                marginTop: 13,
+              }}
+            >
               {title}
             </Text>
-            <Text style={{ fontFamily: fonts.serifItalic, fontSize: subtitleSize, color: colors.muted, marginTop: 4 }}>
+            <Text
+              style={{
+                fontFamily: fonts.serifItalic,
+                fontSize: subtitleSize,
+                color: colors.muted,
+                marginTop: 4,
+              }}
+            >
               {subtitle}
             </Text>
           </View>

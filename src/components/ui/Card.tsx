@@ -14,7 +14,8 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
           padding: 16,
         },
         style,
-      ]}>
+      ]}
+    >
       {children}
     </View>
   );

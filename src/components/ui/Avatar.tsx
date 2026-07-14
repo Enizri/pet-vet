@@ -44,10 +44,9 @@ export function Avatar({
         backgroundColor: colors.cardAlt,
         alignItems: 'center',
         justifyContent: 'center',
-      }}>
-      <Text style={{ fontFamily: fonts.serif, color: colors.goldDeep, fontSize: size * 0.34 }}>
-        {initialsOf(name)}
-      </Text>
+      }}
+    >
+      <Text style={{ fontFamily: fonts.serif, color: colors.goldDeep, fontSize: size * 0.34 }}>{initialsOf(name)}</Text>
     </View>
   );
 }

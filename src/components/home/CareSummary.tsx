@@ -21,7 +21,15 @@ export function CareSummary({ hasVaccines, nextAppt }: { hasVaccines: boolean; n
 
 function SummaryCell({ value, label, last }: { value: string; label: string; last?: boolean }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', borderRightWidth: last ? 0 : 1, borderRightColor: colors.borderAlt, paddingHorizontal: 2 }}>
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        borderRightWidth: last ? 0 : 1,
+        borderRightColor: colors.borderAlt,
+        paddingHorizontal: 2,
+      }}
+    >
       <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>

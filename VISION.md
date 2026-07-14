@@ -53,30 +53,35 @@ Preferred Paws collapses all of this into one elegant, low-anxiety experience.
 The app is organized into five tabs. Each answers one core owner question.
 
 ### Home — "How is my pet doing today?"
+
 A daily care snapshot: a warm greeting, the pet's photo and profile, the next
 upcoming visit, and a wellness summary (vaccine status, overall health, next
 visit date, wellness score). Quick Actions give one-tap access to booking, a
 consultation call, and health records. Concierge support is always a tap away.
 
 ### My Pets — "Everything about my pet, in one place."
+
 Per-pet profiles with breed, age, weight, allergies, and medical notes. A
 chronological care timeline of visits, treatments, vaccines, and tests. Access
 to documents and records (lab results, invoices, discharge summaries), vaccine
 and medication tracking, and emergency contact info. Supports multiple pets.
 
 ### Appointments — "Book, manage, and review every visit."
+
 Choose a visit type (In-Clinic, Home Visit, Virtual), pick from a curated
 service menu with clear descriptions and pricing, and select a date and time.
 See upcoming appointments at a glance, review past visits and history, and
 request a new appointment in one tap.
 
 ### Messages — "Stay connected with my care team."
+
 Secure, real-time chat with the vet and care team. Share photos, files, and
 documents; send and receive voice notes; get follow-up guidance tailored to the
 pet. A consultation-call shortcut starts a quick call when needed, and smart
 fast-reply suggestions keep conversations effortless.
 
 ### More — "Settings, reminders, and everything else."
+
 Reminders for appointments, vaccines, and follow-ups. Treatment plans, billing
 and membership management, family access (invite and permission trusted family
 members), profile and notification preferences, help and support, and app
@@ -88,6 +93,7 @@ The vision above is the destination. The first MVP ships the spine that proves
 the core loop: **see your pet's status → book/manage a visit → stay in touch.**
 
 ### In scope (MVP)
+
 - **Auth & single pet profile** — create account, add one pet, basic details
   (breed, age, weight, allergies, photo).
 - **Home tab** — greeting, pet snapshot, next upcoming visit, a simple care
@@ -99,6 +105,7 @@ the core loop: **see your pet's status → book/manage a visit → stay in touch
 - **More** — basic reminders, notifications, profile, and settings.
 
 ### Explicitly out (post-MVP)
+
 - Voice notes, in-app voice/video calls, and smart fast-reply suggestions.
 - Wellness score / health analytics.
 - Multiple pets and full family access with permissions.
@@ -135,5 +142,5 @@ For the MVP, success is not revenue — it's proof the core loop is loved:
 
 ---
 
-*This is a living document. The vision stays fixed; the scope moves as the MVP
-teaches us what owners actually reach for.*
+_This is a living document. The vision stays fixed; the scope moves as the MVP
+teaches us what owners actually reach for._

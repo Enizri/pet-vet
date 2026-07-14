@@ -5,15 +5,7 @@ import type { Pet } from '@/lib/types';
 
 // Fullscreen 3D viewer: pinch-zoom/pan enabled, its own WebView instance
 // (the GLB comes from the HTTP cache).
-export function PetModelFullscreen({
-  pet,
-  visible,
-  onClose,
-}: {
-  pet: Pet;
-  visible: boolean;
-  onClose: () => void;
-}) {
+export function PetModelFullscreen({ pet, visible, onClose }: { pet: Pet; visible: boolean; onClose: () => void }) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.cardAlt }}>
@@ -27,8 +19,28 @@ export function PetModelFullscreen({
         <Pressable
           onPress={onClose}
           hitSlop={8}
-          style={{ position: 'absolute', top: 64, right: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 30 }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, letterSpacing: 1.3, color: colors.goldDeep }}>CLOSE</Text>
+          style={{
+            position: 'absolute',
+            top: 64,
+            right: 20,
+            backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: colors.gold,
+            paddingVertical: 9,
+            paddingHorizontal: 16,
+            borderRadius: 30,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: fonts.sansBold,
+              fontSize: 10,
+              letterSpacing: 1.3,
+              color: colors.goldDeep,
+            }}
+          >
+            CLOSE
+          </Text>
         </Pressable>
       </View>
     </Modal>

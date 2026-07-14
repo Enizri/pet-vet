@@ -18,7 +18,10 @@ export function useAppointmentBooking(pet: Pet | null, reload: () => Promise<voi
   const [dayIdx, setDayIdx] = useState(0);
   // Default to the first slot still in the future today (fallback: first slot).
   const [timeIdx, setTimeIdx] = useState(() =>
-    Math.max(0, TIMES.findIndex((t) => slotDate(new Date(), t).getTime() > Date.now())),
+    Math.max(
+      0,
+      TIMES.findIndex((t) => slotDate(new Date(), t).getTime() > Date.now()),
+    ),
   );
   const [submitting, setSubmitting] = useState(false);
 
@@ -74,7 +77,10 @@ export function useAppointmentBooking(pet: Pet | null, reload: () => Promise<voi
         vet_name: 'Dr. Harper',
       });
       await reload();
-      Alert.alert('Requested', `${svc.name} • ${DOW[dt.getDay()]} ${dt.getDate()} at ${t.label}.\nWe'll confirm shortly.`);
+      Alert.alert(
+        'Requested',
+        `${svc.name} • ${DOW[dt.getDay()]} ${dt.getDate()} at ${t.label}.\nWe'll confirm shortly.`,
+      );
     } catch (e) {
       Alert.alert('Could not book', errorMessage(e));
     } finally {

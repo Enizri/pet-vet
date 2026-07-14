@@ -42,7 +42,8 @@ export default function Signup() {
       pawSize={40}
       titleSize={30}
       subtitleSize={14.5}
-      headerMarginBottom={30}>
+      headerMarginBottom={30}
+    >
       <View style={{ gap: 14 }}>
         <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
         <Field

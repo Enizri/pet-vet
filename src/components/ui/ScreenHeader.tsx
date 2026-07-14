@@ -16,7 +16,8 @@ export function CircleButton({ onPress, children }: { onPress?: () => void; chil
         borderColor: colors.borderSoft,
         alignItems: 'center',
         justifyContent: 'center',
-      }}>
+      }}
+    >
       {children}
     </Pressable>
   );
@@ -24,15 +25,7 @@ export function CircleButton({ onPress, children }: { onPress?: () => void; chil
 
 // Centered Cormorant title with optional left/right slots (kept equal width so
 // the title stays centered).
-export function ScreenHeader({
-  title,
-  left,
-  right,
-}: {
-  title: string;
-  left?: ReactNode;
-  right?: ReactNode;
-}) {
+export function ScreenHeader({ title, left, right }: { title: string; left?: ReactNode; right?: ReactNode }) {
   return (
     <View
       style={{
@@ -41,7 +34,8 @@ export function ScreenHeader({
         justifyContent: 'space-between',
         paddingTop: 4,
         paddingBottom: 14,
-      }}>
+      }}
+    >
       <View style={{ width: 34, alignItems: 'flex-start' }}>{left}</View>
       <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: colors.ink }}>{title}</Text>
       <View style={{ width: 34, alignItems: 'flex-end' }}>{right}</View>

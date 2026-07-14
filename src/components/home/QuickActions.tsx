@@ -32,9 +32,32 @@ function QuickAction({ label, onPress, children }: { label: string; onPress: () 
   return (
     <Pressable
       onPress={onPress}
-      style={{ flex: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.xl, paddingVertical: 16, paddingHorizontal: 6, alignItems: 'center', gap: 10 }}>
-      <IconChip><>{children}</></IconChip>
-      <Text style={{ fontFamily: fonts.sansMed, fontSize: 11, color: colors.ink, textAlign: 'center', lineHeight: 14 }}>{label}</Text>
+      style={{
+        flex: 1,
+        backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: radius.xl,
+        paddingVertical: 16,
+        paddingHorizontal: 6,
+        alignItems: 'center',
+        gap: 10,
+      }}
+    >
+      <IconChip>
+        <>{children}</>
+      </IconChip>
+      <Text
+        style={{
+          fontFamily: fonts.sansMed,
+          fontSize: 11,
+          color: colors.ink,
+          textAlign: 'center',
+          lineHeight: 14,
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }

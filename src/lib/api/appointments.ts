@@ -11,10 +11,7 @@ export type NewAppointment = {
 };
 
 export async function listAppointments(): Promise<Appointment[]> {
-  const { data, error } = await supabase
-    .from('appointments')
-    .select('*')
-    .order('scheduled_at', { ascending: true });
+  const { data, error } = await supabase.from('appointments').select('*').order('scheduled_at', { ascending: true });
   if (error) throw error;
   return data ?? [];
 }

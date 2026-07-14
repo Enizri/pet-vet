@@ -15,14 +15,9 @@ export type HomeData = {
 export function useHomeData() {
   const { user } = useAuth();
   return useLoad<HomeData>(async () => {
-    const [profile, pet, appts] = await Promise.all([
-      getProfile(user!.id),
-      getPrimaryPet(),
-      listAppointments(),
-    ]);
+    const [profile, pet, appts] = await Promise.all([getProfile(user!.id), getPrimaryPet(), listAppointments()]);
     const now = Date.now();
-    const nextAppt =
-      appts.find((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now) ?? null;
+    const nextAppt = appts.find((a) => a.status === 'scheduled' && new Date(a.scheduled_at).getTime() >= now) ?? null;
     // ponytail: full events fetch for one summary cell — a head-count query
     // isn't worth an api fn until this list grows.
     const events = pet ? await listCareEvents(pet.id) : [];

@@ -22,7 +22,8 @@ export function IconChip({
         backgroundColor: bg,
         alignItems: 'center',
         justifyContent: 'center',
-      }}>
+      }}
+    >
       {children}
     </View>
   );

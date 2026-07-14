@@ -49,10 +49,28 @@ export function Paw({ size = 22, color = colors.gold }: IconProps) {
 }
 
 export {
-  Bell, Calendar, CalendarPlus, Camera, ChevronLeft,
-  ChevronRight, Ellipsis, FileText, Heart, House, LogOut,
-  MessageCircle, Phone, Plus, Scale, Send, Settings, ShieldPlus, Star,
-  Stethoscope, User, X,
+  Bell,
+  Calendar,
+  CalendarPlus,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  FileText,
+  Heart,
+  House,
+  LogOut,
+  MessageCircle,
+  Phone,
+  Plus,
+  Scale,
+  Send,
+  Settings,
+  ShieldPlus,
+  Star,
+  Stethoscope,
+  User,
+  X,
 };
 
 type IconCmp = ComponentType<IconProps>;

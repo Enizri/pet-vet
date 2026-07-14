@@ -8,8 +8,19 @@ import type { Message } from '@/lib/types';
 export function ChatBubble({ message }: { message: Message }) {
   const mine = message.sender === 'owner';
   return (
-    <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start', alignItems: 'flex-end', gap: 8 }}>
-      {!mine ? <IconChip size={28} rounded={14} bg={colors.cardAlt}><Paw size={14} color={colors.gold} /></IconChip> : null}
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: mine ? 'flex-end' : 'flex-start',
+        alignItems: 'flex-end',
+        gap: 8,
+      }}
+    >
+      {!mine ? (
+        <IconChip size={28} rounded={14} bg={colors.cardAlt}>
+          <Paw size={14} color={colors.gold} />
+        </IconChip>
+      ) : null}
       <View style={{ maxWidth: '76%' }}>
         <View
           style={{
@@ -21,12 +32,29 @@ export function ChatBubble({ message }: { message: Message }) {
             borderBottomLeftRadius: mine ? 18 : 5,
             paddingHorizontal: 14,
             paddingVertical: 10,
-          }}>
-          <Text style={{ fontFamily: fonts.sans, fontSize: 14, lineHeight: 19, color: mine ? colors.cream : colors.ink }}>
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: fonts.sans,
+              fontSize: 14,
+              lineHeight: 19,
+              color: mine ? colors.cream : colors.ink,
+            }}
+          >
             {message.body}
           </Text>
         </View>
-        <Text style={{ fontFamily: fonts.sans, fontSize: 9.5, color: colors.muted2, marginTop: 3, textAlign: mine ? 'right' : 'left', paddingHorizontal: 4 }}>
+        <Text
+          style={{
+            fontFamily: fonts.sans,
+            fontSize: 9.5,
+            color: colors.muted2,
+            marginTop: 3,
+            textAlign: mine ? 'right' : 'left',
+            paddingHorizontal: 4,
+          }}
+        >
           {formatChatTime(message.created_at)}
         </Text>
       </View>

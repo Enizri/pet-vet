@@ -56,7 +56,9 @@ export function usePetForm(id: string, isNew: boolean) {
 
   function seed(p: Pet) {
     setIsPrimary(p.is_primary);
-    const seededAge = p.birthdate ? String(Math.max(0, new Date().getFullYear() - new Date(p.birthdate).getFullYear())) : '';
+    const seededAge = p.birthdate
+      ? String(Math.max(0, new Date().getFullYear() - new Date(p.birthdate).getFullYear()))
+      : '';
     initial.current = { age: seededAge, birthdate: p.birthdate };
     setForm({
       name: p.name,
@@ -141,7 +143,10 @@ export function usePetForm(id: string, isNew: boolean) {
       spayed: form.spayed,
       birthdate,
       weight_lbs: form.weight ? parseFloat(form.weight) : null,
-      allergies: form.allergies.split(',').map((s) => s.trim()).filter(Boolean),
+      allergies: form.allergies
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
       medical_notes: form.notes.trim() || null,
       photo_url: form.photoUrl,
     };
@@ -157,5 +162,16 @@ export function usePetForm(id: string, isNew: boolean) {
     }
   }
 
-  return { loading, saving, makingPrimary, uploading, isPrimary, form, setField, pickPhoto, save, makePrimary };
+  return {
+    loading,
+    saving,
+    makingPrimary,
+    uploading,
+    isPrimary,
+    form,
+    setField,
+    pickPhoto,
+    save,
+    makePrimary,
+  };
 }

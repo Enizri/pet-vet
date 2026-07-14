@@ -39,7 +39,8 @@ export function Button({
           shadowOffset: { width: 0, height: 10 },
         },
         style,
-      ]}>
+      ]}
+    >
       {loading ? (
         <ActivityIndicator color={primary ? colors.cream : colors.forest} />
       ) : (
@@ -49,7 +50,8 @@ export function Button({
             fontSize: 12,
             letterSpacing: 1.4,
             color: primary ? colors.cream : colors.ink,
-          }}>
+          }}
+        >
           {label.toUpperCase()}
         </Text>
       )}
