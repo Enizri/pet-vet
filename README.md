@@ -51,7 +51,7 @@ src/
   lib/
     api/               # data-access gateway split by domain (index re-exports)
     supabase.ts auth.tsx theme.ts icons.tsx types.ts services.ts
-    format.ts booking.ts photos.ts assets.ts errors.ts useLoad.ts petModels.ts
+    format.ts booking.ts photos.ts assets.ts errors.ts useLoad.ts
 supabase/
   migrations/0001_init.sql   # schema + RLS + handle_new_user trigger + storage bucket
   seed.sql                   # demo data (looks up demo user by email)

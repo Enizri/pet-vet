@@ -40,13 +40,13 @@ src/
     pet/[id].tsx  pet create/edit (id="new" creates) with photo upload
     _layout.tsx   fonts + AuthProvider + Stack + splash gate
   components/
-    ui/           presentational primitives (Card, Badge, Button, Screen, TabBar, PetModel3D, …)
+    ui/           presentational primitives (Card, Badge, Button, Screen, TabBar, …)
     home/ appointments/ pets/ pet-form/ messages/ more/ auth/   feature components
   hooks/          screen data + business logic (useHomeData, useAppointmentBooking, usePetForm, useChat)
   lib/
     api/          data-access gateway split by domain (index re-exports all)
     supabase, auth, useLoad, theme, icons, types, services, format,
-    booking (slot/date + appt filters), photos, assets, errors, petModels
+    booking (slot/date + appt filters), photos, assets, errors
 supabase/
   migrations/0001_init.sql   schema + RLS + handle_new_user trigger + storage bucket
   seed.sql                   demo data (looks up demo user by email)

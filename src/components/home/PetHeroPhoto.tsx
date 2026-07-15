@@ -3,21 +3,11 @@ import { Pressable, Text, View } from 'react-native';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
 import { Paw } from '@/lib/icons';
-import { petModelAvailable } from '@/lib/petModels';
 import { colors, fonts } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
 
-// Photo hero card (default). Tapping opens the profile; a "3D" chip swaps in the
-// interactive model when a model exists for the species.
-export function PetHeroPhoto({
-  pet,
-  onViewProfile,
-  onShow3D,
-}: {
-  pet: Pet;
-  onViewProfile: () => void;
-  onShow3D: () => void;
-}) {
+// Photo hero card. Tapping opens the profile.
+export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: () => void }) {
   const source = pet.photo_url ? { uri: pet.photo_url } : petPlaceholderImage[pet.species];
   return (
     <Pressable
@@ -108,34 +98,6 @@ export function PetHeroPhoto({
           </Text>
         </View>
       </View>
-      {petModelAvailable(pet.species) ? (
-        <Pressable
-          onPress={onShow3D}
-          hitSlop={8}
-          style={{
-            position: 'absolute',
-            top: 14,
-            right: 14,
-            backgroundColor: 'rgba(20,18,12,0.5)',
-            borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.28)',
-            paddingVertical: 7,
-            paddingHorizontal: 12,
-            borderRadius: 30,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: fonts.sansBold,
-              fontSize: 10,
-              letterSpacing: 1.3,
-              color: colors.cream,
-            }}
-          >
-            3D
-          </Text>
-        </Pressable>
-      ) : null}
     </Pressable>
   );
 }
