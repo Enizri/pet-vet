@@ -13,6 +13,24 @@
 -- and the owner's profile. No appointment, no access.
 
 -- ─────────────────────────────────────────────────────────────────────────────
+-- grants
+--
+-- Grants and RLS answer different questions: a grant says whether the role may
+-- touch the table at all, RLS says which rows it then sees. Hosted Supabase adds
+-- these for you, so 0001 never needed them — but a local `supabase start`
+-- registers its default privileges for supabase_admin while migrations run as
+-- postgres, so the tables come out ungranted and every query fails 42501
+-- ("permission denied for table profiles") no matter how correct the policies
+-- are. Spelled out here so the migration stands on its own anywhere. Idempotent:
+-- re-granting an existing privilege is a no-op, including on the hosted project.
+--
+-- No table grants for `anon`: every policy below is keyed to auth.uid() or
+-- `to authenticated`, so a signed-out caller has nothing to read.
+-- ─────────────────────────────────────────────────────────────────────────────
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
+-- ─────────────────────────────────────────────────────────────────────────────
 -- columns
 -- ─────────────────────────────────────────────────────────────────────────────
 alter table public.profiles
