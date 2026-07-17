@@ -12,18 +12,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      # Newest section only: first `## ` block, stops at the next one.
       - name: Extract newest changelog section
         run: |
           awk '/^## /{c++} c==1' CHANGELOG.md > notes.md
           test -s notes.md || { echo "::error::No '## ' section found in CHANGELOG.md"; exit 1; }
           cat notes.md
 
+          TITLE=$(head -n1 notes.md | sed 's/^## *//')
+          echo "TITLE=$TITLE" >> "$GITHUB_ENV"
+
+          # Tags like v1.2.3-beta.1 or v0.0.1-test are pre-releases.
+          if [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-.+ ]]; then
+            echo "PRERELEASE_FLAG=--prerelease" >> "$GITHUB_ENV"
+          else
+            echo "PRERELEASE_FLAG=" >> "$GITHUB_ENV"
+          fi
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA" $PRERELEASE_FLAG
 
       - name: Notify Discord
         env:
@@ -31,6 +39,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           URL: https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
         run: |
+          test -n "$WEBHOOK" || { echo "::error::DISCORD_WEBHOOK_URL secret is not set"; exit 1; }
           jq -n --arg t "$TAG" --arg u "$URL" --rawfile b notes.md '{
             username: "Release Changelog",
             avatar_url: "https://cdn.discordapp.com/avatars/487431320314576937/bd64361e4ba6313d561d54e78c9e7171.png",
