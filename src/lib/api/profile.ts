@@ -32,3 +32,16 @@ export async function listVets(): Promise<Profile[]> {
   if (error) throw error;
   return data ?? [];
 }
+
+// Resolves a vet's 6-digit code (entered pre-auth on first app open). Same
+// "profiles: read vets" RLS policy as listVets() — readable with no session.
+export async function getVetByCode(code: string): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('role', 'vet')
+    .eq('vet_code', code.trim())
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}

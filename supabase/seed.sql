@@ -32,7 +32,8 @@ begin
   update public.profiles set full_name = 'Alex Morgan', role = 'client' where id = v_client;
   update public.profiles
      set full_name = 'Dr. Sophia Harper', role = 'vet',
-         specialty = 'Internal Medicine', clinic_name = 'Preferred Paws Clinic'
+         specialty = 'Internal Medicine', clinic_name = 'Preferred Paws Clinic',
+         vet_code = '482910'
    where id = v_vet;
 
   -- clean slate

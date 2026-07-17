@@ -50,6 +50,12 @@ export default function Login() {
         </Text>
       </Link>
 
+      <Link href="/(auth)/vet-code" style={{ marginTop: 14, alignSelf: 'center' }}>
+        <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
+          Not your vet? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Change code</Text>
+        </Text>
+      </Link>
+
       <Text
         style={{
           fontFamily: fonts.sans,

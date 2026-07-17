@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-07-17 — vet 6-digit code gate on first app open
+
+New clients now enter their vet's unique 6-digit code the first time they
+open the app, before signing in, which pre-selects that vet as their default
+in the booking flow.
+
+- Every vet profile gets a permanent `vet_code`, generated at signup
+  (`supabase/migrations/0006_vet_code.sql`); backfills existing vet rows
+  (including the seed vet, now `482910`).
+- New `(auth)/vet-code` screen + `VetSelectionProvider` (`src/lib/vetSelection.tsx`)
+  remembers the choice locally and gates `src/app/index.tsx` ahead of the
+  existing session check.
+- `useClientBooking` pre-selects the gate's vet in `book.tsx`, but the client
+  can still browse and book with any other vet exactly as before.
+- Login screen adds a "Not your vet? Change code" link back to `vet-code`,
+  which now shows a "Cancel" option (`router.back()`) once the gate has
+  already been completed once.
+- `(auth)/_layout` now redirects to `vet-code` whenever no vet is chosen yet,
+  even if `login`/`signup` was reached directly, so the gate can't be skipped.
+
 ## 2026-07-17 — automatic version bump + tag on merge to main
 
 Merging to `main` now releases itself instead of waiting on a manually pushed
