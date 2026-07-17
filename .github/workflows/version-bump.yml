@@ -1,0 +1,121 @@
+name: Version Bump
+
+# Runs after a branch merges into main. Reads Conventional Commits
+# (feat:/fix:/perf:/BREAKING CHANGE) added since the last tag to compute the
+# next semver, bumps package.json + app.json, tags the release commit, and
+# pushes. The tag push triggers release.yml (GitHub Release + Discord).
+#
+# Requires a repo secret RELEASE_TOKEN: a PAT (classic, `repo` scope, or
+# fine-grained with Contents: read/write) belonging to an account allowed to
+# push directly to main. GITHUB_TOKEN can't be used here — pushes made with
+# it don't trigger other workflows, so the tag push would never reach
+# release.yml. If main has branch protection, that PAT's account needs a
+# bypass allowance for "Restrict who can push".
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: "!contains(github.event.head_commit.message, 'chore(release):')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Determine version bump
+        id: bump
+        run: |
+          LAST_TAG=$(git tag -l 'v*' --sort=-v:refname | head -n1)
+          if [ -z "$LAST_TAG" ]; then
+            RANGE="HEAD"
+            LAST_TAG="v0.0.0"
+          else
+            RANGE="$LAST_TAG..HEAD"
+          fi
+          echo "Last tag: $LAST_TAG"
+
+          SUBJECTS=$(git log "$RANGE" --pretty=format:'%s')
+
+          BUMP=""
+          if echo "$SUBJECTS" | grep -qE '^[a-zA-Z]+(\([^)]*\))?!:' || \
+             git log "$RANGE" --pretty=format:'%B' | grep -qE '^BREAKING CHANGE:'; then
+            BUMP="major"
+          elif echo "$SUBJECTS" | grep -qE '^feat(\([^)]*\))?:'; then
+            BUMP="minor"
+          elif echo "$SUBJECTS" | grep -qE '^(fix|perf)(\([^)]*\))?:'; then
+            BUMP="patch"
+          fi
+
+          if [ -z "$BUMP" ]; then
+            echo "No feat/fix/perf/breaking commits since $LAST_TAG — nothing to release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          VERSION="${LAST_TAG#v}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+          case "$BUMP" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            patch) PATCH=$((PATCH + 1)) ;;
+          esac
+          NEW_VERSION="$MAJOR.$MINOR.$PATCH"
+
+          echo "Bump: $BUMP -> $NEW_VERSION"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "last_tag=$LAST_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Require a new CHANGELOG.md entry
+        if: steps.bump.outputs.skip != 'true'
+        run: |
+          LAST_TAG="${{ steps.bump.outputs.last_tag }}"
+          if git rev-parse "$LAST_TAG" >/dev/null 2>&1; then
+            if git diff --quiet "$LAST_TAG" HEAD -- CHANGELOG.md; then
+              echo "::error::CHANGELOG.md has no new section since $LAST_TAG. Add a '## YYYY-MM-DD — title' entry (AGENTS.md rule 10) describing this release before it can ship."
+              exit 1
+            fi
+          elif [ ! -s CHANGELOG.md ]; then
+            echo "::error::CHANGELOG.md is missing or empty."
+            exit 1
+          fi
+
+      - name: Bump package.json and app.json
+        if: steps.bump.outputs.skip != 'true'
+        run: |
+          node -e "
+            const fs = require('fs');
+            const version = process.env.NEW_VERSION;
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.version = version;
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+            const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            app.expo.version = version;
+            fs.writeFileSync('app.json', JSON.stringify(app, null, 2) + '\n');
+          "
+        env:
+          NEW_VERSION: ${{ steps.bump.outputs.new_version }}
+
+      - name: Commit, tag, and push
+        if: steps.bump.outputs.skip != 'true'
+        env:
+          NEW_VERSION: ${{ steps.bump.outputs.new_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add package.json app.json
+          git commit -m "chore(release): v$NEW_VERSION [skip ci]"
+          git tag "v$NEW_VERSION"
+          git push origin HEAD:main
+          git push origin "v$NEW_VERSION"
