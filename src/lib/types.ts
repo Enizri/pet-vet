@@ -1,9 +1,12 @@
-// Row shapes mirroring supabase/migrations/0001_init.sql
+// Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql
+
+export type Role = 'client' | 'vet';
 
 export type Profile = {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  role: Role;
   created_at: string;
 };
 
@@ -35,6 +38,7 @@ export type Appointment = {
   price: string | null;
   visit_type: VisitType;
   scheduled_at: string;
+  vet_id: string | null;
   vet_name: string | null;
   status: ApptStatus;
   notes: string | null;

@@ -2,12 +2,12 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { ComponentType } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Calendar, Ellipsis, House, MessageCircle, Paw, type IconProps } from '@/lib/icons';
+import { Calendar, Ellipsis, House, MessageCircle, Paw, User, type IconProps } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 
-type Tab = { name: string; label: string; Icon: ComponentType<IconProps> };
+export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> };
 
-const TABS: Tab[] = [
+export const CLIENT_TABS: Tab[] = [
   { name: 'home', label: 'Home', Icon: House },
   { name: 'pets', label: 'My Pets', Icon: Paw },
   { name: 'appointments', label: 'Appointments', Icon: Calendar },
@@ -15,7 +15,15 @@ const TABS: Tab[] = [
   { name: 'more', label: 'More', Icon: Ellipsis },
 ];
 
-export function TabBar({ state, navigation }: BottomTabBarProps) {
+// 'account', not 'more': route groups are silent URL segments, so a (vet)/more
+// would share the /more path with the client tab and make that URL ambiguous.
+export const VET_TABS: Tab[] = [
+  { name: 'schedule', label: 'Schedule', Icon: Calendar },
+  { name: 'clients', label: 'Clients', Icon: User },
+  { name: 'account', label: 'Account', Icon: Ellipsis },
+];
+
+export function TabBar({ state, navigation, tabs = CLIENT_TABS }: BottomTabBarProps & { tabs?: Tab[] }) {
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -33,7 +41,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
       }}
     >
       {state.routes.map((route, index) => {
-        const tab = TABS.find((t) => t.name === route.name);
+        const tab = tabs.find((t) => t.name === route.name);
         if (!tab) return null;
         const focused = state.index === index;
         const color = focused ? colors.cream : 'rgba(241,236,222,0.5)';

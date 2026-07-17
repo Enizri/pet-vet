@@ -21,7 +21,7 @@ function nextTabIndex(current: number, dir: number, now = Date.now()): number | 
 }
 
 export default function TabsLayout() {
-  const { session } = useAuth();
+  const { session, role } = useAuth();
   const router = useRouter();
   const segments = useSegments();
 
@@ -32,7 +32,8 @@ export default function TabsLayout() {
     if (next != null) router.navigate(`/${ORDER[next]}` as any);
   };
 
-  if (!session) return <Redirect href="/(auth)/login" />;
+  if (!session) return <Redirect href="/(auth)/welcome" />;
+  if (role === 'vet') return <Redirect href="/(vet)/schedule" />;
 
   // Fling-to-navigate. Horizontal-only so vertical scroll is untouched.
   const fling = Gesture.Race(

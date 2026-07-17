@@ -35,8 +35,10 @@ There is no test suite. `typecheck` is the gate.
 ```
 src/
   app/            expo-router routes (thin screens — data via hooks, UI via components)
-    (auth)/       login, signup
-    (tabs)/       home, pets, appointments, messages, more + custom TabBar
+    index.tsx     the role gate: → (auth) | (tabs) | (vet)
+    (auth)/       welcome (role-aware front door), login, signup
+    (tabs)/       CLIENT app: home, pets, appointments, messages, more + custom TabBar
+    (vet)/        VET app: schedule, clients, account
     pet/[id].tsx  pet create/edit (id="new" creates) with photo upload
     _layout.tsx   fonts + AuthProvider + Stack + splash gate
   components/
@@ -49,6 +51,7 @@ src/
     booking (slot/date + appt filters), photos, assets, errors
 supabase/
   migrations/0001_init.sql   schema + RLS + handle_new_user trigger + storage bucket
+  migrations/0002_roles.sql  profiles.role + appointments.vet_id + vet read policies
   seed.sql                   demo data (looks up demo user by email)
 ```
 
@@ -60,6 +63,12 @@ supabase/
 2. **Never send `owner_id`.** It defaults to `auth.uid()` in SQL; the RLS policy
    `owner_id = auth.uid()` enforces ownership. Don't add app-side authz — there's
    no server; SQL policies _are_ the boundary.
+   **Never trust the client for role**, same reason. Two roles: `client` (pet
+   owner) and `vet`. `profiles.role` is the only source — `handle_new_user`
+   hardcodes `client`, and vets are promoted by hand in the dashboard, so there
+   is no self-serve path to `vet`. Never read a role from session/user metadata
+   (it's self-writable) and never accept one from a signup form. A vet's reach
+   is derived from `appointments.vet_id`: no appointment, no access.
 3. **Schema and types move together.** `supabase/migrations/0001_init.sql` and
    `src/lib/types.ts` mirror each other by hand — change both. Keep migrations
    re-runnable (guard tables, drop policies before recreate).

@@ -1,17 +1,29 @@
 -- Preferred Paws — demo seed data.
 -- Prereq: create the demo user first (Auth → Users → Add user):
 --   email: demo@preferredpaws.app   (set any password)
+-- Optional, to demo the vet side (Auth → Users → Add user):
+--   email: vet@preferredpaws.app    (set any password)
+-- The vet is optional: if that user doesn't exist the seed still runs, and the
+-- demo appointments are simply left unassigned (invisible to any vet).
 -- Then run this file. Re-runnable: it clears the demo user's data and re-inserts.
 -- Dates are relative to now() so the demo always looks current.
 
 do $$
 declare
   uid uuid;
+  vet_uid uuid;
   luna_id uuid;
 begin
   select id into uid from auth.users where email = 'demo@preferredpaws.app';
   if uid is null then
     raise exception 'Demo user demo@preferredpaws.app not found. Create it in Auth → Users first.';
+  end if;
+
+  -- Promote the demo vet the same way a real one is provisioned: by hand, in
+  -- the database. There is no self-serve path to role='vet' (see 0002_roles.sql).
+  select id into vet_uid from auth.users where email = 'vet@preferredpaws.app';
+  if vet_uid is not null then
+    update public.profiles set full_name = 'Dr. Sophia Harper', role = 'vet' where id = vet_uid;
   end if;
 
   -- clean slate for the demo account
@@ -20,7 +32,7 @@ begin
   delete from public.messages     where owner_id = uid;
   delete from public.pets         where owner_id = uid;  -- cascades care_events + reminders
 
-  update public.profiles set full_name = 'Alex Morgan' where id = uid;
+  update public.profiles set full_name = 'Alex Morgan', role = 'client' where id = uid;
 
   -- Luna ------------------------------------------------------------------------
   insert into public.pets (owner_id, name, species, breed, sex, spayed, birthdate,
@@ -40,9 +52,12 @@ begin
     (uid, luna_id, 'treatment', 'Skin Treatment Follow-Up', 'Topical Care',             'star',        (current_date - interval '7 weeks')::date);
 
   -- appointments ----------------------------------------------------------------
-  insert into public.appointments (owner_id, pet_id, service_name, price, visit_type, scheduled_at, vet_name, status) values
-    (uid, luna_id, 'Wellness Check',       '$250', 'In-Clinic', now() + interval '5 days',  'Dr. Sophia Harper', 'scheduled'),
-    (uid, luna_id, 'Vaccine & Prevention', '$275', 'In-Clinic', now() - interval '6 weeks', 'Dr. Sophia Harper', 'completed');
+  -- vet_id is what puts Luna and Alex on the vet's roster; vet_name is only the
+  -- string the client reads. With no demo vet, vet_uid is null and these visits
+  -- stay owner-only.
+  insert into public.appointments (owner_id, pet_id, service_name, price, visit_type, scheduled_at, vet_id, vet_name, status) values
+    (uid, luna_id, 'Wellness Check',       '$250', 'In-Clinic', now() + interval '5 days',  vet_uid, 'Dr. Sophia Harper', 'scheduled'),
+    (uid, luna_id, 'Vaccine & Prevention', '$275', 'In-Clinic', now() - interval '6 weeks', vet_uid, 'Dr. Sophia Harper', 'completed');
 
   -- care-team message thread ----------------------------------------------------
   insert into public.messages (owner_id, sender, body, created_at) values

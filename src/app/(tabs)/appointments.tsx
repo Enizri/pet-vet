@@ -10,8 +10,9 @@ import { ApptRow } from '@/components/appointments/ApptRow';
 import { DayPicker } from '@/components/appointments/DayPicker';
 import { ServicePicker } from '@/components/appointments/ServicePicker';
 import { TimeSlotPicker } from '@/components/appointments/TimeSlotPicker';
+import { VetPicker } from '@/components/appointments/VetPicker';
 import { useAppointmentBooking } from '@/hooks/useAppointmentBooking';
-import { getPrimaryPet, listAppointments } from '@/lib/api';
+import { getPrimaryPet, listAppointments, listVets, type VetOption } from '@/lib/api';
 import { recentAppointments, upcomingAppointments } from '@/lib/booking';
 import { Bell } from '@/lib/icons';
 import { VISIT_TYPES } from '@/lib/services';
@@ -23,13 +24,14 @@ export default function Appointments() {
   const { data, loading, refreshing, error, reload, refresh } = useLoad<{
     appts: Appointment[];
     pet: Pet | null;
+    vets: VetOption[];
   }>(async () => {
-    const [appts, pet] = await Promise.all([listAppointments(), getPrimaryPet()]);
-    return { appts, pet };
+    const [appts, pet, vets] = await Promise.all([listAppointments(), getPrimaryPet(), listVets()]);
+    return { appts, pet, vets };
   });
 
   const pet = data?.pet ?? null;
-  const booking = useAppointmentBooking(pet, reload);
+  const booking = useAppointmentBooking(pet, data?.vets ?? [], reload);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
@@ -53,6 +55,9 @@ export default function Appointments() {
 
       <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 18 }}>Select a Service</Text>
       <ServicePicker services={booking.services} selectedIdx={booking.serviceIdx} onSelect={booking.setServiceIdx} />
+
+      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>Choose a Vet</Text>
+      <VetPicker vets={data?.vets ?? []} selectedIdx={booking.vetIdx} onSelect={booking.setVetIdx} />
 
       <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>
         Select Date & Time

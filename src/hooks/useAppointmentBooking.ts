@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import { cancelAppointment, createAppointment } from '@/lib/api';
+import { cancelAppointment, createAppointment, type VetOption } from '@/lib/api';
 import { CTA_LABEL, DOW, nextDays, slotDate, TIMES } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime } from '@/lib/format';
@@ -9,12 +9,14 @@ import { SERVICES } from '@/lib/services';
 import type { Appointment, Pet, VisitType } from '@/lib/types';
 
 // Owns the booking form state and the create/cancel mutations for the
-// Appointments screen. Data loading (appointments + pet) stays in the screen;
-// this hook takes the primary pet and a reload callback.
-export function useAppointmentBooking(pet: Pet | null, reload: () => Promise<void>) {
+// Appointments screen. Data loading (appointments + pet + vets) stays in the
+// screen; this hook takes the primary pet, the bookable vets, and a reload
+// callback.
+export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload: () => Promise<void>) {
   const router = useRouter();
   const [visitType, setVisitType] = useState<VisitType>('In-Clinic');
   const [serviceIdx, setServiceIdx] = useState(0);
+  const [vetIdx, setVetIdx] = useState(0);
   const [dayIdx, setDayIdx] = useState(0);
   // Default to the first slot still in the future today (fallback: first slot).
   const [timeIdx, setTimeIdx] = useState(() =>
@@ -59,6 +61,13 @@ export function useAppointmentBooking(pet: Pet | null, reload: () => Promise<voi
       ]);
       return;
     }
+    // A visit with no vet is invisible to every vet — vet_id is the only thing
+    // that grants them access to it. Refuse rather than create an orphan.
+    const vet = vets[vetIdx];
+    if (!vet) {
+      Alert.alert('No vet available', "Your care team isn't set up yet. Get in touch and we'll sort it out.");
+      return;
+    }
     const svc = services[serviceIdx];
     const t = TIMES[timeIdx];
     const dt = slotDate(days[dayIdx], t);
@@ -74,7 +83,8 @@ export function useAppointmentBooking(pet: Pet | null, reload: () => Promise<voi
         price: svc.price,
         visit_type: visitType,
         scheduled_at: dt.toISOString(),
-        vet_name: 'Dr. Harper',
+        vet_id: vet.id,
+        vet_name: vet.full_name,
       });
       await reload();
       Alert.alert(
@@ -93,6 +103,8 @@ export function useAppointmentBooking(pet: Pet | null, reload: () => Promise<voi
     selectVisitType,
     serviceIdx,
     setServiceIdx,
+    vetIdx,
+    setVetIdx,
     dayIdx,
     setDayIdx,
     timeIdx,

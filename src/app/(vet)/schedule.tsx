@@ -1,0 +1,62 @@
+import { RefreshControl, Text, View } from 'react-native';
+import { ApptRow } from '@/components/appointments/ApptRow';
+import { ErrorView } from '@/components/ui/ErrorView';
+import { Loading } from '@/components/ui/Loading';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionTitle } from '@/components/ui/SectionTitle';
+import { listVetClients, type VetClient } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { recentAppointments, upcomingAppointments } from '@/lib/booking';
+import { colors, fonts } from '@/lib/theme';
+import type { Appointment } from '@/lib/types';
+import { useLoad } from '@/lib/useLoad';
+
+export default function VetSchedule() {
+  const { user } = useAuth();
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<VetClient[]>(() => listVetClients(user!.id));
+
+  if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
+
+  const clients = data ?? [];
+  const appts = clients.flatMap((c) => c.appts);
+  const upcoming = upcomingAppointments(appts);
+  const recent = recentAppointments(appts);
+
+  const petName = new Map(clients.flatMap((c) => c.pets.map((p) => [p.id, p.name] as const)));
+  const ownerName = new Map(clients.map((c) => [c.owner.id, c.owner.full_name ?? 'Client'] as const));
+  // "Luna • Alex Morgan" — where the client's copy of this row names the vet.
+  const captionFor = (a: Appointment) =>
+    [a.pet_id ? petName.get(a.pet_id) : null, ownerName.get(a.owner_id)].filter(Boolean).join(' • ');
+
+  return (
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
+      <ScreenHeader title="Schedule" />
+
+      <SectionTitle title="Upcoming" />
+      <View style={{ gap: 10, marginTop: 12 }}>
+        {upcoming.length === 0 ? (
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
+            Nothing booked yet. Visits appear here when a client books you.
+          </Text>
+        ) : (
+          upcoming.map((a) => <ApptRow key={a.id} appt={a} caption={captionFor(a)} />)
+        )}
+      </View>
+
+      {recent.length > 0 && (
+        <>
+          <View style={{ marginTop: 22 }}>
+            <SectionTitle title="Past Visits" />
+          </View>
+          <View style={{ gap: 10, marginTop: 12 }}>
+            {recent.map((a) => (
+              <ApptRow key={a.id} appt={a} caption={captionFor(a)} />
+            ))}
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+}

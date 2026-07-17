@@ -7,6 +7,9 @@ export type NewAppointment = {
   price?: string | null;
   visit_type: VisitType;
   scheduled_at: string;
+  // vet_id is what lets the vet see this visit (and, through it, the pet and its
+  // owner) — see 0002_roles.sql. vet_name stays alongside as display text.
+  vet_id?: string | null;
   vet_name?: string | null;
 };
 
