@@ -49,3 +49,5 @@ yarn-error.*
 tmp-assets/
 .playwright-mcp/
 .gstack/
+
+package-lock.json
