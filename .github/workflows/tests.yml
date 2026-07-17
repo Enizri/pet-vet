@@ -34,7 +34,7 @@ jobs:
       - name: Run app smoke test
         run: npx jest --ci --testPathPattern=src/__tests__/app
 
-  test:
+  utilities-test:
     needs: smoke
     runs-on: ubuntu-latest
     steps:
