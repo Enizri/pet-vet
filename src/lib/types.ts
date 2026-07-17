@@ -1,9 +1,26 @@
 // Row shapes mirroring supabase/migrations/0001_init.sql
 
+export type Role = 'client' | 'vet';
+
 export type Profile = {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  role: Role;
+  specialty: string | null; // vet only
+  clinic_name: string | null; // vet only
+  created_at: string;
+};
+
+export type SlotStatus = 'open' | 'booked' | 'blocked';
+
+export type AvailabilitySlot = {
+  id: string;
+  vet_id: string;
+  starts_at: string;
+  duration_min: number;
+  visit_type: VisitType;
+  status: SlotStatus;
   created_at: string;
 };
 
@@ -25,12 +42,14 @@ export type Pet = {
 };
 
 export type VisitType = 'In-Clinic' | 'Home Visit' | 'Virtual';
-export type ApptStatus = 'scheduled' | 'completed' | 'cancelled';
+export type ApptStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
 
 export type Appointment = {
   id: string;
   owner_id: string;
+  vet_id: string | null;
   pet_id: string | null;
+  slot_id: string | null;
   service_name: string;
   price: string | null;
   visit_type: VisitType;
@@ -57,9 +76,12 @@ export type CareEvent = {
 
 export type Message = {
   id: string;
-  owner_id: string;
-  sender: 'owner' | 'care_team';
+  owner_id: string; // the client in the thread
+  vet_id: string | null; // the vet in the thread
+  sender: 'client' | 'vet';
   body: string;
+  read_by_owner: boolean;
+  read_by_vet: boolean;
   created_at: string;
 };
 

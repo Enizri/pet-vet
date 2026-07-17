@@ -31,30 +31,33 @@ export function AuthScreenLayout({
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 26 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={{ alignItems: 'center', marginBottom: headerMarginBottom }}>
-            <Paw size={pawSize} color={colors.gold} />
-            <Text
-              style={{
-                fontFamily: fonts.serif,
-                fontSize: titleSize,
-                color: colors.ink,
-                marginTop: 13,
-              }}
-            >
-              {title}
-            </Text>
-            <Text
-              style={{
-                fontFamily: fonts.serifItalic,
-                fontSize: subtitleSize,
-                color: colors.muted,
-                marginTop: 4,
-              }}
-            >
-              {subtitle}
-            </Text>
+          {/* Centered, max-width column so the form doesn't stretch on desktop web. */}
+          <View style={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
+            <View style={{ alignItems: 'center', marginBottom: headerMarginBottom }}>
+              <Paw size={pawSize} color={colors.gold} />
+              <Text
+                style={{
+                  fontFamily: fonts.serif,
+                  fontSize: titleSize,
+                  color: colors.ink,
+                  marginTop: 13,
+                }}
+              >
+                {title}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: fonts.serifItalic,
+                  fontSize: subtitleSize,
+                  color: colors.muted,
+                  marginTop: 4,
+                }}
+              >
+                {subtitle}
+              </Text>
+            </View>
+            {children}
           </View>
-          {children}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

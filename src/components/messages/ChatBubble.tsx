@@ -5,8 +5,9 @@ import { Paw } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Message } from '@/lib/types';
 
-export function ChatBubble({ message }: { message: Message }) {
-  const mine = message.sender === 'owner';
+// `mine` is decided by the viewer's role (client vs vet), not the sender string,
+// so the same thread renders correctly on both sides.
+export function ChatBubble({ message, mine }: { message: Message; mine: boolean }) {
   return (
     <View
       style={{

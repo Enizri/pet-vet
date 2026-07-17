@@ -44,3 +44,4 @@ yarn-error.*
 # local asset staging & test artifacts
 tmp-assets/
 .playwright-mcp/
+.gstack/

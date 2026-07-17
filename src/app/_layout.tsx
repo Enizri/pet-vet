@@ -9,10 +9,14 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DialogHost } from '@/components/ui/DialogHost';
+import { SideNav } from '@/components/ui/SideNav';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors } from '@/lib/theme';
+import { UnreadProvider } from '@/lib/unread';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,8 +33,11 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="(client)" />
+      <Stack.Screen name="(vet)" />
       <Stack.Screen name="pet/[id]" options={{ presentation: 'card' }} />
+      <Stack.Screen name="appointment/[id]" options={{ presentation: 'card' }} />
+      <Stack.Screen name="chat/[peerId]" options={{ presentation: 'card' }} />
     </Stack>
   );
 }
@@ -51,8 +58,18 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaProvider>
         <AuthProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
+          <UnreadProvider>
+            <StatusBar style="dark" />
+            {/* Row so the desktop sidebar sits beside every screen (it renders null
+                on phones / when signed out, leaving content full-width). */}
+            <View style={{ flex: 1, flexDirection: 'row' }}>
+              <SideNav />
+              <View style={{ flex: 1 }}>
+                <RootNavigator />
+              </View>
+            </View>
+            <DialogHost />
+          </UnreadProvider>
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
