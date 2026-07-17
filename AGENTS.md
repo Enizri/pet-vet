@@ -86,6 +86,16 @@ supabase/
     by hand. The top section is published verbatim to GitHub Releases and
     Discord on tag push (`.github/workflows/release.yml`) — so write it for a
     reader, and never reformat the `## ` heading style.
+11. **Commit subjects follow Conventional Commits** (`feat:`, `fix:`, `perf:`,
+    `refactor:`, `docs:`, `chore:`, `ci:`, a `!` or `BREAKING CHANGE:` footer
+    for breaking changes). This isn't just style — `.github/workflows/version-bump.yml`
+    reads commit subjects on every push to `main` to decide the next semver
+    (`feat` → minor, `fix`/`perf` → patch, breaking → major), bumps
+    `package.json`/`app.json`, and tags automatically, which triggers the
+    release + Discord workflow. A merge with no recognized prefix in its
+    commits doesn't release anything. That workflow also hard-fails the push
+    if `CHANGELOG.md` has no new section since the last tag — so the
+    changelog entry (rule 10) isn't optional, it's a release gate.
 
 ## Conventions
 

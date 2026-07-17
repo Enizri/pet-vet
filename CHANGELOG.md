@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-07-17 — automatic version bump + tag on merge to main
+
+Merging to `main` now releases itself instead of waiting on a manually pushed
+tag.
+
+- New `.github/workflows/version-bump.yml`: on push to `main`, reads
+  Conventional Commit subjects (`feat`/`fix`/`perf`/breaking) since the last
+  `v*` tag, computes the next semver, bumps `package.json` + `app.json`,
+  commits (`chore(release): vX.Y.Z [skip ci]`), tags, and pushes.
+- That tag push triggers the existing `.github/workflows/release.yml`
+  unchanged — GitHub Release + Discord notification still come from the
+  newest `CHANGELOG.md` section, verbatim.
+- The bump step now hard-fails if `CHANGELOG.md` has no new section since the
+  last tag, turning the changelog convention (rule 10) into an enforced
+  release gate rather than a norm.
+- A merge whose commits carry no recognized prefix bumps nothing and tags
+  nothing — silent no-release is intentional for docs/chore-only merges.
+
+### Notes
+
+- Requires a repo secret `RELEASE_TOKEN` (PAT with push access to `main`) —
+  `GITHUB_TOKEN` pushes don't trigger downstream workflows, so without it the
+  tag would be pushed but `release.yml` would never fire.
+- If `main` has branch protection, the PAT's account needs a bypass allowance
+  for the push-restriction rule, or the auto-push will be rejected.
+
 ## 2026-07-17 — role-based appointments (client + vet)
 
 Split the app into two role-based experiences focused on appointments. Role is
