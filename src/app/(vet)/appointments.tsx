@@ -57,7 +57,7 @@ export default function VetAppointments() {
     const Icon = row.appt.visit_type === 'Virtual' ? Phone : House;
     const done = isApptDone(row.appt);
     return (
-      <Pressable onPress={() => router.push(`/appointment/${row.appt.id}`)}>
+      <Pressable onPress={() => router.push({ pathname: '/appointment/[id]', params: { id: row.appt.id } })}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 }}>
           <IconChip size={38} rounded={11}>
             <Icon size={18} color={colors.goldDeep} strokeWidth={1.6} />

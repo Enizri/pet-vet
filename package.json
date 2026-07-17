@@ -42,7 +42,10 @@
     "eslint-config-expo": "~56.0.4",
     "eslint-config-prettier": "^10.1.8",
     "expo-mcp": "~0.2.1",
+    "@types/jest": "^29.5.14",
     "husky": "^9.1.7",
+    "jest": "^29.7.0",
+    "jest-expo": "~56.0.0",
     "lint-staged": "^17.0.8",
     "prettier": "^3.9.5",
     "typescript": "~6.0.3"
@@ -54,6 +57,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
+    "test": "jest",
     "format": "prettier --config .precommit/prettier.config.json --ignore-path .precommit/prettierignore --write .",
     "prepare": "husky .precommit"
   },
