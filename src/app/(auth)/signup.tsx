@@ -4,11 +4,17 @@ import { Text, View } from 'react-native';
 import { AuthScreenLayout } from '@/components/auth/AuthScreenLayout';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useAuth } from '@/lib/auth';
 import { colors, fonts } from '@/lib/theme';
+import type { Role } from '@/lib/types';
+
+const ROLE_LABELS = ['Pet owner', 'Veterinarian'] as const;
+type RoleLabel = (typeof ROLE_LABELS)[number];
 
 export default function Signup() {
   const { signUp } = useAuth();
+  const [roleLabel, setRoleLabel] = useState<RoleLabel>('Pet owner');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,7 +30,8 @@ export default function Signup() {
       return;
     }
     setLoading(true);
-    const { error } = await signUp(email, password, fullName);
+    const role: Role = roleLabel === 'Veterinarian' ? 'vet' : 'client';
+    const { error } = await signUp(email, password, fullName, role);
     setLoading(false);
     if (error) {
       setError(error);
@@ -45,7 +52,22 @@ export default function Signup() {
       headerMarginBottom={30}
     >
       <View style={{ gap: 14 }}>
-        <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
+        <View style={{ gap: 7 }}>
+          <Text style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: colors.muted, letterSpacing: 0.3 }}>
+            I am a
+          </Text>
+          <SegmentedControl
+            segments={ROLE_LABELS as unknown as string[]}
+            value={roleLabel}
+            onChange={(s) => setRoleLabel(s as RoleLabel)}
+          />
+        </View>
+        <Field
+          label="Full name"
+          value={fullName}
+          onChangeText={setFullName}
+          placeholder={roleLabel === 'Veterinarian' ? 'Dr. Sophia Harper' : 'Alex Morgan'}
+        />
         <Field
           label="Email"
           value={email}

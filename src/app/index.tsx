@@ -1,7 +1,14 @@
 import { Redirect } from 'expo-router';
+import { Loading } from '@/components/ui/Loading';
 import { useAuth } from '@/lib/auth';
 
+// Entry gate: no session → auth; otherwise wait for the profile (which carries
+// the role) and route to the client or vet app accordingly.
 export default function Index() {
-  const { session } = useAuth();
-  return <Redirect href={session ? '/(tabs)/home' : '/(auth)/login'} />;
+  const { session, role, profile } = useAuth();
+
+  if (!session) return <Redirect href="/(auth)/login" />;
+  // Session exists but the profile (role) hasn't loaded yet.
+  if (!profile) return <Loading />;
+  return <Redirect href={role === 'vet' ? '/(vet)/appointments' : '/(client)/book'} />;
 }

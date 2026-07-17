@@ -3,6 +3,7 @@
 // — never send owner_id; it defaults to auth.uid() in SQL.
 export * from './profile';
 export * from './pets';
+export * from './slots';
 export * from './care';
 export * from './appointments';
 export * from './messages';

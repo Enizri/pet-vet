@@ -38,6 +38,15 @@ export async function getPet(id: string): Promise<Pet | null> {
   return data;
 }
 
+// Several pets at once (e.g. a vet resolving pet names for their appointments).
+// RLS ("pets: vet reads appt pets") filters to pets tied to the vet's bookings.
+export async function listPetsByIds(ids: string[]): Promise<Pet[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.from('pets').select('*').in('id', ids);
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function createPet(input: NewPet): Promise<Pet> {
   const { data, error } = await supabase.from('pets').insert(input).select().single();
   if (error) throw error;
