@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { bookAppointment, listOpenSlots, listPets, listVets } from '@/lib/api';
 import { confirmAction, notify } from '@/lib/confirm';
 import { errorMessage } from '@/lib/errors';
@@ -9,15 +9,17 @@ import { useLoad } from '@/lib/useLoad';
 
 // Owns the client's book-an-appointment flow: choose a vet → pick one of that
 // vet's OPEN slots → choose your dog + service → confirm. `onBooked` lets the
-// screen refresh / navigate after a successful booking.
-export function useClientBooking(onBooked?: () => void) {
+// screen refresh / navigate after a successful booking. `defaultVetId` (the
+// vet picked via the first-open code gate, see src/lib/vetSelection.tsx) is
+// only ever used to pre-select — it never restricts which vet can be booked.
+export function useClientBooking(onBooked?: () => void, defaultVetId?: string | null) {
   const router = useRouter();
   const base = useLoad<{ vets: Profile[]; pets: Pet[] }>(async () => {
     const [vets, pets] = await Promise.all([listVets(), listPets()]);
     return { vets, pets };
   });
 
-  const [vetId, setVetId] = useState<string | null>(null);
+  const [explicitVetId, setExplicitVetId] = useState<string | null>(null);
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotId, setSlotId] = useState<string | null>(null);
@@ -28,39 +30,52 @@ export function useClientBooking(onBooked?: () => void) {
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const vets = base.data?.vets ?? [];
   const pets = base.data?.pets ?? [];
   // Effective pet: the user's explicit pick, else default to the first pet.
   const effectivePetId = petId ?? pets[0]?.id ?? null;
+  // Effective vet: the client's explicit pick, else the code-gate's default
+  // (src/lib/vetSelection.tsx), once it's confirmed to still be a real vet.
+  const vetId = explicitVetId ?? (defaultVetId && vets.some((v) => v.id === defaultVetId) ? defaultVetId : null);
 
-  // Load a vet's OPEN slots for a specific visit type (handler, not an effect).
-  async function loadSlots(id: string, type: VisitType) {
-    setSlotId(null);
-    setSlots([]);
-    setSlotsLoading(true);
-    try {
-      setSlots(await listOpenSlots(id, type));
-    } catch {
-      setSlots([]);
-    } finally {
-      setSlotsLoading(false);
-    }
-  }
+  // Fetch the current vet's OPEN slots whenever the vet or visit type changes
+  // (covers both an explicit pick and the automatic default above).
+  useEffect(() => {
+    if (!vetId) return;
+    let cancelled = false;
+    Promise.resolve()
+      .then(() => {
+        setSlotsLoading(true);
+        return listOpenSlots(vetId, visitType);
+      })
+      .then((s) => {
+        if (cancelled) return;
+        setSlots(s);
+        setSlotId(null);
+      })
+      .catch(() => {
+        if (!cancelled) setSlots([]);
+      })
+      .finally(() => {
+        if (!cancelled) setSlotsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [vetId, visitType]);
 
-  // Choosing a vet loads their slots for the current visit type.
-  async function selectVet(id: string) {
-    setVetId(id);
-    await loadSlots(id, visitType);
+  function selectVet(id: string) {
+    setExplicitVetId(id);
   }
 
   const services = SERVICES[visitType];
 
   // The client picks WHAT KIND of visit first; changing it reloads the vet's
-  // matching open times (the vet may offer different amounts of each type).
+  // matching open times (the vet may offer different amounts of each type) via
+  // the effect above.
   function selectVisitType(v: string) {
-    const type = v as VisitType;
-    setVisitType(type);
+    setVisitType(v as VisitType);
     setServiceIdx(0);
-    if (vetId) loadSlots(vetId, type);
   }
 
   async function confirm() {

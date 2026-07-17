@@ -17,11 +17,14 @@ import { SideNav } from '@/components/ui/SideNav';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors } from '@/lib/theme';
 import { UnreadProvider } from '@/lib/unread';
+import { useVetSelection, VetSelectionProvider } from '@/lib/vetSelection';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
-  const { initializing } = useAuth();
+  const { initializing: authInitializing } = useAuth();
+  const { initializing: vetInitializing } = useVetSelection();
+  const initializing = authInitializing || vetInitializing;
 
   useEffect(() => {
     if (!initializing) SplashScreen.hideAsync();
@@ -57,20 +60,22 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaProvider>
-        <AuthProvider>
-          <UnreadProvider>
-            <StatusBar style="dark" />
-            {/* Row so the desktop sidebar sits beside every screen (it renders null
-                on phones / when signed out, leaving content full-width). */}
-            <View style={{ flex: 1, flexDirection: 'row' }}>
-              <SideNav />
-              <View style={{ flex: 1 }}>
-                <RootNavigator />
+        <VetSelectionProvider>
+          <AuthProvider>
+            <UnreadProvider>
+              <StatusBar style="dark" />
+              {/* Row so the desktop sidebar sits beside every screen (it renders null
+                  on phones / when signed out, leaving content full-width). */}
+              <View style={{ flex: 1, flexDirection: 'row' }}>
+                <SideNav />
+                <View style={{ flex: 1 }}>
+                  <RootNavigator />
+                </View>
               </View>
-            </View>
-            <DialogHost />
-          </UnreadProvider>
-        </AuthProvider>
+              <DialogHost />
+            </UnreadProvider>
+          </AuthProvider>
+        </VetSelectionProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
