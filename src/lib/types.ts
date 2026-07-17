@@ -9,6 +9,7 @@ export type Profile = {
   role: Role;
   specialty: string | null; // vet only
   clinic_name: string | null; // vet only
+  vet_code: string | null; // vet only
   created_at: string;
 };
 

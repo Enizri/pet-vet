@@ -18,10 +18,12 @@ import { Stethoscope } from '@/lib/icons';
 import { VISIT_TYPES } from '@/lib/services';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { AvailabilitySlot } from '@/lib/types';
+import { useVetSelection } from '@/lib/vetSelection';
 
 export default function Book() {
   const router = useRouter();
-  const b = useClientBooking();
+  const { selectedVetId } = useVetSelection();
+  const b = useClientBooking(undefined, selectedVetId);
   const [pickedDay, setPickedDay] = useState(0);
 
   // Group the vet's open slots by calendar day for the day-picker + time chips.
