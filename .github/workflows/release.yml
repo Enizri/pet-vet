@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Newest section only: first `## ` block, stops at the next one.
+      - name: Extract newest changelog section
+        run: |
+          awk '/^## /{c++} c==1' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "::error::No '## ' section found in CHANGELOG.md"; exit 1; }
+          cat notes.md
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+      - name: Notify Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TAG: ${{ github.ref_name }}
+          URL: https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+        run: |
+          jq -n --arg t "$TAG" --arg u "$URL" --rawfile b notes.md '{
+            username: "Release Changelog",
+            avatar_url: "https://cdn.discordapp.com/avatars/487431320314576937/bd64361e4ba6313d561d54e78c9e7171.png",
+            content: "||@everyone||",
+            embeds: [{
+              title: $t,
+              url: $u,
+              description: $b[0:4000],
+              color: 2105893,
+              footer: { text: "Changelog" }
+            }]
+          }' | curl -sS --fail -H "Content-Type: application/json" -d @- "$WEBHOOK"

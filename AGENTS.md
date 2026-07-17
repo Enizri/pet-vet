@@ -77,6 +77,15 @@ supabase/
 9. **Be lazy on purpose.** Mark deliberate simplifications with a `ponytail:`
    comment naming the seam. Don't add abstractions, deps, or scaffolding for a
    need that isn't here yet.
+10. **Record the work in [`CHANGELOG.md`](CHANGELOG.md).** It is this repo's
+    memory — read the top sections before starting, and append to it when you
+    finish a meaningful change. Newest section goes **first**, headed
+    `## YYYY-MM-DD — short title`. Write the _why_, not the diff (git has the
+    diff): decisions and their reasons, gotchas, migrations to run, things that
+    were removed and where they went. `### Notes` for anything a human must do
+    by hand. The top section is published verbatim to GitHub Releases and
+    Discord on tag push (`.github/workflows/release.yml`) — so write it for a
+    reader, and never reformat the `## ` heading style.
 
 ## Conventions
 
