@@ -113,5 +113,5 @@ supabase/
   optimistic-append + refetch, not realtime.
 - **Service menu is a code constant**; appointments store `service_name`/`price`
   as text.
-- **Wellness score is static** ("96%") — post-MVP analytics.
+- **Wellness score is static** ("96%") — post-MVP analytics
 - **Session in AsyncStorage**, not SecureStore (session JSON > 2 KB limit).
