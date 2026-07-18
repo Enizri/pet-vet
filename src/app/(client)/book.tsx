@@ -13,17 +13,17 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { DayPicker } from '@/components/appointments/DayPicker';
 import { ServicePicker } from '@/components/appointments/ServicePicker';
 import { useClientBooking } from '@/hooks/useClientBooking';
+import { useAuth } from '@/lib/auth';
 import { formatTime } from '@/lib/format';
 import { Stethoscope } from '@/lib/icons';
 import { VISIT_TYPES } from '@/lib/services';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { AvailabilitySlot } from '@/lib/types';
-import { useVetSelection } from '@/lib/vetSelection';
 
 export default function Book() {
   const router = useRouter();
-  const { selectedVetId } = useVetSelection();
-  const b = useClientBooking(undefined, selectedVetId);
+  const { profile } = useAuth();
+  const b = useClientBooking(profile?.selected_vet_id ?? null);
   const [pickedDay, setPickedDay] = useState(0);
 
   // Group the vet's open slots by calendar day for the day-picker + time chips.
@@ -67,50 +67,36 @@ export default function Book() {
         </Card>
       ) : null}
 
-      {/* 1 — choose a vet */}
+      {/* 1 — your vet (bound via the 6-digit code; not a picker) */}
       <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 8, marginBottom: 12 }}>
-        Choose a Veterinarian
+        Your Veterinarian
       </Text>
-      {b.vets.length === 0 ? (
-        <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
-          No veterinarians available yet.
-        </Text>
-      ) : (
-        <View style={{ gap: 10 }}>
-          {b.vets.map((vet) => {
-            const selected = vet.id === b.vetId;
-            return (
-              <Pressable
-                key={vet.id}
-                onPress={() => {
-                  b.selectVet(vet.id);
-                  setPickedDay(0);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 13,
-                  padding: 13,
-                  borderRadius: radius.xl,
-                  backgroundColor: selected ? colors.field : colors.card,
-                  borderWidth: selected ? 1.5 : 1,
-                  borderColor: selected ? colors.gold : colors.border,
-                }}
-              >
-                <Avatar uri={vet.avatar_url} name={vet.full_name} size={46} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>
-                    {vet.full_name || 'Veterinarian'}
-                  </Text>
-                  <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.muted, marginTop: 2 }}>
-                    {[vet.specialty, vet.clinic_name].filter(Boolean).join(' • ') || 'General practice'}
-                  </Text>
-                </View>
-                <Stethoscope size={18} color={selected ? colors.goldDeep : colors.muted2} strokeWidth={1.6} />
-              </Pressable>
-            );
-          })}
+      {b.vet ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 13,
+            padding: 13,
+            borderRadius: radius.xl,
+            backgroundColor: colors.field,
+            borderWidth: 1.5,
+            borderColor: colors.gold,
+          }}
+        >
+          <Avatar uri={b.vet.avatar_url} name={b.vet.full_name} size={46} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>
+              {b.vet.full_name || 'Veterinarian'}
+            </Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.muted, marginTop: 2 }}>
+              {[b.vet.specialty, b.vet.clinic_name].filter(Boolean).join(' • ') || 'General practice'}
+            </Text>
+          </View>
+          <Stethoscope size={18} color={colors.goldDeep} strokeWidth={1.6} />
         </View>
+      ) : (
+        <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>No veterinarian linked yet.</Text>
       )}
 
       {/* 2 — choose the visit type first, then a matching time */}

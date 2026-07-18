@@ -21,27 +21,13 @@ export async function listProfilesByIds(ids: string[]): Promise<Profile[]> {
   return data ?? [];
 }
 
-// Vets a client can book with. RLS ("profiles: read vets") makes vet rows
-// readable to any signed-in user.
-export async function listVets(): Promise<Profile[]> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('role', 'vet')
-    .order('full_name', { ascending: true });
+// Binds the signed-in client to the vet whose 6-digit code they entered (see
+// src/app/(auth)/vet-code.tsx). The bind_vet RPC (0007) validates the code and
+// writes profiles.selected_vet_id server-side — a client can't read vet rows
+// directly anymore, so the code lookup happens inside the security-definer RPC.
+// Returns the caller's updated profile; throws if the code matches no vet.
+export async function bindVet(code: string): Promise<Profile> {
+  const { data, error } = await supabase.rpc('bind_vet', { p_code: code.trim() });
   if (error) throw error;
-  return data ?? [];
-}
-
-// Resolves a vet's 6-digit code (entered pre-auth on first app open). Same
-// "profiles: read vets" RLS policy as listVets() — readable with no session.
-export async function getVetByCode(code: string): Promise<Profile | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('role', 'vet')
-    .eq('vet_code', code.trim())
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+  return data as Profile;
 }
