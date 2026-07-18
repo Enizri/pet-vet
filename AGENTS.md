@@ -97,6 +97,13 @@ supabase/
     if `CHANGELOG.md` has no new section since the last tag — so the
     changelog entry (rule 10) isn't optional, it's a release gate.
 
+12. **Track agent work as a GitHub issue.** Before an agent starts a task,
+    open an issue with `gh issue create` (title = the task, body = scope /
+    acceptance). Work on a branch named `issue-<N>-<slug>` off `main`, and
+    close the issue when done — reference it in the commit or PR body
+    (`Closes #N`) so the merge auto-closes it. One issue = one branch = one
+    unit of work; parallel agents each get their own.
+
 ## Conventions
 
 - Path alias `@/*` → `src/*` (tsconfig) is used for all cross-directory imports;
