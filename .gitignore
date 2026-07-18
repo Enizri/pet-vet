@@ -6,7 +6,7 @@ supabase/.branches
 
 # dependencies
 node_modules/
-
+.mcp.json
 # Expo
 .expo/
 dist/
