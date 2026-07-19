@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/Enizri/pet-vet/compare/v0.2.0...v0.3.0) (2026-07-19)
+
+
+### Features
+
+* bind clients to one vet via 6-digit code (issue [#8](https://github.com/Enizri/pet-vet/issues/8)) ([99c843e](https://github.com/Enizri/pet-vet/commit/99c843e1ea52240bfb6152e90a057756a66bc165))
+* bind clients to one vet via 6-digit code (issue [#8](https://github.com/Enizri/pet-vet/issues/8)) ([d68e1d5](https://github.com/Enizri/pet-vet/commit/d68e1d56f04c9b7a0ea714bbea183f11a785cf20))
+
 ## 2026-07-19 — hard client↔vet binding via the 6-digit code (issue #8)
 
 The 6-digit vet code stops being a cosmetic default and becomes the
