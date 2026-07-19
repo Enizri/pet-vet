@@ -14,6 +14,9 @@ type AuthState = {
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
+  // Re-read the profile row after an onboarding RPC (claim_vet / bind_vet) so
+  // `role` reflects a fresh promotion without waiting for a relaunch.
+  refreshRole: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
@@ -73,8 +76,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
+  const refreshRole: AuthState['refreshRole'] = async () => {
+    if (!userId) return;
+    const p = await getProfile(userId).catch(() => null);
+    setFetchedRole({ userId, role: p?.role ?? 'client' });
+  };
+
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, role, initializing, signIn, signUp, signOut }}>
+    <AuthContext.Provider
+      value={{ session, user: session?.user ?? null, role, initializing, signIn, signUp, signOut, refreshRole }}
+    >
       {children}
     </AuthContext.Provider>
   );

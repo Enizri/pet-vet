@@ -12,7 +12,8 @@ import { ServicePicker } from '@/components/appointments/ServicePicker';
 import { TimeSlotPicker } from '@/components/appointments/TimeSlotPicker';
 import { VetPicker } from '@/components/appointments/VetPicker';
 import { useAppointmentBooking } from '@/hooks/useAppointmentBooking';
-import { getPrimaryPet, listAppointments, listVets, type VetOption } from '@/lib/api';
+import { getPrimaryPet, getProfile, listAppointments, listVets, type VetOption } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { recentAppointments, upcomingAppointments } from '@/lib/booking';
 import { Bell } from '@/lib/icons';
 import { VISIT_TYPES } from '@/lib/services';
@@ -21,17 +22,31 @@ import type { Appointment, Pet } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
 export default function Appointments() {
+  const { user } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<{
     appts: Appointment[];
     pet: Pet | null;
     vets: VetOption[];
+    boundVetId: string | null;
   }>(async () => {
-    const [appts, pet, vets] = await Promise.all([listAppointments(), getPrimaryPet(), listVets()]);
-    return { appts, pet, vets };
+    const [appts, pet, vets, profile] = await Promise.all([
+      listAppointments(),
+      getPrimaryPet(),
+      listVets(),
+      user ? getProfile(user.id) : Promise.resolve(null),
+    ]);
+    return { appts, pet, vets, boundVetId: profile?.selected_vet_id ?? null };
   });
 
   const pet = data?.pet ?? null;
-  const booking = useAppointmentBooking(pet, data?.vets ?? [], reload);
+  // A client bound to a vet (arrived via that vet's invite) may only book with
+  // them, so the picker is locked to that one vet. Organic clients keep the full
+  // directory. ponytail: client-side lock for the MVP; a booking-time RLS check on
+  // selected_vet_id is the upgrade path if it needs enforcing server-side.
+  const allVets = data?.vets ?? [];
+  const lockedVets = data?.boundVetId ? allVets.filter((v) => v.id === data.boundVetId) : allVets;
+  const vets = lockedVets.length ? lockedVets : allVets;
+  const booking = useAppointmentBooking(pet, vets, reload);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
@@ -57,7 +72,7 @@ export default function Appointments() {
       <ServicePicker services={booking.services} selectedIdx={booking.serviceIdx} onSelect={booking.setServiceIdx} />
 
       <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>Choose a Vet</Text>
-      <VetPicker vets={data?.vets ?? []} selectedIdx={booking.vetIdx} onSelect={booking.setVetIdx} />
+      <VetPicker vets={vets} selectedIdx={booking.vetIdx} onSelect={booking.setVetIdx} />
 
       <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>
         Select Date & Time

@@ -13,11 +13,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors } from '@/lib/theme';
+import { useInviteCapture } from '@/lib/useInviteCapture';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   const { initializing } = useAuth();
+  // Capture a vet-invite code from the launch URL / QR before any screen mounts.
+  useInviteCapture();
 
   useEffect(() => {
     if (!initializing) SplashScreen.hideAsync();

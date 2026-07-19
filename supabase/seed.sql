@@ -8,6 +8,12 @@
 -- Then run this file. Re-runnable: it clears the demo user's data and re-inserts.
 -- Dates are relative to now() so the demo always looks current.
 
+-- A spare clinic code a tester can redeem to sign up as a brand-new vet
+-- (Veterinarian → Create Account → enter 482910). See 0003_vet_codes.sql.
+insert into public.vet_codes (code, label)
+values ('482910', 'Demo Clinic — available to claim')
+on conflict (code) do nothing;
+
 do $$
 declare
   uid uuid;
@@ -19,11 +25,12 @@ begin
     raise exception 'Demo user demo@preferredpaws.app not found. Create it in Auth → Users first.';
   end if;
 
-  -- Promote the demo vet the same way a real one is provisioned: by hand, in
-  -- the database. There is no self-serve path to role='vet' (see 0002_roles.sql).
+  -- Promote the demo vet directly (the by-hand path), and give them a vet_code so
+  -- a demo client can bind to them: sign up as Pet Owner with code 550123, or open
+  -- an invite link preferredpaws://invite?code=550123. (0003_vet_codes.sql)
   select id into vet_uid from auth.users where email = 'vet@preferredpaws.app';
   if vet_uid is not null then
-    update public.profiles set full_name = 'Dr. Sophia Harper', role = 'vet' where id = vet_uid;
+    update public.profiles set full_name = 'Dr. Sophia Harper', role = 'vet', vet_code = '550123' where id = vet_uid;
   end if;
 
   -- clean slate for the demo account

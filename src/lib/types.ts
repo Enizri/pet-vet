@@ -1,12 +1,21 @@
-// Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql
+// Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql + 0003_vet_codes.sql
 
 export type Role = 'client' | 'vet';
+
+export type AcquisitionSource = 'organic' | 'vet_referral';
 
 export type Profile = {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
   role: Role;
+  // 0003: a vet's claimed code (null for clients); the vet a client is bound to;
+  // and how the client arrived, for analytics. All written only by claim_vet /
+  // bind_vet (security definer) — never client-writable.
+  vet_code: string | null;
+  selected_vet_id: string | null;
+  acquisition_source: AcquisitionSource;
+  referred_by_vet_id: string | null;
   created_at: string;
 };
 

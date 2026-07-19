@@ -73,7 +73,11 @@ export default function Welcome() {
           <View style={{ gap: 11 }}>
             {isVet ? (
               <>
-                <Button label="Sign In" onPress={() => router.push('/(auth)/login')} />
+                <Button
+                  label="Create Account"
+                  onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'vet' } })}
+                />
+                <Button label="Sign In" variant="secondary" onPress={() => router.push('/(auth)/login')} />
                 <Text
                   style={{
                     fontFamily: fonts.sans,
@@ -83,12 +87,15 @@ export default function Welcome() {
                     marginTop: 3,
                   }}
                 >
-                  Clinic accounts are created by our team. Get in touch and we&apos;ll set up your practice.
+                  Have the clinic code from our team? Create your account to get set up.
                 </Text>
               </>
             ) : (
               <>
-                <Button label="Create Account" onPress={() => router.push('/(auth)/signup')} />
+                <Button
+                  label="Create Account"
+                  onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'client' } })}
+                />
                 <Button label="Sign In" variant="secondary" onPress={() => router.push('/(auth)/login')} />
               </>
             )}
