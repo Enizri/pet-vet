@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/Enizri/pet-vet/compare/v0.3.1...v0.4.0) (2026-07-19)
+
+
+### Features
+
+* **auth:** role-based onboarding with 6-digit vet codes ([37bd982](https://github.com/Enizri/pet-vet/commit/37bd982eb5ec6be0fe63bb6429324f03e37e9c76))
+* **booking:** double-book guard, taken-slot display, vet cancel/complete ([882c268](https://github.com/Enizri/pet-vet/commit/882c2682e57ce20001ccdfbabae8ed2c48759f8a))
+
 ## [0.3.1](https://github.com/Enizri/pet-vet/compare/v0.3.0...v0.3.1) (2026-07-19)
 
 ### Bug Fixes
