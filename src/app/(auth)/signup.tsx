@@ -1,12 +1,14 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AuthScreenLayout } from '@/components/auth/AuthScreenLayout';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { useAuth } from '@/lib/auth';
 import { clearPendingInvite, getPendingInvite, setPendingInvite } from '@/lib/invite';
-import { colors, fonts } from '@/lib/theme';
+import { KeyRound } from '@/lib/icons';
+import { colors, fonts, radius, sp } from '@/lib/theme';
 
 export default function Signup() {
   const { signUp } = useAuth();
@@ -22,10 +24,18 @@ export default function Signup() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Clients rarely have a code, so it hides behind a disclosure — but a code
+  // captured from an invite link must never be invisible.
+  const [showCode, setShowCode] = useState(false);
 
   useEffect(() => {
     if (isVet) return;
-    getPendingInvite().then((p) => p?.code && setCode(p.code));
+    getPendingInvite().then((p) => {
+      if (p?.code) {
+        setCode(p.code);
+        setShowCode(true);
+      }
+    });
   }, [isVet]);
 
   async function onSubmit() {
@@ -72,14 +82,14 @@ export default function Signup() {
 
   return (
     <AuthScreenLayout
-      title={isVet ? 'Create your clinic account' : 'Create your account'}
-      subtitle={isVet ? 'Enter the code we sent you.' : "We're here for every step."}
+      title={isVet ? 'Join the clinic' : 'Create your account'}
+      subtitle={isVet ? 'Your invitation awaits.' : "We're here for every step."}
       pawSize={40}
       titleSize={30}
       subtitleSize={14.5}
       headerMarginBottom={30}
     >
-      <View style={{ gap: 14 }}>
+      <Animated.View entering={FadeInDown.duration(450).delay(100)} style={{ gap: 14 }}>
         <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
         <Field
           label="Email"
@@ -97,14 +107,51 @@ export default function Signup() {
           secureTextEntry
           placeholder="At least 6 characters"
         />
-        <Field
-          label={isVet ? 'Clinic code' : 'Vet code (optional)'}
-          value={code}
-          onChangeText={setCode}
-          keyboardType="number-pad"
-          maxLength={6}
-          placeholder="123456"
-        />
+
+        {isVet ? (
+          <View
+            style={{
+              backgroundColor: colors.cardAlt,
+              borderRadius: radius.lg,
+              borderTopWidth: 2,
+              borderTopColor: colors.gold,
+              padding: sp(4),
+              gap: sp(2),
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp(2) }}>
+              <KeyRound size={15} color={colors.goldDeep} />
+              <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Clinic access</Text>
+            </View>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12, color: colors.muted }}>
+              Enter the 6-digit code our team sent you. It links your account to the clinic.
+            </Text>
+            <Field
+              label="Clinic code"
+              value={code}
+              onChangeText={setCode}
+              keyboardType="number-pad"
+              maxLength={6}
+              placeholder="123456"
+            />
+          </View>
+        ) : showCode ? (
+          <Field
+            label="Vet code (optional)"
+            value={code}
+            onChangeText={setCode}
+            keyboardType="number-pad"
+            maxLength={6}
+            placeholder="123456"
+          />
+        ) : (
+          <Text
+            onPress={() => setShowCode(true)}
+            style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.muted, alignSelf: 'flex-start' }}
+          >
+            Have a vet code?
+          </Text>
+        )}
 
         {error ? (
           <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
@@ -114,7 +161,7 @@ export default function Signup() {
         ) : null}
 
         <Button label="Create Account" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
-      </View>
+      </Animated.View>
 
       <Link href="/(auth)/login" style={{ marginTop: 24, alignSelf: 'center' }}>
         <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>

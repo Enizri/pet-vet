@@ -1,105 +1,159 @@
-import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { ReactNode } from 'react';
+import { Platform, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '@/components/ui/Button';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { Paw } from '@/lib/icons';
-import { colors, fonts, radius } from '@/lib/theme';
+import { AnimatedHeadline } from '@/components/auth/AnimatedHeadline';
+import { RoleCard } from '@/components/auth/RoleCard';
+import { Paw, Stethoscope } from '@/lib/icons';
+import { colors, fonts, sp } from '@/lib/theme';
 
-// The pre-login front door. One screen, two audiences: the segment swaps the
-// copy and the CTA stack, not the route.
+// The pre-login front door. One screen, two audiences: the cards swap the
+// route params, not the role.
 //
 // Deliberately NOT a role picker — the two paths aren't symmetric. Owners
 // self-serve; vets are provisioned by the team (0002_roles.sql), so their branch
-// only offers sign-in. Nothing chosen here is trusted: the segment picks copy,
+// only offers sign-in. Nothing chosen here is trusted: the card picks copy,
 // never a role. Role comes from the profiles row after sign-in.
-const OWNER = 'Pet Owner';
-const VET = 'Veterinary';
+
+// Liquid glass on iOS 26+, dark-frosted panel everywhere else.
+function GlassSheet({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  const base: ViewStyle = {
+    borderRadius: 28,
+    padding: sp(5),
+    overflow: 'hidden',
+    ...style,
+  };
+  if (Platform.OS === 'ios' && isLiquidGlassAvailable()) {
+    return (
+      <GlassView glassEffectStyle="regular" style={base}>
+        {children}
+      </GlassView>
+    );
+  }
+  return (
+    <View
+      style={{
+        ...base,
+        backgroundColor: 'rgba(245,239,227,0.14)',
+        borderWidth: 1,
+        borderColor: 'rgba(241,236,222,0.18)',
+      }}
+    >
+      {children}
+    </View>
+  );
+}
 
 export default function Welcome() {
   const router = useRouter();
-  const [segment, setSegment] = useState(OWNER);
-  const isVet = segment === VET;
+  const { height } = useWindowDimensions();
+  const compact = height < 700;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: '#1C241A' }}>
+      <StatusBar style="light" />
+
+      <LinearGradient
+        colors={['#3A4A34', '#2F3A2A', '#1C241A']}
+        locations={[0, 0.45, 1]}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      />
+      <LinearGradient
+        colors={['rgba(169,143,95,0.22)', 'rgba(169,143,95,0)']}
+        style={{
+          position: 'absolute',
+          top: -80,
+          right: -100,
+          width: 320,
+          height: 320,
+          borderRadius: 160,
+        }}
+      />
+
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flex: 1, padding: 26, justifyContent: 'space-between' }}>
-          <SegmentedControl segments={[OWNER, VET]} value={segment} onChange={setSegment} />
+          <View>
+            <Animated.View entering={FadeInDown.duration(600)}>
+              <Paw size={34} color={colors.gold} />
+              <Text
+                style={{
+                  fontFamily: fonts.sansBold,
+                  fontSize: 11,
+                  letterSpacing: 3,
+                  color: colors.sand,
+                  marginTop: sp(3),
+                }}
+              >
+                PREFERRED PAWS
+              </Text>
+            </Animated.View>
 
-          <View style={{ alignItems: 'center' }}>
-            <Image
-              source={require('@/assets/images/placeholder-dog.jpg')}
-              style={{
-                width: '100%',
-                aspectRatio: 1.1,
-                borderRadius: radius.xxl,
-                backgroundColor: colors.cardAlt,
-              }}
-              contentFit="cover"
-              transition={220}
-            />
-
-            <View style={{ marginTop: 26 }}>
-              <Paw size={38} color={colors.gold} />
+            <View style={{ marginTop: sp(6) }}>
+              <AnimatedHeadline
+                baseDelay={250}
+                fontSize={compact ? 36 : 42}
+                lineHeight={compact ? 42 : 48}
+                text={'Exceptional care.\nExclusively yours.'}
+              />
             </View>
-            <Text
-              style={{
-                fontFamily: fonts.serif,
-                fontSize: 31,
-                lineHeight: 37,
-                color: colors.ink,
-                textAlign: 'center',
-                marginTop: 12,
-              }}
-            >
-              {isVet ? 'Your clinic,\nin your pocket.' : 'Exceptional care.\nExclusively yours.'}
-            </Text>
-            <Text
+            <Animated.Text
+              entering={FadeInDown.duration(500).delay(900)}
               style={{
                 fontFamily: fonts.serifItalic,
-                fontSize: 15,
-                color: colors.muted,
-                textAlign: 'center',
-                marginTop: 6,
+                fontSize: 16,
+                color: 'rgba(241,236,222,0.75)',
+                marginTop: sp(3),
               }}
             >
-              {isVet ? 'Your patients and schedule, always with you.' : 'Concierge veterinary care, delivered to you.'}
-            </Text>
+              Concierge veterinary care, delivered to you.
+            </Animated.Text>
           </View>
 
-          <View style={{ gap: 11 }}>
-            {isVet ? (
-              <>
-                <Button
-                  label="Create Account"
-                  onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'vet' } })}
-                />
-                <Button label="Sign In" variant="secondary" onPress={() => router.push('/(auth)/login')} />
-                <Text
-                  style={{
-                    fontFamily: fonts.sans,
-                    fontSize: 11.5,
-                    color: colors.muted2,
-                    textAlign: 'center',
-                    marginTop: 3,
-                  }}
-                >
-                  Have the clinic code from our team? Create your account to get set up.
-                </Text>
-              </>
-            ) : (
-              <>
-                <Button
-                  label="Create Account"
+          <Animated.View entering={FadeInUp.duration(600).delay(500)}>
+            <GlassSheet>
+              <Text
+                style={{
+                  fontFamily: fonts.sansMed,
+                  fontSize: 12,
+                  letterSpacing: 2,
+                  color: 'rgba(241,236,222,0.7)',
+                  marginBottom: sp(3),
+                }}
+              >
+                CONTINUE AS
+              </Text>
+              <View style={{ gap: 10 }}>
+                <RoleCard
+                  icon={<Paw size={20} color={colors.goldDeep} />}
+                  title="Pet Owner"
+                  subtitle="Book care and manage your pets"
                   onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'client' } })}
                 />
-                <Button label="Sign In" variant="secondary" onPress={() => router.push('/(auth)/login')} />
-              </>
-            )}
-          </View>
+                <RoleCard
+                  icon={<Stethoscope size={19} color={colors.goldDeep} />}
+                  title="Veterinarian"
+                  subtitle="Your patients and schedule, with you"
+                  onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'vet' } })}
+                />
+              </View>
+              <Text
+                onPress={() => router.push('/(auth)/login')}
+                style={{
+                  fontFamily: fonts.sans,
+                  fontSize: 13,
+                  color: 'rgba(241,236,222,0.7)',
+                  textAlign: 'center',
+                  marginTop: sp(4),
+                }}
+              >
+                Already with us? <Text style={{ fontFamily: fonts.sansBold, color: colors.cream }}>Sign in</Text>
+              </Text>
+            </GlassSheet>
+          </Animated.View>
         </View>
       </SafeAreaView>
     </View>
