@@ -10,6 +10,7 @@ export type Profile = {
   specialty: string | null; // vet only
   clinic_name: string | null; // vet only
   vet_code: string | null; // vet only
+  selected_vet_id: string | null; // client only — the vet they're bound to
   created_at: string;
 };
 

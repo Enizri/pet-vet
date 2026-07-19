@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026-07-19 — hard client↔vet binding via the 6-digit code (issue #8)
+
+The 6-digit vet code stops being a cosmetic default and becomes the
+authorization boundary. A client is now bound to exactly one vet
+(`profiles.selected_vet_id`), enforced server-side by RLS — they can read only
+that vet, see only that vet's open slots, and can only book with them.
+
+- **Fixes the login lock-out.** The old flow walled off _login and signup_
+  behind the code gate on first open, so a vet — whose code is generated at
+  signup — could never get past it (chicken-and-egg), and code-less new clients
+  were stuck too. The gate now runs _after_ login and _only_ for a client with
+  no vet yet; vets and signup are never gated.
+- New `supabase/migrations/0007_client_vet_binding.sql`:
+  `profiles.selected_vet_id`; a `bind_vet(code)` security-definer RPC that
+  validates the code and writes the caller's binding (clients no longer have
+  blanket read on vet rows, so the lookup moved server-side); `my_vet_id()`
+  helper; RLS so a client reads only their bound vet and that vet's open slots;
+  and `book_appointment` now rejects any slot that isn't the bound vet's.
+- Client app: `bindVet()` replaces `getVetByCode`/`listVets` (both removed);
+  `book.tsx` shows the bound vet as a fixed card instead of a vet picker;
+  `useClientBooking` takes the bound `vetId` instead of resolving a default.
+- Removed `src/lib/vetSelection.tsx` (the AsyncStorage gate) and its provider —
+  the binding lives on the profile now. Dropped the pre-auth "Change code" link
+  on the login screen (it required a session to work).
+
+### Notes
+
+- **Run `supabase/migrations/0007_client_vet_binding.sql` against the DB**
+  before shipping — the app reads `selected_vet_id` and calls `bind_vet`, both
+  of which it creates. Re-run `seed.sql` to bind the demo client to the demo vet.
+- Existing clients created before this migration have `selected_vet_id = null`
+  and will hit the code gate on next open — expected.
+
 ## 2026-07-17 — vet 6-digit code gate on first app open
 
 New clients now enter their vet's unique 6-digit code the first time they

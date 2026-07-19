@@ -4,14 +4,17 @@ import { Text, View } from 'react-native';
 import { AuthScreenLayout } from '@/components/auth/AuthScreenLayout';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { getVetByCode } from '@/lib/api';
+import { bindVet } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { colors, fonts } from '@/lib/theme';
-import { useVetSelection } from '@/lib/vetSelection';
 
+// Shown once, post-login, to a client with no vet yet: they enter their vet's
+// 6-digit code, which binds them server-side (profiles.selected_vet_id). That
+// binding is the authorization boundary — see 0007_client_vet_binding.sql.
 export default function VetCode() {
   const router = useRouter();
-  const { completeVetGate, vetGateComplete } = useVetSelection();
+  const { refreshProfile } = useAuth();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -25,13 +28,9 @@ export default function VetCode() {
     }
     setLoading(true);
     try {
-      const vet = await getVetByCode(trimmed);
-      if (!vet) {
-        setError("That code doesn't match a vet. Double-check and try again.");
-        return;
-      }
-      await completeVetGate(vet.id);
-      router.replace('/(auth)/login');
+      await bindVet(trimmed);
+      await refreshProfile();
+      router.replace('/');
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -56,10 +55,6 @@ export default function VetCode() {
         ) : null}
 
         <Button label="Continue" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
-
-        {vetGateComplete && router.canGoBack() ? (
-          <Button label="Cancel" variant="secondary" onPress={() => router.back()} />
-        ) : null}
       </View>
 
       <Text

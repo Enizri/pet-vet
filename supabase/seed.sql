@@ -28,8 +28,10 @@ begin
     raise exception 'Vet vet@preferredpaws.app not found. Create it in Auth → Users first.';
   end if;
 
-  -- roles + profiles
-  update public.profiles set full_name = 'Alex Morgan', role = 'client' where id = v_client;
+  -- roles + profiles (the client is bound to the demo vet — see 0007_client_vet_binding.sql)
+  update public.profiles
+     set full_name = 'Alex Morgan', role = 'client', selected_vet_id = v_vet
+   where id = v_client;
   update public.profiles
      set full_name = 'Dr. Sophia Harper', role = 'vet',
          specialty = 'Internal Medicine', clinic_name = 'Preferred Paws Clinic',
