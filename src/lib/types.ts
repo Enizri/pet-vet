@@ -1,28 +1,21 @@
-// Row shapes mirroring supabase/migrations/0001_init.sql
+// Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql + 0003_vet_codes.sql
 
 export type Role = 'client' | 'vet';
+
+export type AcquisitionSource = 'organic' | 'vet_referral';
 
 export type Profile = {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
   role: Role;
-  specialty: string | null; // vet only
-  clinic_name: string | null; // vet only
-  vet_code: string | null; // vet only
-  selected_vet_id: string | null; // client only — the vet they're bound to
-  created_at: string;
-};
-
-export type SlotStatus = 'open' | 'booked' | 'blocked';
-
-export type AvailabilitySlot = {
-  id: string;
-  vet_id: string;
-  starts_at: string;
-  duration_min: number;
-  visit_type: VisitType;
-  status: SlotStatus;
+  // 0003: a vet's claimed code (null for clients); the vet a client is bound to;
+  // and how the client arrived, for analytics. All written only by claim_vet /
+  // bind_vet (security definer) — never client-writable.
+  vet_code: string | null;
+  selected_vet_id: string | null;
+  acquisition_source: AcquisitionSource;
+  referred_by_vet_id: string | null;
   created_at: string;
 };
 
@@ -44,18 +37,17 @@ export type Pet = {
 };
 
 export type VisitType = 'In-Clinic' | 'Home Visit' | 'Virtual';
-export type ApptStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
+export type ApptStatus = 'scheduled' | 'completed' | 'cancelled';
 
 export type Appointment = {
   id: string;
   owner_id: string;
-  vet_id: string | null;
   pet_id: string | null;
-  slot_id: string | null;
   service_name: string;
   price: string | null;
   visit_type: VisitType;
   scheduled_at: string;
+  vet_id: string | null;
   vet_name: string | null;
   status: ApptStatus;
   notes: string | null;
@@ -78,12 +70,9 @@ export type CareEvent = {
 
 export type Message = {
   id: string;
-  owner_id: string; // the client in the thread
-  vet_id: string | null; // the vet in the thread
-  sender: 'client' | 'vet';
+  owner_id: string;
+  sender: 'owner' | 'care_team';
   body: string;
-  read_by_owner: boolean;
-  read_by_vet: boolean;
   created_at: string;
 };
 

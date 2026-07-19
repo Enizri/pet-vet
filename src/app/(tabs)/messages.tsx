@@ -1,0 +1,62 @@
+import { useRef } from 'react';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ErrorView } from '@/components/ui/ErrorView';
+import { Loading } from '@/components/ui/Loading';
+import { ChatBubble } from '@/components/messages/ChatBubble';
+import { ChatComposer } from '@/components/messages/ChatComposer';
+import { ChatHeader } from '@/components/messages/ChatHeader';
+import { useChat } from '@/hooks/useChat';
+import { colors, fonts } from '@/lib/theme';
+
+export default function Messages() {
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+
+  const scrollToEnd = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+  const { messages, draft, setDraft, send, loading, error, reload, refresh, refreshing } = useChat(scrollToEnd);
+
+  if (loading && !messages.length) return <Loading />;
+  if (error && !messages.length) return <ErrorView message={error} onRetry={reload} />;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+        <ChatHeader />
+
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          keyboardVerticalOffset={insets.bottom + 60}
+        >
+          <ScrollView
+            ref={scrollRef}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ padding: 18, gap: 12 }}
+            onContentSizeChange={scrollToEnd}
+            showsVerticalScrollIndicator={false}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
+          >
+            {messages.length === 0 ? (
+              <Text
+                style={{
+                  fontFamily: fonts.sans,
+                  fontSize: 12.5,
+                  color: colors.muted,
+                  textAlign: 'center',
+                  marginTop: 20,
+                }}
+              >
+                Say hello to your care team 🐾
+              </Text>
+            ) : (
+              messages.map((m) => <ChatBubble key={m.id} message={m} />)
+            )}
+          </ScrollView>
+
+          <ChatComposer draft={draft} onChangeDraft={setDraft} onSend={send} />
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
+  );
+}

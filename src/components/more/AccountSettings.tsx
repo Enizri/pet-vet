@@ -67,7 +67,7 @@ export function AccountSettings({
         )}
         <Divider />
         {/* ponytail: notifications toggle deleted — push is deferred (VISION §6);
-            a persisted-nowhere switch is worse than absence. */}
+            a persisted-nowhere switch is worse than absence. See ISSUES 010. */}
         <SettingRow
           icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />}
           label="Help & Support"
@@ -89,6 +89,18 @@ export function AccountSettings({
         <LogOut size={13} color={colors.muted2} strokeWidth={1.7} />
         <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>Preferred Paws • v1.0</Text>
       </View>
+      {/* CC-BY attribution for 3D pet models — see CREDITS.md */}
+      <Text
+        style={{
+          fontFamily: fonts.sans,
+          fontSize: 10,
+          color: colors.muted2,
+          textAlign: 'center',
+          marginTop: 6,
+        }}
+      >
+        3D pet models: Cat by Poly by Google (CC-BY) • Husky by Quaternius (CC0)
+      </Text>
     </>
   );
 }

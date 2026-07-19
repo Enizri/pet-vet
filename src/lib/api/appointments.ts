@@ -1,70 +1,55 @@
 import { supabase } from '@/lib/supabase';
-import type { Appointment, ApptStatus, VisitType } from '@/lib/types';
+import type { Appointment, VisitType } from '@/lib/types';
 
-export type BookInput = {
-  slot_id: string;
-  pet_id: string;
+export type NewAppointment = {
+  pet_id: string | null;
   service_name: string;
   price?: string | null;
   visit_type: VisitType;
-  notes?: string | null;
+  scheduled_at: string;
+  // vet_id is what lets the vet see this visit (and, through it, the pet and its
+  // owner) — see 0002_roles.sql. vet_name stays alongside as display text.
+  vet_id?: string | null;
+  vet_name?: string | null;
 };
 
-// Client's own appointments (RLS: owner_id = auth.uid()).
 export async function listAppointments(): Promise<Appointment[]> {
   const { data, error } = await supabase.from('appointments').select('*').order('scheduled_at', { ascending: true });
   if (error) throw error;
   return data ?? [];
 }
 
-export async function getAppointment(id: string): Promise<Appointment | null> {
-  const { data, error } = await supabase.from('appointments').select('*').eq('id', id).maybeSingle();
-  if (error) throw error;
-  return data;
-}
-
-// A vet's appointments across all their clients.
-export async function listVetAppointments(vetId: string): Promise<Appointment[]> {
-  const { data, error } = await supabase
-    .from('appointments')
-    .select('*')
-    .eq('vet_id', vetId)
-    .order('scheduled_at', { ascending: true });
-  if (error) throw error;
-  return data ?? [];
-}
-
-// Books an OPEN slot atomically (see book_appointment() in 0002_roles_slots.sql):
-// the slot flip to 'booked' and the appointment insert happen as one unit, so
-// two clients can't claim the same slot.
-export async function bookAppointment(input: BookInput): Promise<Appointment> {
+// Goes through the book_appointment RPC (0004_booking.sql) so a slot race ends
+// in a clean "that time was just taken" error instead of a silent double-book.
+export async function createAppointment(input: NewAppointment): Promise<Appointment> {
   const { data, error } = await supabase.rpc('book_appointment', {
-    p_slot_id: input.slot_id,
     p_pet_id: input.pet_id,
     p_service_name: input.service_name,
     p_price: input.price ?? null,
     p_visit_type: input.visit_type,
-    p_notes: input.notes ?? null,
+    p_scheduled_at: input.scheduled_at,
+    p_vet_id: input.vet_id ?? null,
+    p_vet_name: input.vet_name ?? null,
   });
   if (error) throw error;
-  return data as Appointment;
+  return data;
 }
 
-// Cancel an appointment and free its (future) slot back to 'open'. Uses the
-// cancel_appointment() RPC so a client can reopen the vet's slot atomically.
-export async function cancelAppointment(id: string): Promise<void> {
-  const { error } = await supabase.rpc('cancel_appointment', { p_appt_id: id });
-  if (error) throw error;
-}
-
-// Vet marks the visit outcome (completed / no_show / cancelled / back to scheduled).
-export async function setAppointmentStatus(id: string, status: ApptStatus): Promise<void> {
+// ponytail: status-only setter, not a generic updateAppointment — smallest seam.
+// Client cancels their own visit; vet cancels or completes theirs (RLS scopes each).
+export async function setAppointmentStatus(id: string, status: 'cancelled' | 'completed'): Promise<void> {
   const { error } = await supabase.from('appointments').update({ status }).eq('id', id);
   if (error) throw error;
 }
 
-// Vet's visit note on an appointment.
-export async function updateAppointmentNotes(id: string, notes: string): Promise<void> {
-  const { error } = await supabase.from('appointments').update({ notes }).eq('id', id);
+// A vet's taken times for a window, as ms epochs — timestamps only, no client
+// data (see get_booked_slots in 0004_booking.sql).
+export async function getBookedSlots(vetId: string, from: Date, to: Date): Promise<Set<number>> {
+  const { data, error } = await supabase.rpc('get_booked_slots', {
+    p_vet_id: vetId,
+    p_from: from.toISOString(),
+    p_to: to.toISOString(),
+  });
   if (error) throw error;
+  return new Set((data ?? []).map((t: string) => new Date(t).getTime()));
 }

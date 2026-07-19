@@ -25,18 +25,21 @@ Mulish. Icons: lucide-react-native.
 ```bash
 npm run typecheck   # tsc --noEmit  — run before declaring done
 npm run lint        # expo lint
+npm test            # jest (src/__tests__)
 npm start           # expo start  (npm run ios | android | web)
 ```
 
-There is no test suite. `typecheck` is the gate.
+`typecheck` + `test` are the gates; CI runs jest on every push/PR.
 
 ## Repo map
 
 ```
 src/
   app/            expo-router routes (thin screens — data via hooks, UI via components)
-    (auth)/       login, signup
-    (tabs)/       home, pets, appointments, messages, more + custom TabBar
+    index.tsx     the role gate: → (auth) | (tabs) | (vet)
+    (auth)/       welcome (role-aware front door), login, signup
+    (tabs)/       CLIENT app: home, pets, appointments, messages, more + custom TabBar
+    (vet)/        VET app: schedule, clients, account
     pet/[id].tsx  pet create/edit (id="new" creates) with photo upload
     _layout.tsx   fonts + AuthProvider + Stack + splash gate
   components/
@@ -48,8 +51,11 @@ src/
     supabase, auth, useLoad, theme, icons, types, services, format,
     booking (slot/date + appt filters), photos, assets, errors
 supabase/
-  migrations/0001_init.sql   schema + RLS + handle_new_user trigger + storage bucket
-  seed.sql                   demo data (looks up demo user by email)
+  migrations/0001_init.sql     schema + RLS + handle_new_user trigger + storage bucket
+  migrations/0002_roles.sql    profiles.role + appointments.vet_id + vet read policies
+  migrations/0003_vet_codes.sql vet_codes pool + claim_vet/bind_vet RPCs + profiles lockdown
+  migrations/0004_booking.sql  book_appointment RPC + double-book guard + get_booked_slots
+  seed.sql                     demo data (looks up demo user by email)
 ```
 
 ## Rules — follow these
@@ -60,6 +66,14 @@ supabase/
 2. **Never send `owner_id`.** It defaults to `auth.uid()` in SQL; the RLS policy
    `owner_id = auth.uid()` enforces ownership. Don't add app-side authz — there's
    no server; SQL policies _are_ the boundary.
+   **Never trust the client for role**, same reason. Two roles: `client` (pet
+   owner) and `vet`. `profiles.role` is the only source — `handle_new_user`
+   hardcodes `client`; the only path to `vet` is redeeming a team-issued code
+   through the `claim_vet` RPC (0003), and `profiles` write grants are narrowed
+   so `role`/`vet_code`/`selected_vet_id` are writable **only** by the
+   security-definer RPCs. Never read a role from session/user metadata (it's
+   self-writable) and never accept one from a signup form. A vet's reach is
+   derived from `appointments.vet_id`: no appointment, no access.
 3. **Schema and types move together.** `supabase/migrations/0001_init.sql` and
    `src/lib/types.ts` mirror each other by hand — change both. Keep migrations
    re-runnable (guard tables, drop policies before recreate).
@@ -95,7 +109,6 @@ supabase/
     `CHANGELOG.md`. Merging that PR creates the tag + GitHub Release + Discord
     post; nothing is pushed directly to `main`. A merge with no recognized
     prefix in its commits doesn't open a Release PR and releases nothing.
-
 12. **Track agent work as a GitHub issue.** Before an agent starts a task,
     open an issue with `gh issue create` (title = the task, body = scope /
     acceptance). Work on a branch named `issue-<N>-<slug>` off `main`, and
@@ -119,5 +132,5 @@ supabase/
   optimistic-append + refetch, not realtime.
 - **Service menu is a code constant**; appointments store `service_name`/`price`
   as text.
-- **Wellness score is static** ("96%") — post-MVP analytics
+- **Wellness score is static** ("96%") — post-MVP analytics.
 - **Session in AsyncStorage**, not SecureStore (session JSON > 2 KB limit).

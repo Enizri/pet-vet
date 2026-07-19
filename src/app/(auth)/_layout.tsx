@@ -1,16 +1,11 @@
-import { Redirect, Stack, usePathname } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { colors } from '@/lib/theme';
 
 export default function AuthLayout() {
-  const { session, role, profile } = useAuth();
-  const pathname = usePathname();
-
-  // A signed-in client with no vet yet is sent to the code gate (which lives in
-  // this group); everyone else who's signed in belongs in the app.
-  const needsVet = role === 'client' && !!profile && !profile.selected_vet_id;
-  if (session && !needsVet) return <Redirect href="/" />;
-  if (session && needsVet && pathname !== '/vet-code') return <Redirect href="/(auth)/vet-code" />;
-
+  const { session } = useAuth();
+  // Bounce through index rather than straight to the tabs — it owns the
+  // client-vs-vet decision and needs the role to resolve first.
+  if (session) return <Redirect href="/" />;
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
 }

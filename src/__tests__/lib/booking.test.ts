@@ -1,7 +1,6 @@
 import {
   isApptDone,
   isSlotPast,
-  isTimePast,
   nextDays,
   recentAppointments,
   slotDate,
@@ -16,13 +15,12 @@ function makeAppt(overrides: Partial<Appointment>): Appointment {
   return {
     id: 'appt-1',
     owner_id: 'owner-1',
-    vet_id: 'vet-1',
     pet_id: 'pet-1',
-    slot_id: null,
     service_name: 'Checkup',
     price: null,
     visit_type: 'In-Clinic',
     scheduled_at: '2026-07-17T12:00:00',
+    vet_id: 'vet-1',
     vet_name: 'Dr. Vet',
     status: 'scheduled',
     notes: null,
@@ -76,16 +74,6 @@ describe('isSlotPast', () => {
 
   it('is not past for a slot later the same day', () => {
     expect(isSlotPast(day, { label: '3:30 PM', h: 15, m: 30 }, NOW)).toBe(false);
-  });
-});
-
-describe('isTimePast', () => {
-  it('treats an equal timestamp as past', () => {
-    expect(isTimePast(new Date(NOW), NOW)).toBe(true);
-  });
-
-  it('treats a later timestamp as not past', () => {
-    expect(isTimePast(new Date(NOW + 1000), NOW)).toBe(false);
   });
 });
 

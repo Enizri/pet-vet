@@ -2,48 +2,31 @@ import type { Session, User } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getProfile } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
-import type { Profile, Role } from '@/lib/types';
+import type { Role } from '@/lib/types';
 
 type AuthState = {
   session: Session | null;
   user: User | null;
-  profile: Profile | null;
+  // Which app the user gets. Null while it's still being fetched — routing must
+  // wait for it rather than guess, or a vet flashes the client tabs on launch.
   role: Role | null;
   initializing: boolean;
-  refreshProfile: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (email: string, password: string, fullName: string, role: Role) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
+  // Re-read the profile row after an onboarding RPC (claim_vet / bind_vet) so
+  // `role` reflects a fresh promotion without waiting for a relaunch.
+  refreshRole: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  // Stamped with the user it was fetched for, so `role` below can derive back to
+  // null on sign-out or user switch instead of an effect resetting it.
+  const [fetchedRole, setFetchedRole] = useState<{ userId: string; role: Role } | null>(null);
   const [initializing, setInitializing] = useState(true);
-
-  const userId = session?.user?.id ?? null;
-
-  // Load the profile (which carries the role) whenever the signed-in user changes.
-  // Routing waits on this: we can't send someone to the client vs vet UI until we
-  // know their role.
-  useEffect(() => {
-    let cancelled = false;
-    // Resolve to null when signed out; all setState happens in the callbacks so
-    // nothing runs synchronously in the effect body.
-    const pending = userId ? getProfile(userId) : Promise.resolve(null);
-    pending
-      .then((p) => {
-        if (!cancelled) setProfile(p);
-      })
-      .catch(() => {
-        if (!cancelled) setProfile(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -54,21 +37,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const refreshProfile = async () => {
+  // Role comes from the profiles row, never from session metadata: a vet is
+  // provisioned by hand in the dashboard (see 0002_roles.sql), so the JWT knows
+  // nothing about it — and user_metadata is self-writable, so it couldn't be
+  // trusted for this anyway. RLS is still the real boundary; this only picks
+  // which screens to show.
+  const userId = session?.user.id;
+  const role = userId && fetchedRole?.userId === userId ? fetchedRole.role : null;
+
+  useEffect(() => {
     if (!userId) return;
-    setProfile(await getProfile(userId));
-  };
+    let cancelled = false;
+    getProfile(userId)
+      .then((p) => !cancelled && setFetchedRole({ userId, role: p?.role ?? 'client' }))
+      // ponytail: a failed role fetch falls back to the client app — the strictly
+      // less privileged of the two, and RLS blocks the vet queries regardless.
+      .catch(() => !cancelled && setFetchedRole({ userId, role: 'client' }));
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
   const signIn: AuthState['signIn'] = async (email, password) => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     return { error: error?.message ?? null };
   };
 
-  const signUp: AuthState['signUp'] = async (email, password, fullName, role) => {
+  const signUp: AuthState['signUp'] = async (email, password, fullName) => {
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { full_name: fullName.trim(), role } },
+      options: { data: { full_name: fullName.trim() } },
     });
     return { error: error?.message ?? null };
   };
@@ -77,19 +76,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
+  const refreshRole: AuthState['refreshRole'] = async () => {
+    if (!userId) return;
+    const p = await getProfile(userId).catch(() => null);
+    setFetchedRole({ userId, role: p?.role ?? 'client' });
+  };
+
   return (
     <AuthContext.Provider
-      value={{
-        session,
-        user: session?.user ?? null,
-        profile,
-        role: profile?.role ?? null,
-        initializing,
-        refreshProfile,
-        signIn,
-        signUp,
-        signOut,
-      }}
+      value={{ session, user: session?.user ?? null, role, initializing, signIn, signUp, signOut, refreshRole }}
     >
       {children}
     </AuthContext.Provider>

@@ -35,12 +35,6 @@ export function isSlotPast(day: Date, t: TimeSlot, now = Date.now()): boolean {
   return slotDate(day, t).getTime() <= now;
 }
 
-// Whether a concrete time has already passed. (now defaults here, off the render
-// path, so callers don't invoke Date.now() during render.)
-export function isTimePast(t: Date, now = Date.now()): boolean {
-  return t.getTime() <= now;
-}
-
 // The next `count` days starting today, each normalized to midnight.
 export function nextDays(count: number): Date[] {
   const base = new Date();
