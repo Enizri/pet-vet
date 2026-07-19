@@ -67,7 +67,7 @@ export function AccountSettings({
         )}
         <Divider />
         {/* ponytail: notifications toggle deleted — push is deferred (VISION §6);
-            a persisted-nowhere switch is worse than absence. See ISSUES 010. */}
+            a persisted-nowhere switch is worse than absence. */}
         <SettingRow
           icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />}
           label="Help & Support"
