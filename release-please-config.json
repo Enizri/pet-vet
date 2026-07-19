@@ -1,0 +1,10 @@
+{
+  "bootstrap-sha": "c14d5377b725de8a9d8b00ef21ef601ea877c10d",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "include-component-in-tag": false,
+      "extra-files": [{ "type": "json", "path": "app.json", "jsonpath": "$.expo.version" }]
+    }
+  }
+}

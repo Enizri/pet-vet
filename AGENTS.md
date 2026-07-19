@@ -1,4 +1,4 @@
-.# AGENTS.md
+# AGENTS.md
 
 Working guide for AI agents (Claude Code, Cursor, Codex) in this repo.
 `CLAUDE.md` points here; this is the canonical instruction file.
@@ -77,25 +77,24 @@ supabase/
 9. **Be lazy on purpose.** Mark deliberate simplifications with a `ponytail:`
    comment naming the seam. Don't add abstractions, deps, or scaffolding for a
    need that isn't here yet.
-10. **Record the work in [`CHANGELOG.md`](CHANGELOG.md).** It is this repo's
-    memory — read the top sections before starting, and append to it when you
-    finish a meaningful change. Newest section goes **first**, headed
-    `## YYYY-MM-DD — short title`. Write the _why_, not the diff (git has the
-    diff): decisions and their reasons, gotchas, migrations to run, things that
-    were removed and where they went. `### Notes` for anything a human must do
-    by hand. The top section is published verbatim to GitHub Releases and
-    Discord on tag push (`.github/workflows/release.yml`) — so write it for a
-    reader, and never reformat the `## ` heading style.
+10. **`CHANGELOG.md` is auto-generated — don't hand-write it.** release-please
+    owns the file and regenerates it from Conventional Commit subjects (grouped
+    by type) on every Release PR; it also produces the GitHub Release + Discord
+    notes. So put the reader-facing story in your **commit messages and PR
+    description**, not in the changelog: write the _why_, not the diff —
+    decisions and their reasons, gotchas, and migrations to run belong in the
+    commit body / PR (a human reads those before merging the Release PR). Read
+    the top of `CHANGELOG.md` for repo history, but leave its formatting to the
+    tool.
 11. **Commit subjects follow Conventional Commits** (`feat:`, `fix:`, `perf:`,
     `refactor:`, `docs:`, `chore:`, `ci:`, a `!` or `BREAKING CHANGE:` footer
-    for breaking changes). This isn't just style — `.github/workflows/version-bump.yml`
+    for breaking changes). This isn't just style — `.github/workflows/release-please.yml`
     reads commit subjects on every push to `main` to decide the next semver
-    (`feat` → minor, `fix`/`perf` → patch, breaking → major), bumps
-    `package.json`/`app.json`, and tags automatically, which triggers the
-    release + Discord workflow. A merge with no recognized prefix in its
-    commits doesn't release anything. That workflow also hard-fails the push
-    if `CHANGELOG.md` has no new section since the last tag — so the
-    changelog entry (rule 10) isn't optional, it's a release gate.
+    (`feat` → minor, `fix`/`perf` → patch, breaking → major) and opens/updates a
+    **Release PR** that bumps `package.json` + `app.json` and regenerates
+    `CHANGELOG.md`. Merging that PR creates the tag + GitHub Release + Discord
+    post; nothing is pushed directly to `main`. A merge with no recognized
+    prefix in its commits doesn't open a Release PR and releases nothing.
 
 12. **Track agent work as a GitHub issue.** Before an agent starts a task,
     open an issue with `gh issue create` (title = the task, body = scope /
