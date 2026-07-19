@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/Enizri/pet-vet/compare/v0.3.0...v0.3.1) (2026-07-19)
+
+
+### Bug Fixes
+
+* **ci:** set GH_REPO so Discord release notify resolves the repo ([c0862e3](https://github.com/Enizri/pet-vet/commit/c0862e3e0872fe110d5f771634667825f69bb88b))
+* **ci:** set GH_REPO so Discord release notify resolves the repo ([55812da](https://github.com/Enizri/pet-vet/commit/55812da795871f034cdd543b8dce5744e6566d36))
+
 ## [0.3.0](https://github.com/Enizri/pet-vet/compare/v0.2.0...v0.3.0) (2026-07-19)
 
 
