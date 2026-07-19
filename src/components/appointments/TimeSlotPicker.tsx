@@ -1,17 +1,19 @@
 import { Pressable, ScrollView, Text } from 'react-native';
-import { isSlotPast, TIMES } from '@/lib/booking';
+import { isSlotPast, slotDate, TIMES } from '@/lib/booking';
 import { colors, fonts, radius } from '@/lib/theme';
 
-// Horizontal time-slot row for the selected day. Slots already in the past are
-// disabled and dimmed.
+// Horizontal time-slot row for the selected day. Slots already in the past —
+// or already booked (taken, as ms epochs) — are disabled and dimmed.
 export function TimeSlotPicker({
   day,
   selectedIdx,
   onSelect,
+  taken,
 }: {
   day: Date;
   selectedIdx: number;
   onSelect: (idx: number) => void;
+  taken?: Set<number>;
 }) {
   return (
     <ScrollView
@@ -22,11 +24,11 @@ export function TimeSlotPicker({
     >
       {TIMES.map((t, i) => {
         const selected = i === selectedIdx;
-        const past = isSlotPast(day, t);
+        const unavailable = isSlotPast(day, t) || (taken?.has(slotDate(day, t).getTime()) ?? false);
         return (
           <Pressable
             key={t.label}
-            disabled={past}
+            disabled={unavailable}
             onPress={() => onSelect(i)}
             style={{
               paddingHorizontal: 16,
@@ -35,7 +37,7 @@ export function TimeSlotPicker({
               backgroundColor: selected ? colors.forest : colors.card,
               borderWidth: 1,
               borderColor: selected ? colors.forest : colors.border,
-              opacity: past ? 0.4 : 1,
+              opacity: unavailable ? 0.4 : 1,
             }}
           >
             <Text

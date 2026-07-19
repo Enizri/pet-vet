@@ -78,7 +78,12 @@ export default function Appointments() {
         Select Date & Time
       </Text>
       <DayPicker days={booking.days} selectedIdx={booking.dayIdx} onSelect={booking.setDayIdx} />
-      <TimeSlotPicker day={booking.days[booking.dayIdx]} selectedIdx={booking.timeIdx} onSelect={booking.setTimeIdx} />
+      <TimeSlotPicker
+        day={booking.days[booking.dayIdx]}
+        selectedIdx={booking.timeIdx}
+        onSelect={booking.setTimeIdx}
+        taken={booking.taken}
+      />
 
       <Button
         label={booking.ctaLabel}

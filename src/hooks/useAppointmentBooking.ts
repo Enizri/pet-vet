@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { cancelAppointment, createAppointment, type VetOption } from '@/lib/api';
+import { createAppointment, getBookedSlots, setAppointmentStatus, type VetOption } from '@/lib/api';
 import { CTA_LABEL, DOW, nextDays, slotDate, TIMES } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime } from '@/lib/format';
@@ -26,9 +26,33 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
     ),
   );
   const [submitting, setSubmitting] = useState(false);
+  // Taken slot times (ms epochs) for the selected vet + day, to gray them out.
+  const [taken, setTaken] = useState<Set<number>>(new Set());
 
   const days = nextDays(5);
   const services = SERVICES[visitType];
+
+  const vetId = vets[vetIdx]?.id;
+  const dayMs = days[dayIdx].getTime();
+  // Best-effort UI hint; the DB unique index is the real guard, so a failed
+  // fetch just means nothing extra is grayed out.
+  const fetchTaken = useCallback(() => {
+    if (!vetId) return Promise.resolve(new Set<number>());
+    const from = new Date(dayMs);
+    const to = new Date(dayMs);
+    to.setDate(to.getDate() + 1);
+    return getBookedSlots(vetId, from, to).catch(() => new Set<number>());
+  }, [vetId, dayMs]);
+
+  useEffect(() => {
+    let stale = false;
+    fetchTaken().then((s) => {
+      if (!stale) setTaken(s);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [fetchTaken]);
 
   function selectVisitType(v: string) {
     setVisitType(v as VisitType);
@@ -43,7 +67,7 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
         style: 'destructive',
         onPress: async () => {
           try {
-            await cancelAppointment(a.id);
+            await setAppointmentStatus(a.id, 'cancelled');
             await reload();
           } catch (e) {
             Alert.alert('Could not cancel', errorMessage(e));
@@ -75,6 +99,10 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
       Alert.alert('That time has passed', 'Pick a later slot.');
       return;
     }
+    if (taken.has(dt.getTime())) {
+      Alert.alert('That time is taken', 'Pick another slot.');
+      return;
+    }
     setSubmitting(true);
     try {
       await createAppointment({
@@ -95,6 +123,7 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
       Alert.alert('Could not book', errorMessage(e));
     } finally {
       setSubmitting(false);
+      fetchTaken().then(setTaken); // re-gray after booking — or after losing the race
     }
   }
 
@@ -110,6 +139,7 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
     timeIdx,
     setTimeIdx,
     submitting,
+    taken,
     days,
     services,
     ctaLabel: CTA_LABEL[visitType],

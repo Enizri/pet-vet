@@ -1,13 +1,15 @@
-import { RefreshControl, Text, View } from 'react-native';
+import { Alert, RefreshControl, Text, View } from 'react-native';
 import { ApptRow } from '@/components/appointments/ApptRow';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionTitle } from '@/components/ui/SectionTitle';
-import { listVetClients, type VetClient } from '@/lib/api';
+import { listVetClients, setAppointmentStatus, type VetClient } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { recentAppointments, upcomingAppointments } from '@/lib/booking';
+import { isApptDone, recentAppointments, upcomingAppointments } from '@/lib/booking';
+import { errorMessage } from '@/lib/errors';
+import { formatApptDateTime } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -30,6 +32,25 @@ export default function VetSchedule() {
   const captionFor = (a: Appointment) =>
     [a.pet_id ? petName.get(a.pet_id) : null, ownerName.get(a.owner_id)].filter(Boolean).join(' • ');
 
+  // Tap a scheduled visit → mark completed, or (future visits only) cancel.
+  function onApptPress(a: Appointment) {
+    const setStatus = (status: 'cancelled' | 'completed') => async () => {
+      try {
+        await setAppointmentStatus(a.id, status);
+        await reload();
+      } catch (e) {
+        Alert.alert('Could not update', errorMessage(e));
+      }
+    };
+    Alert.alert(a.service_name, `${captionFor(a)}\n${formatApptDateTime(a.scheduled_at)}`, [
+      { text: 'Close', style: 'cancel' },
+      { text: 'Mark completed', onPress: setStatus('completed') },
+      ...(isApptDone(a)
+        ? []
+        : [{ text: 'Cancel visit', style: 'destructive' as const, onPress: setStatus('cancelled') }]),
+    ]);
+  }
+
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader title="Schedule" />
@@ -41,7 +62,7 @@ export default function VetSchedule() {
             Nothing booked yet. Visits appear here when a client books you.
           </Text>
         ) : (
-          upcoming.map((a) => <ApptRow key={a.id} appt={a} caption={captionFor(a)} />)
+          upcoming.map((a) => <ApptRow key={a.id} appt={a} caption={captionFor(a)} onPress={() => onApptPress(a)} />)
         )}
       </View>
 
@@ -52,7 +73,12 @@ export default function VetSchedule() {
           </View>
           <View style={{ gap: 10, marginTop: 12 }}>
             {recent.map((a) => (
-              <ApptRow key={a.id} appt={a} caption={captionFor(a)} />
+              <ApptRow
+                key={a.id}
+                appt={a}
+                caption={captionFor(a)}
+                onPress={a.status === 'scheduled' ? () => onApptPress(a) : undefined}
+              />
             ))}
           </View>
         </>
