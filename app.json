@@ -40,7 +40,8 @@
         {
           "photosPermission": "Preferred Paws uses your photos so you can set a picture for your pet."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

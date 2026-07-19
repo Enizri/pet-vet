@@ -2,9 +2,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { ReactNode } from 'react';
-import { Platform, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { Platform, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedHeadline } from '@/components/auth/AnimatedHeadline';
 import { RoleCard } from '@/components/auth/RoleCard';
@@ -48,30 +49,38 @@ function GlassSheet({ children, style }: { children: ReactNode; style?: ViewStyl
   );
 }
 
+// Slow-motion dogs on a meadow (Pexels, free license), 540p/28s — bundled so
+// the front door never waits on the network.
+const WELCOME_VIDEO = require('@/assets/videos/welcome-loop.mp4');
+
 export default function Welcome() {
   const router = useRouter();
   const { height } = useWindowDimensions();
   const compact = height < 700;
 
+  const player = useVideoPlayer(WELCOME_VIDEO, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
+
   return (
     <View style={{ flex: 1, backgroundColor: '#1C241A' }}>
       <StatusBar style="light" />
 
+      {/* Paint order: gradient poster → video fades over it → brand scrim on top. */}
       <LinearGradient
         colors={['#3A4A34', '#2F3A2A', '#1C241A']}
         locations={[0, 0.45, 1]}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        style={StyleSheet.absoluteFill}
       />
+      <Animated.View entering={FadeIn.duration(800)} style={StyleSheet.absoluteFill}>
+        <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+      </Animated.View>
       <LinearGradient
-        colors={['rgba(169,143,95,0.22)', 'rgba(169,143,95,0)']}
-        style={{
-          position: 'absolute',
-          top: -80,
-          right: -100,
-          width: 320,
-          height: 320,
-          borderRadius: 160,
-        }}
+        colors={['rgba(28,36,26,0.55)', 'rgba(28,36,26,0.35)', 'rgba(28,36,26,0.92)']}
+        locations={[0, 0.4, 1]}
+        style={StyleSheet.absoluteFill}
       />
 
       <SafeAreaView style={{ flex: 1 }}>
