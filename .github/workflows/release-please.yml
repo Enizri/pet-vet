@@ -35,6 +35,7 @@ jobs:
         if: ${{ steps.release.outputs.release_created == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }} # no actions/checkout runs, so gh can't infer the repo from git
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TAG: ${{ steps.release.outputs.tag_name }}
           URL: https://github.com/${{ github.repository }}/releases/tag/${{ steps.release.outputs.tag_name }}
