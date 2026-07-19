@@ -1,10 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { ReactNode } from 'react';
-import { Platform, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedHeadline } from '@/components/auth/AnimatedHeadline';
@@ -19,35 +17,6 @@ import { colors, fonts, sp } from '@/lib/theme';
 // self-serve; vets are provisioned by the team (0002_roles.sql), so their branch
 // only offers sign-in. Nothing chosen here is trusted: the card picks copy,
 // never a role. Role comes from the profiles row after sign-in.
-
-// Liquid glass on iOS 26+, dark-frosted panel everywhere else.
-function GlassSheet({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  const base: ViewStyle = {
-    borderRadius: 28,
-    padding: sp(5),
-    overflow: 'hidden',
-    ...style,
-  };
-  if (Platform.OS === 'ios' && isLiquidGlassAvailable()) {
-    return (
-      <GlassView glassEffectStyle="regular" style={base}>
-        {children}
-      </GlassView>
-    );
-  }
-  return (
-    <View
-      style={{
-        ...base,
-        backgroundColor: 'rgba(245,239,227,0.14)',
-        borderWidth: 1,
-        borderColor: 'rgba(241,236,222,0.18)',
-      }}
-    >
-      {children}
-    </View>
-  );
-}
 
 // Slow-motion dogs on a meadow (Pexels, free license), 540p/28s — bundled so
 // the front door never waits on the network.
@@ -68,7 +37,9 @@ export default function Welcome() {
     <View style={{ flex: 1, backgroundColor: '#1C241A' }}>
       <StatusBar style="light" />
 
-      {/* Paint order: gradient poster → video fades over it → brand scrim on top. */}
+      {/* Paint order: gradient poster → video fades over it → scrim on top.
+          The scrim stays near-clear through the middle so the footage carries
+          the screen, then falls to near-black where the content sits. */}
       <LinearGradient
         colors={['#3A4A34', '#2F3A2A', '#1C241A']}
         locations={[0, 0.45, 1]}
@@ -78,91 +49,89 @@ export default function Welcome() {
         <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       </Animated.View>
       <LinearGradient
-        colors={['rgba(28,36,26,0.55)', 'rgba(28,36,26,0.35)', 'rgba(28,36,26,0.92)']}
-        locations={[0, 0.4, 1]}
+        colors={['rgba(28,36,26,0.5)', 'rgba(28,36,26,0.12)', 'rgba(28,36,26,0.55)', 'rgba(28,36,26,0.96)']}
+        locations={[0, 0.3, 0.62, 1]}
         style={StyleSheet.absoluteFill}
       />
 
       <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flex: 1, padding: 26, justifyContent: 'space-between' }}>
-          <View>
-            <Animated.View entering={FadeInDown.duration(600)}>
-              <Paw size={34} color={colors.gold} />
-              <Text
+        <View style={{ flex: 1, paddingHorizontal: 24, paddingVertical: sp(3) }}>
+          {/* Brand mark, small and centered — the video owns the top half. */}
+          <Animated.View
+            entering={FadeInDown.duration(600)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: sp(2),
+            }}
+          >
+            <Paw size={20} color={colors.gold} />
+            <Text
+              style={{
+                fontFamily: fonts.sansBold,
+                fontSize: 11,
+                letterSpacing: 3,
+                color: colors.cream,
+              }}
+            >
+              PREFERRED PAWS
+            </Text>
+          </Animated.View>
+
+          <View style={{ flex: 1 }} />
+
+          {/* Everything else lives in the darkened bottom third. */}
+          <View style={{ gap: sp(5) }}>
+            <View>
+              <Animated.Text
+                entering={FadeInDown.duration(500).delay(150)}
                 style={{
                   fontFamily: fonts.sansBold,
                   fontSize: 11,
                   letterSpacing: 3,
                   color: colors.sand,
-                  marginTop: sp(3),
+                  marginBottom: sp(2),
                 }}
               >
-                PREFERRED PAWS
-              </Text>
-            </Animated.View>
-
-            <View style={{ marginTop: sp(6) }}>
+                CONCIERGE VETERINARY CARE
+              </Animated.Text>
               <AnimatedHeadline
-                baseDelay={250}
-                fontSize={compact ? 36 : 42}
-                lineHeight={compact ? 42 : 48}
+                baseDelay={300}
+                fontSize={compact ? 32 : 38}
+                lineHeight={compact ? 38 : 44}
                 text={'Exceptional care.\nExclusively yours.'}
               />
             </View>
+
+            <Animated.View entering={FadeInUp.duration(600).delay(700)} style={{ flexDirection: 'row', gap: sp(3) }}>
+              <RoleCard
+                icon={<Paw size={21} color={colors.sand} />}
+                title="Pet Owner"
+                subtitle="Book care and manage your pets"
+                onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'client' } })}
+              />
+              <RoleCard
+                icon={<Stethoscope size={20} color={colors.sand} />}
+                title="Veterinarian"
+                subtitle="Your patients and schedule"
+                onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'vet' } })}
+              />
+            </Animated.View>
+
             <Animated.Text
-              entering={FadeInDown.duration(500).delay(900)}
+              entering={FadeIn.duration(600).delay(1000)}
+              onPress={() => router.push('/(auth)/login')}
               style={{
-                fontFamily: fonts.serifItalic,
-                fontSize: 16,
-                color: 'rgba(241,236,222,0.75)',
-                marginTop: sp(3),
+                fontFamily: fonts.sans,
+                fontSize: 13,
+                color: 'rgba(241,236,222,0.7)',
+                textAlign: 'center',
               }}
             >
-              Concierge veterinary care, delivered to you.
+              Already with us? <Text style={{ fontFamily: fonts.sansBold, color: colors.cream }}>Sign in</Text>
             </Animated.Text>
           </View>
-
-          <Animated.View entering={FadeInUp.duration(600).delay(500)}>
-            <GlassSheet>
-              <Text
-                style={{
-                  fontFamily: fonts.sansMed,
-                  fontSize: 12,
-                  letterSpacing: 2,
-                  color: 'rgba(241,236,222,0.7)',
-                  marginBottom: sp(3),
-                }}
-              >
-                CONTINUE AS
-              </Text>
-              <View style={{ gap: 10 }}>
-                <RoleCard
-                  icon={<Paw size={20} color={colors.goldDeep} />}
-                  title="Pet Owner"
-                  subtitle="Book care and manage your pets"
-                  onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'client' } })}
-                />
-                <RoleCard
-                  icon={<Stethoscope size={19} color={colors.goldDeep} />}
-                  title="Veterinarian"
-                  subtitle="Your patients and schedule, with you"
-                  onPress={() => router.push({ pathname: '/(auth)/signup', params: { intent: 'vet' } })}
-                />
-              </View>
-              <Text
-                onPress={() => router.push('/(auth)/login')}
-                style={{
-                  fontFamily: fonts.sans,
-                  fontSize: 13,
-                  color: 'rgba(241,236,222,0.7)',
-                  textAlign: 'center',
-                  marginTop: sp(4),
-                }}
-              >
-                Already with us? <Text style={{ fontFamily: fonts.sansBold, color: colors.cream }}>Sign in</Text>
-              </Text>
-            </GlassSheet>
-          </Animated.View>
         </View>
       </SafeAreaView>
     </View>

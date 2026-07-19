@@ -1,10 +1,11 @@
 import { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight } from '@/lib/icons';
-import { colors, fonts, radius, sp } from '@/lib/theme';
+import { fonts, radius, sp } from '@/lib/theme';
 
-// Role choice card on the welcome screen. Presentation only — picking a card
-// navigates with an intent param; it never sets a role (see welcome.tsx).
+// Role choice tile on the welcome screen — dark glass over the video scrim.
+// Presentation only: picking a tile navigates with an intent param; it never
+// sets a role (see welcome.tsx).
 export function RoleCard({
   icon,
   title,
@@ -20,35 +21,45 @@ export function RoleCard({
     <Pressable
       onPress={onPress}
       style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: sp(3),
-        backgroundColor: 'rgba(251,247,239,0.95)',
-        borderRadius: radius.lg,
+        flex: 1,
+        backgroundColor: pressed ? 'rgba(245,239,227,0.2)' : 'rgba(245,239,227,0.12)',
+        borderRadius: radius.xl,
         borderWidth: 1,
-        borderColor: colors.border,
-        paddingVertical: sp(3.5),
-        paddingHorizontal: sp(4),
-        transform: [{ scale: pressed ? 0.98 : 1 }],
+        borderColor: 'rgba(241,236,222,0.22)',
+        padding: sp(4),
+        gap: sp(2.5),
+        transform: [{ scale: pressed ? 0.97 : 1 }],
       })}
     >
-      <View
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: 'rgba(169,143,95,0.18)',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {icon}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: 'rgba(169,143,95,0.28)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {icon}
+        </View>
+        <ChevronRight size={16} color="rgba(241,236,222,0.55)" />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.ink }}>{title}</Text>
-        <Text style={{ fontFamily: fonts.sans, fontSize: 12, color: colors.muted, marginTop: 1 }}>{subtitle}</Text>
+      <View>
+        <Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: '#F1ECDE' }}>{title}</Text>
+        <Text
+          style={{
+            fontFamily: fonts.sans,
+            fontSize: 11.5,
+            lineHeight: 15,
+            color: 'rgba(241,236,222,0.65)',
+            marginTop: 2,
+          }}
+        >
+          {subtitle}
+        </Text>
       </View>
-      <ChevronRight size={18} color={colors.muted2} />
     </Pressable>
   );
 }
