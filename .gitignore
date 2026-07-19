@@ -1,8 +1,12 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
+# database
+supabase/.temp
+supabase/.branches
+
 # dependencies
 node_modules/
-
+.mcp.json
 # Expo
 .expo/
 dist/
@@ -37,6 +41,9 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# jest
+coverage/
+
 # generated native folders
 /ios
 /android
@@ -44,3 +51,5 @@ yarn-error.*
 # local asset staging & test artifacts
 tmp-assets/
 .playwright-mcp/
+.gstack/
+

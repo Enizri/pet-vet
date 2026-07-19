@@ -1,0 +1,56 @@
+name: release-please
+
+# Releases flow through a PR, never a direct push to main (main is protected:
+# require-PR + enforce_admins, no bypass). On every push to main, release-please
+# opens/updates a Release PR that bumps package.json + app.json and regenerates
+# CHANGELOG.md from Conventional Commits. Merging that PR creates the git tag and
+# GitHub Release, and this same job then posts the release notes to Discord.
+# Only GITHUB_TOKEN is used — no PAT.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write # release-please applies `autorelease:` labels; label writes 403 without it
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Notify Discord
+        if: ${{ steps.release.outputs.release_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }} # no actions/checkout runs, so gh can't infer the repo from git
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+          URL: https://github.com/${{ github.repository }}/releases/tag/${{ steps.release.outputs.tag_name }}
+        run: |
+          test -n "$WEBHOOK" || { echo "::error::DISCORD_WEBHOOK_URL secret is not set"; exit 1; }
+          gh release view "$TAG" --json body -q .body > notes.md
+          jq -n --arg t "$TAG" --arg u "$URL" --rawfile b notes.md '{
+            username: "Release Changelog",
+            avatar_url: "https://cdn.discordapp.com/avatars/487431320314576937/bd64361e4ba6313d561d54e78c9e7171.png",
+            content: "||@everyone||",
+            embeds: [{
+              title: $t,
+              url: $u,
+              description: $b[0:4000],
+              color: 2105893,
+              footer: { text: "Changelog" }
+            }]
+          }' | curl -sS --fail -H "Content-Type: application/json" -d @- "$WEBHOOK"
