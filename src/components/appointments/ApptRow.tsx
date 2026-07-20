@@ -1,9 +1,10 @@
 import { Pressable, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
 import { isApptDone } from '@/lib/booking';
 import { formatApptDateTime } from '@/lib/format';
+import { t } from '@/lib/i18n';
 import { House, Phone } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
@@ -17,7 +18,7 @@ export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress
   const done = isApptDone(appt);
   const suffix = caption ?? appt.vet_name;
   const row = (
-    <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 }}>
+    <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 }}>
       <IconChip size={38} rounded={11}>
         <Icon size={18} color={colors.goldDeep} strokeWidth={1.6} />
       </IconChip>
@@ -28,8 +29,8 @@ export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress
           {suffix ? ` • ${suffix}` : ''}
         </Text>
       </View>
-      <Badge label={done ? 'Completed' : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
-    </Card>
+      <Badge label={done ? t('apptUi.completed') : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
+    </GlassCard>
   );
   return onPress ? <Pressable onPress={onPress}>{row}</Pressable> : row;
 }

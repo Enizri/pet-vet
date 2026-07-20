@@ -2,6 +2,13 @@ import { fireEvent, renderRouter, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 import { getPendingInvite, setPendingInvite, clearPendingInvite } from '@/lib/invite';
 
+// expo-router/testing-library force-mocks reanimated with its stripped-down
+// mock, which lacks the useHandler/useEvent hooks the tab pager needs. The real
+// module runs fine under jest (worklets resolver + setUpTests), so restore it.
+// dontMock (not unmock) on purpose: unmock would hoist above the import and get
+// overridden by the testing-library's own jest.mock call.
+jest.dontMock('react-native-reanimated');
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -99,6 +106,19 @@ describe('role-based routing after sign-in', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/' });
     await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+  }, 15000);
+});
+
+describe('booking wizard', () => {
+  it('opens the vet step when a visit category is tapped', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/appointments' });
+    await waitFor(() => expect(result.getByText('In-Clinic Visit')).toBeTruthy());
+
+    fireEvent.press(result.getByText('In-Clinic Visit'));
+    await waitFor(() => expect(result.getPathname()).toBe('/book/vet'));
   }, 15000);
 });
 

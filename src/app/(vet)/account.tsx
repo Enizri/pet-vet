@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Alert, RefreshControl } from 'react-native';
+import { Alert, RefreshControl, View } from 'react-native';
 import { AccountSettings } from '@/components/more/AccountSettings';
 import { ErrorView } from '@/components/ui/ErrorView';
+import { LanguageToggle } from '@/components/ui/LanguageToggle';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { getProfile, updateProfile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
+import { t } from '@/lib/i18n';
 import { colors } from '@/lib/theme';
 import type { Profile } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -26,7 +28,7 @@ export default function VetAccount() {
   async function saveName(name: string): Promise<boolean> {
     const trimmed = name.trim();
     if (!trimmed) {
-      Alert.alert('Name required', 'Please enter your name.');
+      Alert.alert(t('account.nameRequiredTitle'), t('account.nameRequiredBody'));
       return false;
     }
     setSavingName(true);
@@ -35,7 +37,7 @@ export default function VetAccount() {
       await reload();
       return true;
     } catch (e) {
-      Alert.alert('Could not save', errorMessage(e));
+      Alert.alert(t('account.saveFailTitle'), errorMessage(e));
       return false;
     } finally {
       setSavingName(false);
@@ -43,15 +45,18 @@ export default function VetAccount() {
   }
 
   function confirmSignOut() {
-    Alert.alert('Sign out', 'Sign out of petVet?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
+    Alert.alert(t('common.signOut'), t('common.signOutConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.signOut'), style: 'destructive', onPress: () => signOut() },
     ]);
   }
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
-      <ScreenHeader title="Account" />
+      <ScreenHeader title={t('account.title')} />
+      <View style={{ marginBottom: 4 }}>
+        <LanguageToggle />
+      </View>
       <AccountSettings
         profileName={data?.full_name ?? ''}
         email={user?.email ?? undefined}

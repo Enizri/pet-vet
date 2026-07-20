@@ -1,11 +1,13 @@
 // Small date/format helpers. (Plain Date is fine in app runtime.)
 
+import { t } from '@/lib/i18n';
+
 // Time-of-day greeting for the home hero.
 export function greeting(): string {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 12) return t('format.greetingMorning');
+  if (h < 18) return t('format.greetingAfternoon');
+  return t('format.greetingEvening');
 }
 
 export function ageString(birthdate: string | null): string {
@@ -17,9 +19,9 @@ export function ageString(birthdate: string | null): string {
   if (m < 0 || (m === 0 && now.getDate() < b.getDate())) years--;
   if (years < 1) {
     const months = Math.max(1, Math.round((now.getTime() - b.getTime()) / (1000 * 60 * 60 * 24 * 30)));
-    return `${months} mo`;
+    return t('format.ageMonths', { count: months });
   }
-  return `${years} yr${years === 1 ? '' : 's'}`;
+  return years === 1 ? t('format.ageYear', { count: years }) : t('format.ageYears', { count: years });
 }
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -60,9 +62,9 @@ export function dueLabel(iso: string | null): string {
   const d = new Date(iso);
   const now = new Date();
   const days = Math.round((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  if (days < 7) return `In ${days} days`;
-  if (days < 30) return `In ${Math.round(days / 7)} wk`;
+  if (days <= 0) return t('format.today');
+  if (days === 1) return t('format.tomorrow');
+  if (days < 7) return t('format.inDays', { count: days });
+  if (days < 30) return t('format.inWeeks', { count: Math.round(days / 7) });
   return formatLongDate(iso);
 }

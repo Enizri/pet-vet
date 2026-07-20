@@ -1,6 +1,17 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '@/lib/errors';
+
+// True when a screen is the pager's visible page. The client tab pager keeps
+// all pages mounted, so route focus alone no longer means "user is looking at
+// this screen". Defaults true so non-pager screens (vet, pet/*) are unaffected.
+export const PageActiveContext = createContext(true);
+
+// The full-screen Loading view reports through this so the pager can hide the
+// tab bar while the visible page is still loading. Counter deltas, not a
+// boolean: pages overlap during transitions and last-write-wins would flicker.
+// Default no-op so Loading outside the pager (vet, auth) is unaffected.
+export const TabBarLoadingContext = createContext<(delta: 1 | -1) => void>(() => {});
 
 // Loads data when the screen gains focus, so writes on other tabs (a new
 // appointment, a sent message) are reflected when you return. (No realtime —
@@ -46,6 +57,20 @@ export function useLoad<T>(loader: () => Promise<T>) {
       reload();
     }, [reload]),
   );
+
+  // Silent refresh when this page is swiped/tapped back into view, so writes
+  // made on sibling pages show up. Skips the first activation — the focus
+  // effect above already covers the initial load.
+  const active = useContext(PageActiveContext);
+  const activatedRef = useRef(false);
+  useEffect(() => {
+    if (!active) return;
+    if (!activatedRef.current) {
+      activatedRef.current = true;
+      return;
+    }
+    reload();
+  }, [active, reload]);
 
   return { data, loading, refreshing, error, reload, refresh, setData };
 }

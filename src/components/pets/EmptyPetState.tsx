@@ -1,5 +1,5 @@
 import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
 import { Paw } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
@@ -19,7 +19,7 @@ export function EmptyPetState({
 }) {
   return (
     <Pressable onPress={onPress} style={style}>
-      <Card style={{ alignItems: 'center', paddingVertical: 32, gap: 10 }}>
+      <GlassCard style={{ alignItems: 'center', paddingVertical: 32, gap: 10 }}>
         <IconChip size={56} rounded={18}>
           <Paw size={28} color={colors.gold} />
         </IconChip>
@@ -34,7 +34,7 @@ export function EmptyPetState({
         >
           {subtitle}
         </Text>
-      </Card>
+      </GlassCard>
     </Pressable>
   );
 }

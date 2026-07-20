@@ -1,0 +1,97 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Text } from 'react-native';
+import { BookScreen } from '@/components/appointments/BookScreen';
+import { DayPicker } from '@/components/appointments/DayPicker';
+import { TimeSlotPicker } from '@/components/appointments/TimeSlotPicker';
+import { Button } from '@/components/ui/Button';
+import { ErrorView } from '@/components/ui/ErrorView';
+import { Loading } from '@/components/ui/Loading';
+import { getBookedSlots, getPrimaryPet } from '@/lib/api';
+import { CTA_LABEL, isSlotPast, nextDays, slotDate, TIMES } from '@/lib/booking';
+import { t } from '@/lib/i18n';
+import { asVisitType, SERVICES } from '@/lib/services';
+import { colors, fonts } from '@/lib/theme';
+import type { Pet } from '@/lib/types';
+import { useLoad } from '@/lib/useLoad';
+import { useBookingSubmit } from '@/hooks/useBookingSubmit';
+
+// Wizard step 4 (final): pick day + hour on one screen. Days sit in a row up
+// top; the hours below update to the selected day. The vet's taken slots are
+// fetched once across the whole window — TimeSlotPicker keys on absolute epochs,
+// so a single Set covers every day without a refetch on each day tap.
+export default function BookDate() {
+  const params = useLocalSearchParams<{
+    visitType: string;
+    vetId: string;
+    vetName: string;
+    serviceIdx: string;
+  }>();
+  const visitType = asVisitType(params.visitType);
+  const vetId = params.vetId ?? '';
+  const vetName = params.vetName ?? '';
+  const service = SERVICES[visitType][Number(params.serviceIdx)];
+
+  const days = nextDays(5);
+  const [dayIdx, setDayIdx] = useState(0);
+  const day = days[dayIdx];
+
+  const { data, loading, error, reload } = useLoad<{ pet: Pet | null; taken: Set<number> }>(async () => {
+    const to = new Date(days[days.length - 1]);
+    to.setDate(to.getDate() + 1);
+    // Best-effort hint: a failed fetch just leaves nothing extra grayed out —
+    // the DB unique index is the real double-book guard.
+    const [pet, taken] = await Promise.all([
+      getPrimaryPet(),
+      getBookedSlots(vetId, days[0], to).catch(() => new Set<number>()),
+    ]);
+    return { pet, taken };
+  });
+
+  const taken = data?.taken ?? new Set<number>();
+  const { timeIdx, setTimeIdx, submitting, onRequest } = useBookingSubmit({
+    pet: data?.pet ?? null,
+    vetId,
+    vetName,
+    visitType,
+    service,
+    day,
+    taken,
+    refetchTaken: reload,
+  });
+
+  if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
+
+  const allGone = TIMES.every((slot) => isSlotPast(day, slot) || taken.has(slotDate(day, slot).getTime()));
+
+  return (
+    <BookScreen
+      title={t('appts.selectDateTime')}
+      subtitle={t('home.withVet', { name: vetName || t('apptUi.veterinarian') })}
+    >
+      <DayPicker days={days} selectedIdx={dayIdx} onSelect={setDayIdx} />
+      <TimeSlotPicker day={day} selectedIdx={timeIdx} onSelect={setTimeIdx} taken={taken} />
+      {allGone ? (
+        <Text
+          style={{
+            fontFamily: fonts.sans,
+            fontSize: 12.5,
+            color: colors.muted,
+            textAlign: 'center',
+            marginTop: 14,
+          }}
+        >
+          {t('appts.noSlots')}
+        </Text>
+      ) : null}
+      <Button
+        label={CTA_LABEL[visitType]}
+        onPress={onRequest}
+        loading={submitting}
+        disabled={allGone}
+        style={{ marginTop: 18 }}
+      />
+    </BookScreen>
+  );
+}

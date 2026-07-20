@@ -1,9 +1,10 @@
-import { Pressable, ScrollView, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { isSlotPast, slotDate, TIMES } from '@/lib/booking';
 import { colors, fonts, radius } from '@/lib/theme';
 
-// Horizontal time-slot row for the selected day. Slots already in the past —
-// or already booked (taken, as ms epochs) — are disabled and dimmed.
+// Vertical stack of full-width time-slot buttons for the selected day. Slots
+// already in the past — or already booked (taken, as ms epochs) — are disabled
+// and dimmed. Selection is controlled; the booking is confirmed via the CTA.
 export function TimeSlotPicker({
   day,
   selectedIdx,
@@ -16,12 +17,7 @@ export function TimeSlotPicker({
   taken?: Set<number>;
 }) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={{ marginTop: 10 }}
-      contentContainerStyle={{ gap: 8 }}
-    >
+    <View style={{ gap: 8, marginTop: 10 }}>
       {TIMES.map((t, i) => {
         const selected = i === selectedIdx;
         const unavailable = isSlotPast(day, t) || (taken?.has(slotDate(day, t).getTime()) ?? false);
@@ -31,9 +27,9 @@ export function TimeSlotPicker({
             disabled={unavailable}
             onPress={() => onSelect(i)}
             style={{
-              paddingHorizontal: 16,
-              paddingVertical: 11,
+              paddingVertical: 15,
               borderRadius: radius.md,
+              alignItems: 'center',
               backgroundColor: selected ? colors.forest : colors.card,
               borderWidth: 1,
               borderColor: selected ? colors.forest : colors.border,
@@ -43,7 +39,7 @@ export function TimeSlotPicker({
             <Text
               style={{
                 fontFamily: fonts.sansMed,
-                fontSize: 13,
+                fontSize: 14,
                 color: selected ? colors.cream : colors.ink,
               }}
             >
@@ -52,6 +48,6 @@ export function TimeSlotPicker({
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }

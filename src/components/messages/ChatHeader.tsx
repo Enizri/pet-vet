@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 import { IconChip } from '@/components/ui/IconChip';
+import { t } from '@/lib/i18n';
 import { Paw } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 
@@ -22,16 +23,16 @@ export function ChatHeader() {
           paddingTop: 4,
         }}
       >
-        Messages
+        {t('chat.title')}
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
         <IconChip size={46} rounded={23} bg={colors.cardAlt}>
           <Paw size={22} color={colors.gold} />
         </IconChip>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>Dr. Sophia Harper</Text>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>{t('chat.vetName')}</Text>
           <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }}>
-            petVet Care Team
+            {t('chat.careTeamSubtitle')}
           </Text>
         </View>
       </View>

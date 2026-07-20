@@ -6,6 +6,7 @@ import { AuthScreenLayout } from '@/components/auth/AuthScreenLayout';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { useAuth } from '@/lib/auth';
+import { t } from '@/lib/i18n';
 import { clearPendingInvite, setPendingInvite } from '@/lib/invite';
 import { KeyRound } from '@/lib/icons';
 import { colors, fonts, radius, sp } from '@/lib/theme';
@@ -28,12 +29,12 @@ export default function VetEntry() {
     setError(null);
     setNotice(null);
     if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError(t('auth.passwordMinLength'));
       return;
     }
     const trimmedCode = code.trim();
     if (!/^\d{6}$/.test(trimmedCode)) {
-      setError('Enter the 6-digit clinic code from our team.');
+      setError(t('auth.clinicCodeError'));
       return;
     }
 
@@ -51,14 +52,14 @@ export default function VetEntry() {
     } else {
       // With "Confirm email" off, a session is created and (auth)/_layout bounces
       // to index, which redeems the code. Otherwise tell them to confirm first.
-      setNotice('Account created! If you are not signed in automatically, confirm your email and log in.');
+      setNotice(t('auth.accountCreatedConfirm'));
     }
   }
 
   return (
     <AuthScreenLayout
-      title="Join the clinic"
-      subtitle="Your invitation awaits."
+      title={t('auth.joinTheClinic')}
+      subtitle={t('auth.vetSubtitle')}
       titleSize={32}
       subtitleSize={15}
       headerMarginBottom={sp(7)}
@@ -84,35 +85,40 @@ export default function VetEntry() {
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp(2) }}>
           <KeyRound size={15} color={colors.goldDeep} />
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Clinic access</Text>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('auth.clinicAccess')}</Text>
         </View>
         <Text style={{ fontFamily: fonts.sans, fontSize: 12, color: colors.muted, marginTop: -sp(2) }}>
-          Enter the 6-digit code our team sent you. It links your account to the clinic.
+          {t('auth.clinicAccessBlurb')}
         </Text>
         <Field
-          label="Clinic code"
+          label={t('auth.clinicCodeLabel')}
           value={code}
           onChangeText={setCode}
           keyboardType="number-pad"
           maxLength={6}
-          placeholder="123456"
+          placeholder={t('auth.codePlaceholder')}
         />
-        <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
         <Field
-          label="Email"
+          label={t('auth.fullNameLabel')}
+          value={fullName}
+          onChangeText={setFullName}
+          placeholder={t('auth.fullNamePlaceholder')}
+        />
+        <Field
+          label={t('auth.emailLabel')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t('auth.emailExamplePlaceholder')}
         />
         <Field
-          label="Password"
+          label={t('auth.passwordLabel')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
-          placeholder="At least 6 characters"
+          placeholder={t('auth.passwordPlaceholder')}
         />
 
         {error ? (
@@ -122,12 +128,13 @@ export default function VetEntry() {
           <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.pillDoneFg }}>{notice}</Text>
         ) : null}
 
-        <Button label="Join the Clinic" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
+        <Button label={t('auth.joinTheClinicButton')} onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
       </Animated.View>
 
       <Link href="/(auth)/login" style={{ marginTop: 24, alignSelf: 'center' }}>
         <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
-          Already have an account? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Sign in</Text>
+          {t('auth.alreadyHaveAccount')}{' '}
+          <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>{t('welcome.signIn')}</Text>
         </Text>
       </Link>
     </AuthScreenLayout>

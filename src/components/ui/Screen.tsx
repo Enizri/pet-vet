@@ -1,29 +1,45 @@
 import { type ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { useTabBarSpace } from '@/components/ui/PagerTabBar';
+import { ScreenBackground } from '@/components/ui/ScreenBackground';
+import { useSharedScreenBackground } from '@/components/ui/SharedScreenBackground';
 import { colors } from '@/lib/theme';
 
 // Standard cream screen with a top safe-area inset and bottom padding that
-// clears the custom tab bar. Most tab screens scroll.
+// clears the custom tab bar. Most tab screens scroll. Ambient wash lives in
+// ScreenBackground — skipped when a parent already paints a shared wash.
 export function Screen({
   children,
   contentStyle,
   refreshControl,
   scrollEnabled = true,
+  edges = ['top'],
+  background = true,
 }: {
   children: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   refreshControl?: React.ReactElement<any>;
   scrollEnabled?: boolean;
+  edges?: Edge[]; // pass [] for full-bleed content under the status bar
+  // Opt out to keep a flat cream fill (rare — e.g. a full-bleed photo modal).
+  background?: boolean;
 }) {
+  const tabBarSpace = useTabBarSpace();
+  const sharedBg = useSharedScreenBackground();
+  const showBg = background && !sharedBg;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: showBg ? colors.bg : 'transparent' }}>
+      {showBg ? <ScreenBackground /> : null}
+      <SafeAreaView edges={edges} style={{ flex: 1 }}>
         <ScrollView
           showsVerticalScrollIndicator={false}
           refreshControl={refreshControl}
           scrollEnabled={scrollEnabled}
-          contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 120 }, contentStyle]}
+          contentContainerStyle={[
+            { paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarSpace + 16 },
+            contentStyle,
+          ]}
         >
           {children}
         </ScrollView>

@@ -6,6 +6,7 @@ import { AuthScreenLayout } from '@/components/auth/AuthScreenLayout';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { useAuth } from '@/lib/auth';
+import { t } from '@/lib/i18n';
 import { clearPendingInvite, getPendingInvite, setPendingInvite } from '@/lib/invite';
 import { Heart } from '@/lib/icons';
 import { colors, fonts, radius, sp } from '@/lib/theme';
@@ -40,12 +41,12 @@ export default function Signup() {
     setError(null);
     setNotice(null);
     if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError(t('auth.passwordMinLength'));
       return;
     }
     const trimmedCode = code.trim();
     if (trimmedCode && !/^\d{6}$/.test(trimmedCode)) {
-      setError('A vet code is 6 digits. Clear it to continue without one.');
+      setError(t('auth.vetCodeSixDigits'));
       return;
     }
 
@@ -68,14 +69,14 @@ export default function Signup() {
     } else {
       // With "Confirm email" off, a session is created and (auth)/_layout bounces
       // to index, which redeems the code. Otherwise tell them to confirm first.
-      setNotice('Account created! If you are not signed in automatically, confirm your email and log in.');
+      setNotice(t('auth.accountCreatedConfirm'));
     }
   }
 
   return (
     <AuthScreenLayout
-      title="Create your account"
-      subtitle="We're here for every step."
+      title={t('auth.createYourAccount')}
+      subtitle={t('auth.signupSubtitle')}
       pawSize={40}
       titleSize={30}
       subtitleSize={14.5}
@@ -102,44 +103,49 @@ export default function Signup() {
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp(2) }}>
           <Heart size={15} color={colors.goldDeep} />
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Your details</Text>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('auth.yourDetails')}</Text>
         </View>
         <Text style={{ fontFamily: fonts.sans, fontSize: 12, color: colors.muted, marginTop: -sp(2) }}>
-          A few basics and you’re in — your pet’s records, reminders, and vet all in one place.
+          {t('auth.signupBlurb')}
         </Text>
-        <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Alex Morgan" />
         <Field
-          label="Email"
+          label={t('auth.fullNameLabel')}
+          value={fullName}
+          onChangeText={setFullName}
+          placeholder={t('auth.fullNamePlaceholder')}
+        />
+        <Field
+          label={t('auth.emailLabel')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t('auth.emailExamplePlaceholder')}
         />
         <Field
-          label="Password"
+          label={t('auth.passwordLabel')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
-          placeholder="At least 6 characters"
+          placeholder={t('auth.passwordPlaceholder')}
         />
 
         {showCode ? (
           <Field
-            label="Vet code (optional)"
+            label={t('auth.vetCodeOptionalLabel')}
             value={code}
             onChangeText={setCode}
             keyboardType="number-pad"
             maxLength={6}
-            placeholder="123456"
+            placeholder={t('auth.codePlaceholder')}
           />
         ) : (
           <Text
             onPress={() => setShowCode(true)}
             style={{ fontFamily: fonts.sansBold, fontSize: 12.5, color: colors.goldDeep, alignSelf: 'flex-start' }}
           >
-            Have a vet code?
+            {t('auth.haveVetCode')}
           </Text>
         )}
 
@@ -150,12 +156,13 @@ export default function Signup() {
           <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.pillDoneFg }}>{notice}</Text>
         ) : null}
 
-        <Button label="Create Account" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
+        <Button label={t('auth.createAccount')} onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
       </Animated.View>
 
       <Link href="/(auth)/login" style={{ marginTop: 24, alignSelf: 'center' }}>
         <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
-          Already have an account? <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>Sign in</Text>
+          {t('auth.alreadyHaveAccount')}{' '}
+          <Text style={{ fontFamily: fonts.sansBold, color: colors.ink }}>{t('welcome.signIn')}</Text>
         </Text>
       </Link>
     </AuthScreenLayout>

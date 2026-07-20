@@ -1,4 +1,5 @@
 // Design tokens extracted from the petVet prototype.
+import { I18nManager } from 'react-native';
 
 export const colors = {
   bg: '#F5EFE3', // app background (cream)
@@ -35,14 +36,41 @@ export const colors = {
 } as const;
 
 // Loaded by useFonts in the root layout (see _layout.tsx).
-export const fonts = {
+type FontSet = {
+  serif: string;
+  serifMed: string;
+  serifItalic: string;
+  sans: string;
+  sansMed: string;
+  sansBold: string;
+};
+const latinFonts: FontSet = {
   serif: 'CormorantGaramond_600SemiBold',
   serifMed: 'CormorantGaramond_500Medium',
   serifItalic: 'CormorantGaramond_500Medium_Italic',
   sans: 'Mulish_400Regular',
   sansMed: 'Mulish_600SemiBold',
   sansBold: 'Mulish_700Bold',
-} as const;
+};
+
+// Cormorant/Mulish have no Hebrew glyphs — Hebrew would render as system
+// fallback. Heebo (loaded alongside in _layout.tsx) covers Hebrew. It's a sans,
+// so serif slots map to Heebo weights too (no Hebrew serif in the design).
+const hebrewFonts: FontSet = {
+  serif: 'Heebo_600SemiBold',
+  serifMed: 'Heebo_500Medium',
+  serifItalic: 'Heebo_500Medium',
+  sans: 'Heebo_400Regular',
+  sansMed: 'Heebo_600SemiBold',
+  sansBold: 'Heebo_700Bold',
+};
+
+// Font family is chosen off I18nManager.isRTL — a synchronous flag the native
+// side persists across JS reloads, and language switching forces a reload (see
+// lib/i18n). So every `import { fonts }` picks the right script with no
+// per-component changes. ponytail: he==RTL 1:1; if a LTR Hebrew or RTL Latin
+// case ever appears, thread lang through instead.
+export const fonts = I18nManager.isRTL ? hebrewFonts : latinFonts;
 
 export const radius = {
   sm: 12,
@@ -51,6 +79,26 @@ export const radius = {
   xl: 18,
   xxl: 22,
   pill: 30,
+} as const;
+
+// Shared washes — auth + client tabs. Keep stops in sync with AuthScreenLayout.
+export const gradients = {
+  wash: [colors.bg, colors.promoBg, colors.borderSoft] as const,
+  washLocations: [0, 0.55, 1] as const,
+  // Pale sky fog at the top of auth screens.
+  skyFog: ['#D9E7F0', '#E9F0F1', 'rgba(245,239,227,0)'] as const,
+  skyFogLocations: [0, 0.5, 1] as const,
+  // Editorial photo hero: transparent → soft dark for title legibility.
+  scrim: ['transparent', 'rgba(20,18,12,0.55)'] as const,
+  scrimLocations: [0.35, 1] as const,
+} as const;
+
+// Frosted cards over the wash. GlassView uses tint/border on iOS 26+;
+// fallbackBg covers Android / older iOS where liquid glass is unavailable.
+export const glass = {
+  tint: 'rgba(251,247,239,0.55)',
+  border: 'rgba(229,219,198,0.65)',
+  fallbackBg: 'rgba(251,247,239,0.82)',
 } as const;
 
 // 4pt spacing scale

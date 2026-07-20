@@ -7,6 +7,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import LottieView from 'lottie-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RoleCard } from '@/components/auth/RoleCard';
+import { t } from '@/lib/i18n';
 import { Paw, Stethoscope } from '@/lib/icons';
 import { colors, fonts, sp } from '@/lib/theme';
 
@@ -88,7 +89,7 @@ export default function Welcome() {
                   marginTop: -sp(1),
                 }}
               >
-                Concierge veterinary care
+                {t('welcome.tagline')}
               </Text>
             </Animated.View>
           </View>
@@ -97,13 +98,13 @@ export default function Welcome() {
           <View style={{ gap: sp(3) }}>
             <RoleCard
               icon={<Paw size={18} color={colors.goldDeep} />}
-              label="Sign up as Pet Owner"
+              label={t('welcome.signupOwner')}
               enterDelay={300}
               onPress={() => router.push('/(auth)/signup')}
             />
             <RoleCard
               icon={<Stethoscope size={18} color={colors.goldDeep} />}
-              label="Sign up as Veterinarian"
+              label={t('welcome.signupVet')}
               enterDelay={560}
               onPress={() => router.push('/(auth)/vet')}
             />
@@ -119,7 +120,8 @@ export default function Welcome() {
                 paddingVertical: sp(2),
               }}
             >
-              Already with us? <Text style={{ fontFamily: fonts.sansBold, color: colors.forest }}>Sign in</Text>
+              {t('welcome.alreadyPrefix')}
+              <Text style={{ fontFamily: fonts.sansBold, color: colors.forest }}>{t('welcome.signIn')}</Text>
             </Animated.Text>
           </View>
         </View>

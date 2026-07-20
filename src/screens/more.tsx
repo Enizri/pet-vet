@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Alert, RefreshControl, Text, View } from 'react-native';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { IconChip } from '@/components/ui/IconChip';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
+import { LanguageToggle } from '@/components/ui/LanguageToggle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ApptRow } from '@/components/appointments/ApptRow';
 import { AccountSettings } from '@/components/more/AccountSettings';
@@ -14,6 +15,7 @@ import { getProfile, listAppointments, listReminders, updateProfile } from '@/li
 import { useAuth } from '@/lib/auth';
 import { recentAppointments } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
+import { t } from '@/lib/i18n';
 import { Bell, FileText } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment, Profile, Reminder } from '@/lib/types';
@@ -29,7 +31,10 @@ export default function More() {
     const [reminders, profile, appts] = await Promise.all([listReminders(), getProfile(user!.id), listAppointments()]);
     return { reminders, profile, appts };
   });
-  const [view, setView] = useState('Reminders');
+  // Tab labels double as the `view` value; keep them from one t() source so the
+  // comparisons below stay in sync with the SegmentedControl in any language.
+  const tabs = [t('more.tab.reminders'), t('more.tab.recent'), t('more.tab.plans')];
+  const [view, setView] = useState(tabs[0]);
   const [savingName, setSavingName] = useState(false);
 
   if (loading && !data) return <Loading />;
@@ -42,7 +47,7 @@ export default function More() {
   async function saveName(name: string): Promise<boolean> {
     const trimmed = name.trim();
     if (!trimmed) {
-      Alert.alert('Name required', 'Please enter your name.');
+      Alert.alert(t('account.nameRequiredTitle'), t('account.nameRequiredBody'));
       return false;
     }
     setSavingName(true);
@@ -51,7 +56,7 @@ export default function More() {
       await reload();
       return true;
     } catch (e) {
-      Alert.alert('Could not save', errorMessage(e));
+      Alert.alert(t('account.saveFailTitle'), errorMessage(e));
       return false;
     } finally {
       setSavingName(false);
@@ -59,16 +64,16 @@ export default function More() {
   }
 
   function confirmSignOut() {
-    Alert.alert('Sign out', 'Sign out of petVet?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
+    Alert.alert(t('common.signOut'), t('common.signOutConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.signOut'), style: 'destructive', onPress: () => signOut() },
     ]);
   }
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
-        title="More"
+        title={t('more.title')}
         right={
           <CircleButton>
             <Bell size={17} color={colors.gold} strokeWidth={1.6} />
@@ -76,32 +81,31 @@ export default function More() {
         }
       />
 
-      <SegmentedControl
-        segments={['Reminders', 'Recent', 'Treatment Plans']}
-        value={view}
-        onChange={setView}
-        dark={false}
-      />
+      <View style={{ marginBottom: 12 }}>
+        <LanguageToggle dark={false} />
+      </View>
 
-      {view === 'Reminders' ? (
+      <SegmentedControl segments={tabs} value={view} onChange={setView} dark={false} />
+
+      {view === tabs[0] ? (
         <RemindersList reminders={reminders} />
-      ) : view === 'Recent' ? (
+      ) : view === tabs[1] ? (
         <View style={{ marginTop: 18 }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Recent Visits</Text>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('more.recentVisits')}</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
             {recent.length === 0 ? (
-              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>No past visits yet.</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>{t('more.noVisits')}</Text>
             ) : (
               recent.map((a) => <ApptRow key={a.id} appt={a} />)
             )}
           </View>
         </View>
       ) : (
-        <Card style={{ marginTop: 18, alignItems: 'center', paddingVertical: 34, gap: 10 }}>
+        <GlassCard style={{ marginTop: 18, alignItems: 'center', paddingVertical: 34, gap: 10 }}>
           <IconChip size={52} rounded={16}>
             <FileText size={24} color={colors.gold} strokeWidth={1.5} />
           </IconChip>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>Treatment plans</Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>{t('more.plansTitle')}</Text>
           <Text
             style={{
               fontFamily: fonts.sans,
@@ -110,13 +114,13 @@ export default function More() {
               textAlign: 'center',
             }}
           >
-            Coming soon — your vet&apos;s care plans will live here.
+            {t('more.plansSoon')}
           </Text>
-        </Card>
+        </GlassCard>
       )}
 
       {/* account / settings — only under Treatment Plans, not Reminders/Recent */}
-      {view === 'Treatment Plans' ? (
+      {view === tabs[2] ? (
         <AccountSettings
           profileName={profile?.full_name ?? ''}
           email={user?.email ?? undefined}

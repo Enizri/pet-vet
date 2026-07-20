@@ -1,13 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { Paw } from '@/lib/icons';
-import { colors, fonts } from '@/lib/theme';
+import { colors, fonts, gradients } from '@/lib/theme';
 
-// Shared shell for the login/signup screens: cream safe area, keyboard-aware
-// scroll, and the centered Paw branding header. Sizes are props so each screen
-// keeps its exact typographic scale.
+// Shared shell for the login/signup screens: same ambient wash as the client
+// home tabs, plus a pale sky fog for the auth "light room" read.
 export function AuthScreenLayout({
   title,
   subtitle,
@@ -32,18 +32,14 @@ export function AuthScreenLayout({
 }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {/* Warm wash: cream up top, sand toward the keyboard — Tiimo-style. */}
-      <LinearGradient
-        colors={[colors.bg, colors.promoBg, colors.borderSoft]}
-        locations={[0, 0.55, 1]}
-        style={StyleSheet.absoluteFill}
-      />
+      <ScreenBackground />
       {/* Pale sky fog at the very top, dissolving into the cream — the luxe
           "light room" read shared with the welcome and login screens. */}
       <LinearGradient
-        colors={['#D9E7F0', '#E9F0F1', 'rgba(245,239,227,0)']}
-        locations={[0, 0.5, 1]}
+        colors={[...gradients.skyFog]}
+        locations={[...gradients.skyFogLocations]}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '42%' }}
+        pointerEvents="none"
       />
       <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

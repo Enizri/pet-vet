@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
 import type { VetOption } from '@/lib/api';
+import { t } from '@/lib/i18n';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export function VetPicker({
@@ -15,7 +16,7 @@ export function VetPicker({
   if (vets.length === 0) {
     return (
       <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 12 }}>
-        No vets are available yet. Please get in touch and we&apos;ll set up your care team.
+        {t('apptUi.noVets')}
       </Text>
     );
   }
@@ -42,10 +43,10 @@ export function VetPicker({
             <Avatar uri={vet.avatar_url} name={vet.full_name} size={42} rounded={13} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>
-                {vet.full_name || 'Veterinarian'}
+                {vet.full_name || t('apptUi.veterinarian')}
               </Text>
               <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.muted, marginTop: 2 }}>
-                Veterinarian
+                {t('apptUi.veterinarian')}
               </Text>
             </View>
           </Pressable>
