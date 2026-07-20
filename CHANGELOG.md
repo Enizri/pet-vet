@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0](https://github.com/Enizri/pet-vet/compare/v0.4.0...v0.5.0) (2026-07-20)
+
+
+### Features
+
+* **auth:** light vet signup, sign-out to login, remember me, paw loader ([7827604](https://github.com/Enizri/pet-vet/commit/78276048a7104b6f2b2856cf96b287cfdddf6518))
+* **auth:** luxe login crest + warm signup wash ([4bac956](https://github.com/Enizri/pet-vet/commit/4bac956d829dd79bb0b9607b5005a394d6bf6fae))
+* **auth:** route login's create-account to welcome role chooser ([196dc71](https://github.com/Enizri/pet-vet/commit/196dc717f396a099f4dcc7a7154c1cde0ef4e044))
+* onboarding v1 — welcome, role routing, auth polish ([e3c0a7a](https://github.com/Enizri/pet-vet/commit/e3c0a7ae203907aaf31f238bf5259cfb8b2563df))
+* **onboarding:** editorial luxe welcome + role cards ([bc1dbc9](https://github.com/Enizri/pet-vet/commit/bc1dbc96ee532c1e6eacc09bd22525c49420fd86))
+* **onboarding:** vet front door with pill sweep reveal ([adf3b6d](https://github.com/Enizri/pet-vet/commit/adf3b6d439d3c07d9a25650c3dee75b3b2dc62e4))
+* **onboarding:** video background on welcome ([62c8aea](https://github.com/Enizri/pet-vet/commit/62c8aea6ed439285f1be9a1df35d0d44a20abd4c))
+* welcome and route screens login changes ([20aa5c6](https://github.com/Enizri/pet-vet/commit/20aa5c6f4807b07eb47538e12a5e0918a5348352))
+
 ## [0.4.0](https://github.com/Enizri/pet-vet/compare/v0.3.1...v0.4.0) (2026-07-19)
 
 
