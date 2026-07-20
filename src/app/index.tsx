@@ -1,5 +1,6 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { Loading } from '@/components/ui/Loading';
 import { bindVet, claimVet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -33,7 +34,20 @@ export default function Index() {
           // transient failure (offline: no `code`) keeps it to retry next launch, so
           // a network blip can't permanently strand a vet with an unclaimed code.
           // ponytail: no in-app retry screen for the MVP; relaunch is the retry.
-          if ((e as { code?: string })?.code) await clearPendingInvite();
+          const err = e as { code?: string; message?: string };
+          if (err?.code) {
+            await clearPendingInvite();
+            // Say WHY they're landing in the client app — a vet whose code was
+            // rejected otherwise gets silently demoted with no feedback at all.
+            Alert.alert(
+              pending.intent === 'vet' ? 'Clinic code rejected' : 'Vet code rejected',
+              `${err.message ?? 'That code did not work.'}${
+                pending.intent === 'vet'
+                  ? '\n\nYour account was created as a pet owner. Contact us for a valid clinic code.'
+                  : ''
+              }`,
+            );
+          }
         }
       } else {
         await clearPendingInvite();

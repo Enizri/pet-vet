@@ -1,0 +1,156 @@
+import { fireEvent, renderRouter, waitFor } from 'expo-router/testing-library';
+import { Alert } from 'react-native';
+import { getPendingInvite, setPendingInvite, clearPendingInvite } from '@/lib/invite';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
+jest.mock('expo-font', () => ({
+  ...jest.requireActual('expo-font'),
+  useFonts: () => [true, null],
+}));
+
+// One mutable fixture the mock factory below closes over: the signed-in session,
+// the role stored in the profiles row, and the rpc spy (claim_vet / bind_vet).
+const mockDb: {
+  session: { user: { id: string } } | null;
+  role: 'client' | 'vet';
+  rpc: jest.Mock;
+} = {
+  session: null,
+  role: 'client',
+  rpc: jest.fn(),
+};
+
+jest.mock('@/lib/supabase', () => {
+  // Minimal chainable PostgREST stub: every filter/order call returns the
+  // builder; awaiting it yields an empty list; maybeSingle yields the profile
+  // row with whatever role the fixture currently holds.
+  const builder = () => {
+    const b: any = {
+      maybeSingle: () =>
+        Promise.resolve({
+          data: mockDb.session ? { id: mockDb.session.user.id, full_name: 'Test User', role: mockDb.role } : null,
+          error: null,
+        }),
+      then: (resolve: any, reject: any) => Promise.resolve({ data: [], error: null }).then(resolve, reject),
+    };
+    for (const m of ['select', 'eq', 'neq', 'in', 'gte', 'lte', 'order', 'limit', 'single', 'update', 'insert'])
+      b[m] = () => b;
+    return b;
+  };
+  return {
+    supabase: {
+      auth: {
+        getSession: () => Promise.resolve({ data: { session: mockDb.session } }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe: jest.fn() } } }),
+      },
+      from: () => builder(),
+      rpc: (...args: unknown[]) => mockDb.rpc(...args),
+      channel: jest.fn(() => ({ on: jest.fn().mockReturnThis(), subscribe: jest.fn() })),
+      removeChannel: jest.fn(),
+    },
+  };
+});
+
+beforeEach(async () => {
+  mockDb.session = null;
+  mockDb.role = 'client';
+  mockDb.rpc.mockReset();
+  await clearPendingInvite();
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  (Alert.alert as jest.Mock).mockRestore();
+});
+
+describe('welcome screen sign-up buttons', () => {
+  it('routes "Sign up as Pet Owner" to the client signup screen', async () => {
+    const result = renderRouter('src/app', { initialUrl: '/welcome' });
+    await waitFor(() => expect(result.getByText('Sign up as Pet Owner')).toBeTruthy());
+
+    fireEvent.press(result.getByText('Sign up as Pet Owner'));
+    await waitFor(() => expect(result.getPathname()).toBe('/signup'));
+  }, 15000);
+
+  it('routes "Sign up as Veterinarian" to the vet clinic-code screen', async () => {
+    const result = renderRouter('src/app', { initialUrl: '/welcome' });
+    await waitFor(() => expect(result.getByText('Sign up as Veterinarian')).toBeTruthy());
+
+    fireEvent.press(result.getByText('Sign up as Veterinarian'));
+    await waitFor(() => expect(result.getPathname()).toBe('/vet'));
+  }, 15000);
+});
+
+describe('role-based routing after sign-in', () => {
+  it('routes a client profile to the client tabs', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(result.getPathname()).toBe('/home'));
+  }, 15000);
+
+  it('routes a vet profile to the vet schedule', async () => {
+    mockDb.session = { user: { id: 'vet-1' } };
+    mockDb.role = 'vet';
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+  }, 15000);
+});
+
+describe('vet signup code redemption', () => {
+  it('claims the code, promotes to vet, and routes to the vet app', async () => {
+    // The state right after a vet-door signup: session exists, profile row is
+    // still 'client', a pending vet invite waits to be redeemed by index.tsx.
+    mockDb.session = { user: { id: 'new-vet' } };
+    mockDb.role = 'client';
+    mockDb.rpc.mockImplementation((fn: string) => {
+      if (fn === 'claim_vet') {
+        mockDb.role = 'vet'; // the RPC flips the profiles row server-side
+        return Promise.resolve({ data: { id: 'new-vet', role: 'vet' }, error: null });
+      }
+      return Promise.resolve({ data: null, error: null });
+    });
+    await setPendingInvite({ intent: 'vet', code: '482910' });
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+
+    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+    expect(mockDb.rpc).toHaveBeenCalledWith('claim_vet', { p_code: '482910' });
+    expect(await getPendingInvite()).toBeNull();
+  }, 15000);
+
+  it('surfaces a rejected code and falls back to the client app', async () => {
+    mockDb.session = { user: { id: 'new-vet-bad-code' } };
+    mockDb.role = 'client';
+    // PostgREST rejection (raise exception in claim_vet) — carries a `code`.
+    mockDb.rpc.mockResolvedValue({
+      data: null,
+      error: { code: 'P0001', message: 'That code is not valid' },
+    });
+    await setPendingInvite({ intent: 'vet', code: '000000' });
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+
+    await waitFor(() => expect(result.getPathname()).toBe('/home'));
+    expect(Alert.alert).toHaveBeenCalledWith('Clinic code rejected', expect.stringContaining('That code is not valid'));
+    // Rejection is final: the invite must not linger and re-fire on relaunch.
+    expect(await getPendingInvite()).toBeNull();
+  }, 15000);
+
+  it('binds a client with a vet code and routes to the client tabs', async () => {
+    mockDb.session = { user: { id: 'new-client' } };
+    mockDb.role = 'client';
+    mockDb.rpc.mockResolvedValue({ data: { id: 'new-client', role: 'client' }, error: null });
+    await setPendingInvite({ intent: 'client', code: '482910' });
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+
+    await waitFor(() => expect(result.getPathname()).toBe('/home'));
+    expect(mockDb.rpc).toHaveBeenCalledWith('bind_vet', { p_code: '482910' });
+  }, 15000);
+});

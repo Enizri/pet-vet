@@ -48,11 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
+    // First-writer-wins for this user: if refreshRole (post claim_vet) already
+    // landed a fresh role, a slower initial fetch must not clobber it back to
+    // 'client' — that mis-routes a freshly-promoted vet into the client tabs.
+    const settle = (role: Role) =>
+      !cancelled && setFetchedRole((prev) => (prev?.userId === userId ? prev : { userId, role }));
     getProfile(userId)
-      .then((p) => !cancelled && setFetchedRole({ userId, role: p?.role ?? 'client' }))
+      .then((p) => settle(p?.role ?? 'client'))
       // ponytail: a failed role fetch falls back to the client app — the strictly
       // less privileged of the two, and RLS blocks the vet queries regardless.
-      .catch(() => !cancelled && setFetchedRole({ userId, role: 'client' }));
+      .catch(() => settle('client'));
     return () => {
       cancelled = true;
     };
