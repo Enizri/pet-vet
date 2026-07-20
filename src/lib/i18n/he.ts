@@ -83,6 +83,7 @@ export const he: Record<TKey, string> = {
   'home.withVet': 'עם {name}',
   'home.scheduled': 'מתוזמן',
   'home.noUpcoming': 'אין ביקורים קרובים. אפשר לקבוע תור למטה.',
+  'home.bookVisit': 'קביעת תור',
   'home.careSummary': 'סיכום טיפול',
   'home.vaccinesCurrent': 'עדכני',
   'home.labelVaccines': 'חיסונים',

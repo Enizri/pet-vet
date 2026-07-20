@@ -92,6 +92,7 @@ export const en = {
   'home.withVet': 'with {name}',
   'home.scheduled': 'Scheduled',
   'home.noUpcoming': 'No upcoming visits. Book one below.',
+  'home.bookVisit': 'Book a visit',
   'home.careSummary': 'Care Summary',
   'home.vaccinesCurrent': 'Current',
   'home.labelVaccines': 'Vaccines',
