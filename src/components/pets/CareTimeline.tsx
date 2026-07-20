@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { formatLongDate } from '@/lib/format';
@@ -14,7 +14,7 @@ export function CareTimeline({ events }: { events: CareEvent[] }) {
       <View style={{ marginTop: 20 }}>
         <SectionTitle title={t('petCard.careTimeline')} />
       </View>
-      <Card style={{ marginTop: 12, paddingVertical: 4 }}>
+      <GlassCard style={{ marginTop: 12, paddingVertical: 4 }}>
         {events.length === 0 ? (
           <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, padding: 12 }}>
             {t('petCard.noCareHistory')}
@@ -63,7 +63,7 @@ export function CareTimeline({ events }: { events: CareEvent[] }) {
             );
           })
         )}
-      </Card>
+      </GlassCard>
     </>
   );
 }

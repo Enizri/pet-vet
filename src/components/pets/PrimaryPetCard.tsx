@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { InfoCell } from '@/components/pets/InfoCell';
 import { ageString, formatLongDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -21,7 +21,7 @@ export function PrimaryPetCard({
   onViewProfile: () => void;
 }) {
   return (
-    <Card>
+    <GlassCard>
       <View style={{ flexDirection: 'row', gap: 14 }}>
         {pet.photo_url ? (
           <Image
@@ -95,6 +95,6 @@ export function PrimaryPetCard({
         </Text>
         <ChevronRight size={15} color={colors.gold} strokeWidth={2} />
       </Pressable>
-    </Card>
+    </GlassCard>
   );
 }

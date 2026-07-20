@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { type ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
 import { ChevronLeft } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
@@ -13,6 +14,7 @@ export function BookScreen({ title, subtitle, children }: { title: string; subti
   const router = useRouter();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScreenBackground />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ScrollView
           showsVerticalScrollIndicator={false}

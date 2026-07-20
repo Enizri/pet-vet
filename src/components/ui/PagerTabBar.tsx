@@ -1,11 +1,11 @@
-import { I18nManager, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { I18nManager, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
   runOnJS,
+  scrollTo,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
+  type AnimatedRef,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,8 +14,10 @@ import { fonts } from '@/lib/theme';
 
 // Dial tab bar matching the parking-style dial: solid colored orbs on a shallow
 // arc. Settled focus ~2× neighbors — soft colored halo, label inside the circle.
-// Neighbors: icon in circle + caption underneath. Dial follows pager progress or
-// rail drag. Positions are physical pixels; RTL via DIR only.
+// Neighbors: icon in circle + caption underneath. The scroll offset is the single
+// source of truth: rail drag scrubs the pager, and the dial follows `progress`
+// (fed by onScroll), so dial and pages can never desync.
+// Positions are physical pixels; RTL via DIR only.
 const R = 360;
 const STEP = (18 * Math.PI) / 180; // focus ↔ ±1 spacing
 const OUTER_STEP = (12 * Math.PI) / 180; // ±1 ↔ ±2 tighter so outer icons tuck in
@@ -24,12 +26,18 @@ const BTN_W = 104;
 const CIRCLE = 66;
 const CIRCLE_CY = 33;
 const RAIL_H = 210;
-const DRAG_PX = 78;
+// One index unit of drag = the on-screen distance between focus and its
+// neighbor, so orbs track the finger ~1:1 instead of skipping ahead.
+const DRAG_PX = R * Math.sin(STEP);
+// Taps activate the nearest orb — the rail is a dedicated gesture surface, so
+// no radius cap: capping below the ~111px orb spacing left dead zones where
+// taps no-oped or resolved to the neighbor orb.
 // Neighbors stay mid-size; focus stays dominant but leaves room for ±2 icon peeks.
 const REGULAR_SCALE = 0.98;
 const FALL_OFF = 0.08;
 const EXTRA_SCALE = 0.52; // settled → ~1.5
 const MAX = CLIENT_TABS.length - 1;
+const CENTER = Math.floor(MAX / 2); // home sits centered; paint order fans out from it
 const DIR = I18nManager.isRTL ? -1 : 1;
 
 // Colors keyed by tab name so they stay with the feature after order swaps.
@@ -55,8 +63,6 @@ function dialTheta(off: number) {
   return sign * (STEP + (ad - 1) * OUTER_STEP);
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export function useTabBarSpace() {
   const insets = useSafeAreaInsets();
   return RAIL_H + Math.max(insets.bottom - 10, 0);
@@ -69,15 +75,18 @@ function TabButton({
   progress,
   dragging,
   dragPos,
-  onPress,
+  onActivate,
 }: {
   tab: Tab;
   index: number;
   cx: number;
   progress: SharedValue<number>;
+  // Live finger position during a rail drag, and the flag selecting it over
+  // `progress` — so the orb tracks the finger without the onScroll round-trip.
   dragging: SharedValue<number>;
   dragPos: SharedValue<number>;
-  onPress: () => void;
+  // Screen-reader activation only — touch taps are hit-tested by the rail gesture.
+  onActivate: () => void;
 }) {
   const tint = TAB_COLORS[tab.name] ?? TAB_COLORS.home;
 
@@ -94,18 +103,14 @@ function TabButton({
         { scale: Math.max(0.55, REGULAR_SCALE - ad * FALL_OFF) + boost * EXTRA_SCALE },
       ],
       opacity: Math.max(0.35, 1 - ad / 3.2),
-      zIndex: Math.round(100 - ad * 10),
-      pointerEvents: ad > 2.5 ? ('none' as const) : ('auto' as const),
     };
   });
-  // Soft colored halo — always present, stronger on the settled focus (like the mock).
-  const glow = useAnimatedStyle(() => {
+  // Focus bloom. Animating shadowRadius/shadowOpacity per frame re-rasterizes the
+  // shadow every frame — the main jank source. Instead: a disc with a FIXED soft
+  // shadow sits behind the orb and only its opacity fades in on focus (GPU-cheap).
+  const halo = useAnimatedStyle(() => {
     const pos = dragging.value ? dragPos.value : progress.value;
-    const boost = focusBoost(Math.abs(index - pos));
-    return {
-      shadowOpacity: 0.28 + 0.32 * boost,
-      shadowRadius: 12 + 16 * boost,
-    };
+    return { opacity: focusBoost(Math.abs(index - pos)) };
   });
   const iconFade = useAnimatedStyle(() => {
     const pos = dragging.value ? dragPos.value : progress.value;
@@ -125,10 +130,13 @@ function TabButton({
     return { opacity: caption };
   });
   const Icon = tab.Icon;
+  // Static paint/touch order fanning out from the centered (home) slot. Kept off
+  // the animated path — animating zIndex forces a native view re-order per frame.
+  const staticZ = 100 - Math.abs(index - CENTER) * 10;
 
   return (
-    <AnimatedPressable
-      onPress={onPress}
+    <Animated.View
+      pointerEvents="box-none"
       style={[
         {
           position: 'absolute',
@@ -137,26 +145,55 @@ function TabButton({
           width: BTN_W,
           alignItems: 'center',
           gap: 10,
+          zIndex: staticZ,
           transformOrigin: ['50%', CIRCLE_CY, 0],
         },
         slide,
       ]}
     >
+      {/* Fixed-shadow bloom disc behind the orb; only its opacity animates. */}
       <Animated.View
+        pointerEvents="none"
         style={[
           {
+            position: 'absolute',
+            left: (BTN_W - CIRCLE) / 2,
+            top: 0,
             width: CIRCLE,
             height: CIRCLE,
             borderRadius: CIRCLE / 2,
-            backgroundColor: tint.base,
-            alignItems: 'center',
-            justifyContent: 'center',
+            backgroundColor: tint.glow,
             shadowColor: tint.glow,
-            shadowOffset: { width: 0, height: 10 },
-            elevation: 8,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.9,
+            shadowRadius: 26,
+            elevation: 18,
           },
-          glow,
+          halo,
         ]}
+      />
+      <View
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={tab.label}
+        onAccessibilityTap={onActivate}
+        accessibilityActions={[{ name: 'activate' }]}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === 'activate') onActivate();
+        }}
+        style={{
+          width: CIRCLE,
+          height: CIRCLE,
+          borderRadius: CIRCLE / 2,
+          backgroundColor: tint.base,
+          alignItems: 'center',
+          justifyContent: 'center',
+          shadowColor: tint.glow,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.2,
+          shadowRadius: 6,
+          elevation: 14,
+        }}
       >
         <Animated.View style={[{ position: 'absolute', alignItems: 'center', justifyContent: 'center' }, iconFade]}>
           <Icon size={28} color="#FFFFFF" strokeWidth={1.8} />
@@ -190,8 +227,11 @@ function TabButton({
             {tab.label}
           </Text>
         </Animated.View>
-      </Animated.View>
-      <Animated.View style={[{ alignItems: 'center', width: BTN_W, paddingHorizontal: 4 }, outerLabel]}>
+      </View>
+      <Animated.View
+        pointerEvents="none"
+        style={[{ alignItems: 'center', width: BTN_W, paddingHorizontal: 4 }, outerLabel]}
+      >
         <Text
           numberOfLines={2}
           style={{
@@ -206,47 +246,88 @@ function TabButton({
           {tab.label}
         </Text>
       </Animated.View>
-    </AnimatedPressable>
+    </Animated.View>
   );
 }
 
 export function PagerTabBar({
   progress,
+  scrollRef,
+  pageWidth,
   onTabPress,
+  onDragSettle,
 }: {
   progress: SharedValue<number>;
+  scrollRef: AnimatedRef<Animated.ScrollView>;
+  pageWidth: SharedValue<number>;
   onTabPress: (index: number) => void;
+  // Called when dial drag ends on a focused tab (router / active page).
+  onDragSettle?: (index: number) => void;
 }) {
   const { width } = useWindowDimensions();
   const cx = width / 2;
   const railH = useTabBarSpace();
 
+  const dragBase = useSharedValue(0);
+  // While the rail is dragged the dial reads `dragPos` — set straight from the
+  // finger each frame — instead of `progress`. `progress` only updates via the
+  // pager's onScroll, so driving the dial off it lags the finger by that
+  // scroll→event round-trip; `dragPos` removes the lag. Pages still scrub live.
   const dragging = useSharedValue(0);
   const dragPos = useSharedValue(0);
-  const dragBase = useSharedValue(0);
 
   const pan = Gesture.Pan()
-    .activeOffsetX([-6, 6])
+    // Only a clear horizontal slide scrubs; smaller drift is left to the tap.
+    .activeOffsetX([-18, 18])
+    .failOffsetY([-24, 24])
     .onStart(() => {
       dragBase.value = progress.value;
       dragPos.value = progress.value;
       dragging.value = 1;
     })
     .onUpdate((e) => {
-      dragPos.value = Math.min(MAX, Math.max(0, dragBase.value - (DIR * e.translationX) / DRAG_PX));
+      const pos = Math.min(MAX, Math.max(0, dragBase.value - (DIR * e.translationX) / DRAG_PX));
+      dragPos.value = pos; // dial follows the finger this frame
+      scrollTo(scrollRef, pos * pageWidth.value, 0, false); // pages track the same pos
     })
     .onFinalize(() => {
+      // Never activated → it was a tap; the tap recognizer handles it.
       if (!dragging.value) return;
-      const target = Math.round(dragPos.value);
-      dragPos.value = withTiming(target, { duration: 420, easing: Easing.out(Easing.cubic) }, () => {
-        dragging.value = 0;
-      });
-      runOnJS(onTabPress)(target);
+      const w = pageWidth.value || 1;
+      const target = Math.round(Math.min(MAX, Math.max(0, dragPos.value)));
+      // Hand the dial back to `progress`; the settle animation's onScroll eases
+      // it to the target (dragPos ≈ progress here, so the handoff is seamless).
+      dragging.value = 0;
+      scrollTo(scrollRef, target * w, 0, true);
+      if (onDragSettle) runOnJS(onDragSettle)(target);
+      else runOnJS(onTabPress)(target);
+    });
+
+  // Taps get their own recognizer, raced against the pan. A tap that drifts a
+  // few px still lands on the aimed orb instead of activating the pan and
+  // rounding back to the current page (what made presses skip / no-op before).
+  const tap = Gesture.Tap()
+    .maxDistance(18)
+    .onEnd((e) => {
+      // Nearest orb center (same arc math as rendering); no cap — see above.
+      let best = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i <= MAX; i++) {
+        const orbX = cx + DIR * R * Math.sin(dialTheta(i - progress.value));
+        const d = Math.abs(e.x - orbX);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+      runOnJS(onTabPress)(best);
     });
 
   return (
-    <GestureDetector gesture={pan}>
-      <View style={{ height: railH, overflow: 'hidden' }}>
+    <GestureDetector gesture={Gesture.Race(pan, tap)}>
+      {/* overflow visible so colored orb glows aren't clipped into a hard line
+          against the screen wash — rail stays transparent and blended. */}
+      <View style={{ height: railH, overflow: 'visible' }}>
         {CLIENT_TABS.map((tab, i) => (
           <TabButton
             key={tab.name}
@@ -256,7 +337,7 @@ export function PagerTabBar({
             progress={progress}
             dragging={dragging}
             dragPos={dragPos}
-            onPress={() => onTabPress(i)}
+            onActivate={() => onTabPress(i)}
           />
         ))}
       </View>

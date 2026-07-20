@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { Field } from '@/components/ui/Field';
 import { Divider, SettingRow } from '@/components/more/SettingRow';
 import { LogOut, Settings, User } from '@/lib/icons';
@@ -42,7 +42,7 @@ export function AccountSettings({
       >
         {t('account.title')}
       </Text>
-      <Card style={{ paddingVertical: 4 }}>
+      <GlassCard style={{ paddingVertical: 4 }}>
         {editingName !== null ? (
           <View style={{ padding: 12, gap: 10 }}>
             <Field
@@ -82,7 +82,7 @@ export function AccountSettings({
             Alert.alert(t('settings.helpSupport'), t('settings.helpSupportBody', { email: 'care@preferredpaws.com' }))
           }
         />
-      </Card>
+      </GlassCard>
 
       <Button label={t('common.signOut')} variant="secondary" onPress={onSignOut} style={{ marginTop: 16 }} />
       <View

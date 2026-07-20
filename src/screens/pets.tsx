@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Pressable, RefreshControl, Text, View } from 'react-native';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
@@ -59,7 +59,7 @@ export default function Pets() {
           {/* secondary pets */}
           {pets.slice(1).map((p) => (
             <Pressable key={p.id} onPress={() => router.push(`/pet/${p.id}`)} style={{ marginTop: 12 }}>
-              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13 }}>
+              <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13 }}>
                 {p.photo_url ? (
                   <Image
                     source={{ uri: p.photo_url }}
@@ -85,7 +85,7 @@ export default function Pets() {
                   <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted }}>{p.breed}</Text>
                 </View>
                 <ChevronRight size={17} color={colors.muted2} strokeWidth={1.9} />
-              </Card>
+              </GlassCard>
             </Pressable>
           ))}
 

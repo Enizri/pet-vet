@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, RefreshControl, Text, View } from 'react-native';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { IconChip } from '@/components/ui/IconChip';
 import { Loading } from '@/components/ui/Loading';
@@ -101,7 +101,7 @@ export default function More() {
           </View>
         </View>
       ) : (
-        <Card style={{ marginTop: 18, alignItems: 'center', paddingVertical: 34, gap: 10 }}>
+        <GlassCard style={{ marginTop: 18, alignItems: 'center', paddingVertical: 34, gap: 10 }}>
           <IconChip size={52} rounded={16}>
             <FileText size={24} color={colors.gold} strokeWidth={1.5} />
           </IconChip>
@@ -116,7 +116,7 @@ export default function More() {
           >
             {t('more.plansSoon')}
           </Text>
-        </Card>
+        </GlassCard>
       )}
 
       {/* account / settings — only under Treatment Plans, not Reminders/Recent */}

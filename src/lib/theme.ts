@@ -81,5 +81,25 @@ export const radius = {
   pill: 30,
 } as const;
 
+// Shared washes — auth + client tabs. Keep stops in sync with AuthScreenLayout.
+export const gradients = {
+  wash: [colors.bg, colors.promoBg, colors.borderSoft] as const,
+  washLocations: [0, 0.55, 1] as const,
+  // Pale sky fog at the top of auth screens.
+  skyFog: ['#D9E7F0', '#E9F0F1', 'rgba(245,239,227,0)'] as const,
+  skyFogLocations: [0, 0.5, 1] as const,
+  // Editorial photo hero: transparent → soft dark for title legibility.
+  scrim: ['transparent', 'rgba(20,18,12,0.55)'] as const,
+  scrimLocations: [0.35, 1] as const,
+} as const;
+
+// Frosted cards over the wash. GlassView uses tint/border on iOS 26+;
+// fallbackBg covers Android / older iOS where liquid glass is unavailable.
+export const glass = {
+  tint: 'rgba(251,247,239,0.55)',
+  border: 'rgba(229,219,198,0.65)',
+  fallbackBg: 'rgba(251,247,239,0.82)',
+} as const;
+
 // 4pt spacing scale
 export const sp = (n: number) => n * 4;

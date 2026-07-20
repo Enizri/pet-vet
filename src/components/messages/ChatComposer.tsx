@@ -23,7 +23,7 @@ export function ChatComposer({
         paddingBottom: 12,
         borderTopWidth: 1,
         borderTopColor: colors.borderAlt,
-        backgroundColor: colors.bg,
+        backgroundColor: 'transparent',
       }}
     >
       <TextInput

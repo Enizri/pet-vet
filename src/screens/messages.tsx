@@ -4,6 +4,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { useTabBarSpace } from '@/components/ui/PagerTabBar';
+import { ScreenBackground } from '@/components/ui/ScreenBackground';
+import { useSharedScreenBackground } from '@/components/ui/SharedScreenBackground';
 import { ChatBubble } from '@/components/messages/ChatBubble';
 import { ChatComposer } from '@/components/messages/ChatComposer';
 import { ChatHeader } from '@/components/messages/ChatHeader';
@@ -15,6 +17,7 @@ export default function Messages() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const scrollRef = useRef<ScrollView>(null);
+  const sharedBg = useSharedScreenBackground();
 
   const scrollToEnd = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
   const { messages, draft, setDraft, send, loading, error, reload, refresh, refreshing } = useChat(scrollToEnd);
@@ -24,7 +27,8 @@ export default function Messages() {
 
   return (
     // paddingBottom keeps the composer above the overlaid glass tab bar
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: tabBarSpace }}>
+    <View style={{ flex: 1, backgroundColor: sharedBg ? 'transparent' : colors.bg, paddingBottom: tabBarSpace }}>
+      {sharedBg ? null : <ScreenBackground />}
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ChatHeader />
 

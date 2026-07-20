@@ -1,7 +1,8 @@
 import { Text, View } from 'react-native';
-import { colors, fonts, sp } from '@/lib/theme';
 import { Button } from '@/components/ui/Button';
+import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { t } from '@/lib/i18n';
+import { colors, fonts, sp } from '@/lib/theme';
 
 // Full-screen error state with retry — shown when a load fails and there is
 // no stale data to fall back on.
@@ -16,6 +17,7 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry: () =
         padding: sp(8),
       }}
     >
+      <ScreenBackground />
       <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.ink }}>{t('ui.errorTitle')}</Text>
       <Text
         style={{

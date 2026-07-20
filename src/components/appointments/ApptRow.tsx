@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
 import { isApptDone } from '@/lib/booking';
 import { formatApptDateTime } from '@/lib/format';
@@ -18,7 +18,7 @@ export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress
   const done = isApptDone(appt);
   const suffix = caption ?? appt.vet_name;
   const row = (
-    <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 }}>
+    <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 }}>
       <IconChip size={38} rounded={11}>
         <Icon size={18} color={colors.goldDeep} strokeWidth={1.6} />
       </IconChip>
@@ -30,7 +30,7 @@ export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress
         </Text>
       </View>
       <Badge label={done ? t('apptUi.completed') : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
-    </Card>
+    </GlassCard>
   );
   return onPress ? <Pressable onPress={onPress}>{row}</Pressable> : row;
 }

@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
 import { formatApptDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -10,7 +10,7 @@ import type { Appointment } from '@/lib/types';
 
 export function UpcomingApptCard({ appt }: { appt: Appointment | null }) {
   return (
-    <Card style={{ marginTop: 16 }}>
+    <GlassCard style={{ marginTop: 16 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>{t('home.upcoming')}</Text>
         <CalendarPlus size={19} color={colors.gold} strokeWidth={1.7} />
@@ -50,6 +50,6 @@ export function UpcomingApptCard({ appt }: { appt: Appointment | null }) {
           {t('home.noUpcoming')}
         </Text>
       )}
-    </Card>
+    </GlassCard>
   );
 }

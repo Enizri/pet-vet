@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Loading } from '@/components/ui/Loading';
+import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { PetPhotoPicker } from '@/components/pet-form/PetPhotoPicker';
 import { PillRow } from '@/components/pet-form/PillRow';
 import { usePetForm } from '@/hooks/usePetForm';
@@ -22,6 +23,7 @@ export default function PetForm() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScreenBackground />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <View
           style={{
