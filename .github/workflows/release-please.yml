@@ -33,6 +33,7 @@ jobs:
 
       - name: Notify Discord
         if: ${{ steps.release.outputs.release_created == 'true' }}
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }} # no actions/checkout runs, so gh can't infer the repo from git
@@ -40,7 +41,7 @@ jobs:
           TAG: ${{ steps.release.outputs.tag_name }}
           URL: https://github.com/${{ github.repository }}/releases/tag/${{ steps.release.outputs.tag_name }}
         run: |
-          test -n "$WEBHOOK" || { echo "::error::DISCORD_WEBHOOK_URL secret is not set"; exit 1; }
+          test -n "$WEBHOOK" || { echo "::warning::DISCORD_WEBHOOK_URL secret is not set; skipping Discord notification"; exit 0; }
           gh release view "$TAG" --json body -q .body > notes.md
           jq -n --arg t "$TAG" --arg u "$URL" --rawfile b notes.md '{
             username: "Release Changelog",
@@ -53,4 +54,5 @@ jobs:
               color: 2105893,
               footer: { text: "Changelog" }
             }]
-          }' | curl -sS --fail -H "Content-Type: application/json" -d @- "$WEBHOOK"
+          }' | curl -sS --fail -H "Content-Type: application/json" -d @- "$WEBHOOK" \
+            || echo "::warning::Failed to post release notes to Discord; release was still created."
