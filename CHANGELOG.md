@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.1](https://github.com/Enizri/pet-vet/compare/v0.5.0...v0.5.1) (2026-07-20)
+
+
+### Bug Fixes
+
+* make release-please Discord notification best-effort ([f9d3002](https://github.com/Enizri/pet-vet/commit/f9d30026a789487e5584446f85c8110c3956c793))
+* surface rejected vet code instead of silently routing to client app ([a4b9417](https://github.com/Enizri/pet-vet/commit/a4b94178b25683f97a34c323ebca23f5cfe8774e))
+* surface rejected vet code instead of silently routing to client app ([d65cfc5](https://github.com/Enizri/pet-vet/commit/d65cfc50d59cabb42ee85a11d8a19e9118e0d183))
+
 ## [0.5.0](https://github.com/Enizri/pet-vet/compare/v0.4.0...v0.5.0) (2026-07-20)
 
 
