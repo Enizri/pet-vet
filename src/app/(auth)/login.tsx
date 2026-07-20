@@ -128,7 +128,7 @@ export default function Login() {
 
               <Button label="Sign In" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
 
-              <Link href="/(auth)/signup" style={{ marginTop: sp(2), alignSelf: 'center' }}>
+              <Link href="/(auth)/welcome" style={{ marginTop: sp(2), alignSelf: 'center' }}>
                 <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
                   New here? <Text style={{ fontFamily: fonts.sansBold, color: colors.forest }}>Create an account</Text>
                 </Text>
