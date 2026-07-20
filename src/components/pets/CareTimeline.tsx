@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { IconChip } from '@/components/ui/IconChip';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { formatLongDate } from '@/lib/format';
+import { t } from '@/lib/i18n';
 import { CareIconMap } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { CareEvent } from '@/lib/types';
@@ -11,12 +12,12 @@ export function CareTimeline({ events }: { events: CareEvent[] }) {
   return (
     <>
       <View style={{ marginTop: 20 }}>
-        <SectionTitle title="Care Timeline" />
+        <SectionTitle title={t('petCard.careTimeline')} />
       </View>
       <Card style={{ marginTop: 12, paddingVertical: 4 }}>
         {events.length === 0 ? (
           <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, padding: 12 }}>
-            No care history yet.
+            {t('petCard.noCareHistory')}
           </Text>
         ) : (
           events.map((e, i) => {

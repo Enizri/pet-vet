@@ -7,6 +7,7 @@ import { ChatBubble } from '@/components/messages/ChatBubble';
 import { ChatComposer } from '@/components/messages/ChatComposer';
 import { ChatHeader } from '@/components/messages/ChatHeader';
 import { useChat } from '@/hooks/useChat';
+import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 
 export default function Messages() {
@@ -47,7 +48,7 @@ export default function Messages() {
                   marginTop: 20,
                 }}
               >
-                Say hello to your care team 🐾
+                {t('chat.emptyState')}
               </Text>
             ) : (
               messages.map((m) => <ChatBubble key={m.id} message={m} />)

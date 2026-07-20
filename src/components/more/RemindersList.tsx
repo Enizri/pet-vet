@@ -4,16 +4,19 @@ import { Card } from '@/components/ui/Card';
 import { IconChip } from '@/components/ui/IconChip';
 import { dueLabel } from '@/lib/format';
 import { Paw, ReminderIconMap } from '@/lib/icons';
+import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 import type { Reminder } from '@/lib/types';
 
 export function RemindersList({ reminders }: { reminders: Reminder[] }) {
   return (
     <View style={{ marginTop: 18 }}>
-      <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Upcoming</Text>
+      <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('settings.upcoming')}</Text>
       <View style={{ gap: 10, marginTop: 12 }}>
         {reminders.length === 0 ? (
-          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>No reminders yet.</Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
+            {t('settings.noReminders')}
+          </Text>
         ) : (
           reminders.map((r) => {
             const Icon = ReminderIconMap[r.icon] ?? ReminderIconMap.calendar;
@@ -56,7 +59,7 @@ export function RemindersList({ reminders }: { reminders: Reminder[] }) {
       >
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.serifItalic, fontSize: 15, color: colors.promoInk }}>
-            Never miss a moment of care.
+            {t('settings.promoTitle')}
           </Text>
           <Text
             style={{
@@ -67,7 +70,7 @@ export function RemindersList({ reminders }: { reminders: Reminder[] }) {
               lineHeight: 16,
             }}
           >
-            We&apos;ll gently remind you so your pet stays happy and healthy.
+            {t('settings.promoBody')}
           </Text>
         </View>
         <Paw size={34} color={colors.sand} />

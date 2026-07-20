@@ -10,6 +10,7 @@ import { QuickActions } from '@/components/home/QuickActions';
 import { UpcomingApptCard } from '@/components/home/UpcomingApptCard';
 import { EmptyPetState } from '@/components/pets/EmptyPetState';
 import { useHomeData } from '@/hooks/useHomeData';
+import { t } from '@/lib/i18n';
 import { colors } from '@/lib/theme';
 
 export default function Home() {
@@ -20,7 +21,7 @@ export default function Home() {
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
-  const firstName = data?.profile?.full_name?.trim().split(/\s+/)[0] || 'there';
+  const firstName = data?.profile?.full_name?.trim().split(/\s+/)[0] || t('home.greetingFallbackName');
   const pet = data?.pet ?? null;
   const nextAppt = data?.nextAppt ?? null;
 
@@ -32,8 +33,8 @@ export default function Home() {
         <PetHeroPhoto pet={pet} onViewProfile={() => router.push(`/pet/${pet.id}`)} />
       ) : (
         <EmptyPetState
-          title="Add your pet"
-          subtitle="Set up a profile to see their care at a glance."
+          title={t('home.addPetTitle')}
+          subtitle={t('home.addPetSubtitle')}
           onPress={() => router.push('/pet/new')}
           style={{ marginTop: 18 }}
         />
@@ -45,9 +46,7 @@ export default function Home() {
 
       <QuickActions
         onBook={() => router.navigate('/appointments')}
-        onCall={() =>
-          Alert.alert('Consultation Call', 'Video & voice calls are coming soon. For now, message your care team.')
-        }
+        onCall={() => Alert.alert(t('home.callTitle'), t('home.callBody'))}
         onRecords={() => router.navigate('/pets')}
       />
     </Screen>

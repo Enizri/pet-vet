@@ -9,3 +9,9 @@ jest.mock('expo-video', () => ({
   useVideoPlayer: () => ({ loop: false, muted: false, play: () => {}, pause: () => {} }),
   VideoView: () => null,
 }));
+
+// AsyncStorage has no native module under jest — the i18n layer (and anything
+// importing it) pulls it in at module load, so use the official in-memory mock.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

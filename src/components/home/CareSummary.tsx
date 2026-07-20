@@ -1,19 +1,25 @@
 import { Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { formatLongDate } from '@/lib/format';
+import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 
 export function CareSummary({ hasVaccines, nextAppt }: { hasVaccines: boolean; nextAppt: Appointment | null }) {
   return (
     <Card style={{ marginTop: 14 }}>
-      <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink, marginBottom: 14 }}>Care Summary</Text>
+      <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink, marginBottom: 14 }}>
+        {t('home.careSummary')}
+      </Text>
       <View style={{ flexDirection: 'row' }}>
-        <SummaryCell value={hasVaccines ? 'Current' : '—'} label="Vaccines" />
-        <SummaryCell value="Excellent" label="Health" />
-        <SummaryCell value={nextAppt ? formatLongDate(nextAppt.scheduled_at).split(',')[0] : '—'} label="Next Visit" />
+        <SummaryCell value={hasVaccines ? t('home.vaccinesCurrent') : '—'} label={t('home.labelVaccines')} />
+        <SummaryCell value={t('home.healthExcellent')} label={t('home.labelHealth')} />
+        <SummaryCell
+          value={nextAppt ? formatLongDate(nextAppt.scheduled_at).split(',')[0] : '—'}
+          label={t('home.labelNextVisit')}
+        />
         {/* ponytail: wellness score is post-MVP analytics — shown static, not computed */}
-        <SummaryCell value="96%" label="Wellness" last />
+        <SummaryCell value="96%" label={t('home.labelWellness')} last />
       </View>
     </Card>
   );

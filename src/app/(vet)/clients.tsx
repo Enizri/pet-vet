@@ -9,13 +9,14 @@ import { listVetClients, type VetClient } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { upcomingAppointments } from '@/lib/booking';
 import { ageString } from '@/lib/format';
+import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
 // "Golden Retriever • 3 yrs • 62 lbs"
 function petLine(pet: Pet): string {
-  return [pet.breed, ageString(pet.birthdate), pet.weight_lbs ? `${pet.weight_lbs} lbs` : null]
+  return [pet.breed, ageString(pet.birthdate), pet.weight_lbs ? t('vet.weightLbs', { weight: pet.weight_lbs }) : null]
     .filter(Boolean)
     .join(' • ');
 }
@@ -31,11 +32,11 @@ export default function VetClients() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
-      <ScreenHeader title="Clients" />
+      <ScreenHeader title={t('vet.clientsTitle')} />
 
       {clients.length === 0 ? (
         <Card style={{ alignItems: 'center', paddingVertical: 34, gap: 8 }}>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>No clients yet</Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>{t('vet.noClientsTitle')}</Text>
           <Text
             style={{
               fontFamily: fonts.sans,
@@ -44,7 +45,7 @@ export default function VetClients() {
               textAlign: 'center',
             }}
           >
-            A client appears here once they book a visit with you.
+            {t('vet.noClientsBody')}
           </Text>
         </Card>
       ) : (
@@ -57,11 +58,13 @@ export default function VetClients() {
                   <Avatar uri={owner.avatar_url} name={owner.full_name} size={44} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>
-                      {owner.full_name || 'Client'}
+                      {owner.full_name || t('vet.clientFallback')}
                     </Text>
                     <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.muted, marginTop: 2 }}>
-                      {appts.length} visit{appts.length === 1 ? '' : 's'}
-                      {next > 0 ? ` • ${next} upcoming` : ''}
+                      {appts.length === 1
+                        ? t('vet.visitCountOne', { count: appts.length })
+                        : t('vet.visitCountOther', { count: appts.length })}
+                      {next > 0 ? t('vet.upcomingSuffix', { count: next }) : ''}
                     </Text>
                   </View>
                 </View>
@@ -80,7 +83,7 @@ export default function VetClients() {
 
                 {pets.some((p) => p.allergies.length > 0) && (
                   <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.danger }}>
-                    Allergies: {[...new Set(pets.flatMap((p) => p.allergies))].join(', ')}
+                    {t('vet.allergies', { list: [...new Set(pets.flatMap((p) => p.allergies))].join(', ') })}
                   </Text>
                 )}
               </Card>

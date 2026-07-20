@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Link } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Pressable, Text, View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
@@ -10,6 +10,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { useAuth } from '@/lib/auth';
+import { t } from '@/lib/i18n';
 import { Check } from '@/lib/icons';
 import { colors, fonts, sp } from '@/lib/theme';
 
@@ -96,9 +97,14 @@ export default function Login() {
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
-                placeholder="Email"
+                placeholder={t('auth.emailLabel')}
               />
-              <Field value={password} onChangeText={setPassword} secureTextEntry placeholder="Password" />
+              <Field
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                placeholder={t('auth.passwordLabel')}
+              />
 
               <Pressable
                 onPress={() => setRemember((r) => !r)}
@@ -119,18 +125,21 @@ export default function Login() {
                 >
                   {remember ? <Check size={13} color="#FFF" strokeWidth={3} /> : null}
                 </View>
-                <Text style={{ fontFamily: fonts.sansMed, fontSize: 13, color: colors.muted }}>Remember me</Text>
+                <Text style={{ fontFamily: fonts.sansMed, fontSize: 13, color: colors.muted }}>
+                  {t('auth.rememberMe')}
+                </Text>
               </Pressable>
 
               {error ? (
                 <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: '#B4543C' }}>{error}</Text>
               ) : null}
 
-              <Button label="Sign In" onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
+              <Button label={t('auth.signIn')} onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />
 
               <Link href="/(auth)/welcome" style={{ marginTop: sp(2), alignSelf: 'center' }}>
                 <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}>
-                  New here? <Text style={{ fontFamily: fonts.sansBold, color: colors.forest }}>Create an account</Text>
+                  {t('auth.newHere')}{' '}
+                  <Text style={{ fontFamily: fonts.sansBold, color: colors.forest }}>{t('auth.createAnAccount')}</Text>
                 </Text>
               </Link>
 
@@ -142,7 +151,7 @@ export default function Login() {
                   textAlign: 'center',
                 }}
               >
-                Demo account: demo@preferredpaws.app
+                {t('auth.demoAccount')}
               </Text>
             </Animated.View>
           </ScrollView>

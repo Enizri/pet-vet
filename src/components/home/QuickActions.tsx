@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { IconChip } from '@/components/ui/IconChip';
+import { t } from '@/lib/i18n';
 import { CalendarPlus, FileText, Phone } from '@/lib/icons';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -15,13 +16,13 @@ export function QuickActions({
 }) {
   return (
     <View style={{ flexDirection: 'row', gap: 11, marginTop: 14 }}>
-      <QuickAction label={'Book\nAppointment'} onPress={onBook}>
+      <QuickAction label={t('home.quickBook')} onPress={onBook}>
         <CalendarPlus size={21} color={colors.gold} strokeWidth={1.6} />
       </QuickAction>
-      <QuickAction label={'Consultation\nCall'} onPress={onCall}>
+      <QuickAction label={t('home.quickCall')} onPress={onCall}>
         <Phone size={21} color={colors.gold} strokeWidth={1.6} />
       </QuickAction>
-      <QuickAction label={'Health\nRecords'} onPress={onRecords}>
+      <QuickAction label={t('home.quickRecords')} onPress={onRecords}>
         <FileText size={21} color={colors.gold} strokeWidth={1.6} />
       </QuickAction>
     </View>

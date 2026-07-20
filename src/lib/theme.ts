@@ -1,4 +1,5 @@
 // Design tokens extracted from the petVet prototype.
+import { I18nManager } from 'react-native';
 
 export const colors = {
   bg: '#F5EFE3', // app background (cream)
@@ -35,14 +36,41 @@ export const colors = {
 } as const;
 
 // Loaded by useFonts in the root layout (see _layout.tsx).
-export const fonts = {
+type FontSet = {
+  serif: string;
+  serifMed: string;
+  serifItalic: string;
+  sans: string;
+  sansMed: string;
+  sansBold: string;
+};
+const latinFonts: FontSet = {
   serif: 'CormorantGaramond_600SemiBold',
   serifMed: 'CormorantGaramond_500Medium',
   serifItalic: 'CormorantGaramond_500Medium_Italic',
   sans: 'Mulish_400Regular',
   sansMed: 'Mulish_600SemiBold',
   sansBold: 'Mulish_700Bold',
-} as const;
+};
+
+// Cormorant/Mulish have no Hebrew glyphs — Hebrew would render as system
+// fallback. Heebo (loaded alongside in _layout.tsx) covers Hebrew. It's a sans,
+// so serif slots map to Heebo weights too (no Hebrew serif in the design).
+const hebrewFonts: FontSet = {
+  serif: 'Heebo_600SemiBold',
+  serifMed: 'Heebo_500Medium',
+  serifItalic: 'Heebo_500Medium',
+  sans: 'Heebo_400Regular',
+  sansMed: 'Heebo_600SemiBold',
+  sansBold: 'Heebo_700Bold',
+};
+
+// Font family is chosen off I18nManager.isRTL — a synchronous flag the native
+// side persists across JS reloads, and language switching forces a reload (see
+// lib/i18n). So every `import { fonts }` picks the right script with no
+// per-component changes. ponytail: he==RTL 1:1; if a LTR Hebrew or RTL Latin
+// case ever appears, thread lang through instead.
+export const fonts = I18nManager.isRTL ? hebrewFonts : latinFonts;
 
 export const radius = {
   sm: 12,

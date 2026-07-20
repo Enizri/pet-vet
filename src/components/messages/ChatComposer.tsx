@@ -1,4 +1,5 @@
 import { Pressable, TextInput, View } from 'react-native';
+import { t } from '@/lib/i18n';
 import { Send } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 
@@ -28,7 +29,7 @@ export function ChatComposer({
       <TextInput
         value={draft}
         onChangeText={onChangeDraft}
-        placeholder="Message your care team…"
+        placeholder={t('chat.composerPlaceholder')}
         placeholderTextColor={colors.placeholder}
         multiline
         style={{

@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
+import { t } from '@/lib/i18n';
 import { Paw } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
@@ -94,7 +95,7 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
               color: colors.cream,
             }}
           >
-            VIEW PROFILE
+            {t('home.viewProfile')}
           </Text>
         </View>
       </View>

@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { createPet, getPet, listPets, setPrimaryPet, updatePet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
+import { t } from '@/lib/i18n';
 import { pickAndUploadPetPhoto } from '@/lib/photos';
 import type { Pet } from '@/lib/types';
 
@@ -85,7 +86,7 @@ export function usePetForm(id: string, isNew: boolean) {
         const p = await getPet(id);
         if (p) seed(p);
       } catch (e) {
-        Alert.alert('Could not load', errorMessage(e));
+        Alert.alert(t('errors.loadFailTitle'), errorMessage(e));
         router.back();
       } finally {
         setLoading(false);
@@ -99,12 +100,12 @@ export function usePetForm(id: string, isNew: boolean) {
     try {
       const result = await pickAndUploadPetPhoto(user!.id);
       if (result.status === 'denied') {
-        Alert.alert('Permission needed', 'Allow photo access to add a picture.');
+        Alert.alert(t('errors.photoPermTitle'), t('errors.photoPermBody'));
       } else if (result.status === 'success') {
         setField('photoUrl', result.url);
       }
     } catch (e) {
-      Alert.alert('Upload failed', errorMessage(e));
+      Alert.alert(t('errors.uploadFailTitle'), errorMessage(e));
     } finally {
       setUploading(false);
     }
@@ -116,7 +117,7 @@ export function usePetForm(id: string, isNew: boolean) {
       await setPrimaryPet(id);
       setIsPrimary(true);
     } catch (e) {
-      Alert.alert('Could not update', errorMessage(e));
+      Alert.alert(t('errors.updateFailTitle'), errorMessage(e));
     } finally {
       setMakingPrimary(false);
     }
@@ -124,7 +125,7 @@ export function usePetForm(id: string, isNew: boolean) {
 
   async function save() {
     if (!form.name.trim()) {
-      Alert.alert('Name required', "Please enter your pet's name.");
+      Alert.alert(t('account.nameRequiredTitle'), t('errors.petNameRequiredBody'));
       return;
     }
     // ponytail: age-as-input is inherently lossy; real fix is a birthdate picker.
@@ -156,7 +157,7 @@ export function usePetForm(id: string, isNew: boolean) {
       else await updatePet(id, payload);
       router.back();
     } catch (e) {
-      Alert.alert('Could not save', errorMessage(e));
+      Alert.alert(t('account.saveFailTitle'), errorMessage(e));
     } finally {
       setSaving(false);
     }

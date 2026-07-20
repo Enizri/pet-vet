@@ -7,6 +7,7 @@ import { Loading } from '@/components/ui/Loading';
 import { PetPhotoPicker } from '@/components/pet-form/PetPhotoPicker';
 import { PillRow } from '@/components/pet-form/PillRow';
 import { usePetForm } from '@/hooks/usePetForm';
+import { t } from '@/lib/i18n';
 import { ChevronLeft } from '@/lib/icons';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -42,7 +43,7 @@ export default function PetForm() {
               color: colors.ink,
             }}
           >
-            {isNew ? 'New Pet' : form.name || 'Pet'}
+            {isNew ? t('petDetail.newPetTitle') : form.name || t('petDetail.petFallback')}
           </Text>
           <View style={{ width: 24 }} />
         </View>
@@ -56,20 +57,30 @@ export default function PetForm() {
             <PetPhotoPicker photoUrl={form.photoUrl} uploading={uploading} onPress={pickPhoto} />
 
             <View style={{ gap: 14 }}>
-              <Field label="Name" value={form.name} onChangeText={(t) => setField('name', t)} placeholder="Luna" />
+              <Field
+                label={t('petDetail.nameLabel')}
+                value={form.name}
+                onChangeText={(t) => setField('name', t)}
+                placeholder={t('petDetail.namePlaceholder')}
+              />
               <PillRow
-                label="Species"
+                label={t('petDetail.speciesLabel')}
                 options={['Dog', 'Cat', 'Other']}
                 value={form.species}
                 onChange={(v) => setField('species', v)}
               />
               <Field
-                label="Breed"
+                label={t('petDetail.breedLabel')}
                 value={form.breed}
                 onChangeText={(t) => setField('breed', t)}
-                placeholder="Golden Retriever"
+                placeholder={t('petDetail.breedPlaceholder')}
               />
-              <PillRow label="Sex" options={['Female', 'Male']} value={form.sex} onChange={(v) => setField('sex', v)} />
+              <PillRow
+                label={t('petDetail.sexLabel')}
+                options={['Female', 'Male']}
+                value={form.sex}
+                onChange={(v) => setField('sex', v)}
+              />
 
               <Pressable
                 onPress={() => setField('spayed', !form.spayed)}
@@ -86,7 +97,7 @@ export default function PetForm() {
                 }}
               >
                 <Text style={{ fontFamily: fonts.sansMed, fontSize: 13.5, color: colors.ink }}>
-                  {form.sex === 'Male' ? 'Neutered' : 'Spayed'}
+                  {form.sex === 'Male' ? t('petDetail.neutered') : t('petDetail.spayed')}
                 </Text>
                 <View
                   style={{
@@ -109,7 +120,7 @@ export default function PetForm() {
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <Field
-                    label="Age (years)"
+                    label={t('petDetail.ageLabel')}
                     value={form.age}
                     onChangeText={(t) => setField('age', t)}
                     keyboardType="numeric"
@@ -118,7 +129,7 @@ export default function PetForm() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Field
-                    label="Weight (lbs)"
+                    label={t('petDetail.weightLabel')}
                     value={form.weight}
                     onChangeText={(t) => setField('weight', t)}
                     keyboardType="numeric"
@@ -128,30 +139,30 @@ export default function PetForm() {
               </View>
 
               <Field
-                label="Allergies (comma-separated)"
+                label={t('petDetail.allergiesLabel')}
                 value={form.allergies}
                 onChangeText={(t) => setField('allergies', t)}
-                placeholder="Chicken, Pollen"
+                placeholder={t('petDetail.allergiesPlaceholder')}
               />
               <Field
-                label="Medical notes"
+                label={t('petDetail.notesLabel')}
                 value={form.notes}
                 onChangeText={(t) => setField('notes', t)}
-                placeholder="Anything your care team should know"
+                placeholder={t('petDetail.notesPlaceholder')}
                 multiline
                 style={{ minHeight: 84, textAlignVertical: 'top' }}
               />
             </View>
 
             <Button
-              label={isNew ? 'Add Pet' : 'Save Changes'}
+              label={isNew ? t('petDetail.addPet') : t('petDetail.saveChanges')}
               onPress={save}
               loading={saving}
               style={{ marginTop: 22 }}
             />
             {!isNew && !isPrimary ? (
               <Button
-                label="Make Primary Pet"
+                label={t('petDetail.makePrimary')}
                 variant="secondary"
                 onPress={makePrimary}
                 loading={makingPrimary}

@@ -15,6 +15,7 @@ import { useAppointmentBooking } from '@/hooks/useAppointmentBooking';
 import { getPrimaryPet, getProfile, listAppointments, listVets, type VetOption } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { recentAppointments, upcomingAppointments } from '@/lib/booking';
+import { t } from '@/lib/i18n';
 import { Bell } from '@/lib/icons';
 import { VISIT_TYPES } from '@/lib/services';
 import { colors, fonts } from '@/lib/theme';
@@ -58,7 +59,7 @@ export default function Appointments() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
-        title="Appointments"
+        title={t('appts.title')}
         right={
           <CircleButton>
             <Bell size={17} color={colors.gold} strokeWidth={1.6} />
@@ -68,14 +69,18 @@ export default function Appointments() {
 
       <SegmentedControl segments={VISIT_TYPES} value={booking.visitType} onChange={booking.selectVisitType} />
 
-      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 18 }}>Select a Service</Text>
+      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 18 }}>
+        {t('appts.selectService')}
+      </Text>
       <ServicePicker services={booking.services} selectedIdx={booking.serviceIdx} onSelect={booking.setServiceIdx} />
 
-      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>Choose a Vet</Text>
+      <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>
+        {t('appts.chooseVet')}
+      </Text>
       <VetPicker vets={vets} selectedIdx={booking.vetIdx} onSelect={booking.setVetIdx} />
 
       <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, marginTop: 20 }}>
-        Select Date & Time
+        {t('appts.selectDateTime')}
       </Text>
       <DayPicker days={booking.days} selectedIdx={booking.dayIdx} onSelect={booking.setDayIdx} />
       <TimeSlotPicker
@@ -93,11 +98,13 @@ export default function Appointments() {
       />
 
       <View style={{ marginTop: 24 }}>
-        <SectionTitle title="Upcoming" />
+        <SectionTitle title={t('appts.upcoming')} />
       </View>
       <View style={{ gap: 10, marginTop: 12 }}>
         {upcoming.length === 0 ? (
-          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>Nothing booked yet.</Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
+            {t('appts.nothingBooked')}
+          </Text>
         ) : (
           upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => booking.onCancel(a)} />)
         )}
@@ -106,7 +113,7 @@ export default function Appointments() {
       {recent.length > 0 && (
         <>
           <View style={{ marginTop: 22 }}>
-            <SectionTitle title="Recent Visits" />
+            <SectionTitle title={t('appts.recentVisits')} />
           </View>
           <View style={{ gap: 10, marginTop: 12 }}>
             {recent.map((a) => (

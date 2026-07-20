@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Divider, SettingRow } from '@/components/more/SettingRow';
 import { LogOut, Settings, User } from '@/lib/icons';
+import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 
 export function AccountSettings({
@@ -39,27 +40,32 @@ export function AccountSettings({
           marginBottom: 12,
         }}
       >
-        Account
+        {t('account.title')}
       </Text>
       <Card style={{ paddingVertical: 4 }}>
         {editingName !== null ? (
           <View style={{ padding: 12, gap: 10 }}>
             <Field
-              label="Your name"
+              label={t('settings.yourName')}
               value={editingName}
               onChangeText={setEditingName}
-              placeholder="Full name"
+              placeholder={t('settings.fullName')}
               autoFocus
             />
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button label="Cancel" variant="secondary" style={{ flex: 1 }} onPress={() => setEditingName(null)} />
-              <Button label="Save" style={{ flex: 1 }} loading={savingName} onPress={save} />
+              <Button
+                label={t('common.cancel')}
+                variant="secondary"
+                style={{ flex: 1 }}
+                onPress={() => setEditingName(null)}
+              />
+              <Button label={t('settings.save')} style={{ flex: 1 }} loading={savingName} onPress={save} />
             </View>
           </View>
         ) : (
           <SettingRow
             icon={<User size={18} color={colors.gold} strokeWidth={1.7} />}
-            label={profileName || 'Your profile'}
+            label={profileName || t('settings.yourProfile')}
             sub={email}
             chevron
             onPress={() => setEditingName(profileName)}
@@ -70,13 +76,15 @@ export function AccountSettings({
             a persisted-nowhere switch is worse than absence. See ISSUES 010. */}
         <SettingRow
           icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />}
-          label="Help & Support"
+          label={t('settings.helpSupport')}
           chevron
-          onPress={() => Alert.alert('Help & Support', "Email care@preferredpaws.com and we'll get back within a day.")}
+          onPress={() =>
+            Alert.alert(t('settings.helpSupport'), t('settings.helpSupportBody', { email: 'care@preferredpaws.com' }))
+          }
         />
       </Card>
 
-      <Button label="Sign Out" variant="secondary" onPress={onSignOut} style={{ marginTop: 16 }} />
+      <Button label={t('common.signOut')} variant="secondary" onPress={onSignOut} style={{ marginTop: 16 }} />
       <View
         style={{
           flexDirection: 'row',
@@ -87,7 +95,7 @@ export function AccountSettings({
         }}
       >
         <LogOut size={13} color={colors.muted2} strokeWidth={1.7} />
-        <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>petVet • v1.0</Text>
+        <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>{t('settings.version')}</Text>
       </View>
       {/* CC-BY attribution for 3D pet models — see CREDITS.md */}
       <Text
@@ -99,7 +107,7 @@ export function AccountSettings({
           marginTop: 6,
         }}
       >
-        3D pet models: Cat by Poly by Google (CC-BY) • Husky by Quaternius (CC0)
+        {t('settings.attribution')}
       </Text>
     </>
   );

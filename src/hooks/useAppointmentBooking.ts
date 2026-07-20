@@ -5,6 +5,7 @@ import { createAppointment, getBookedSlots, setAppointmentStatus, type VetOption
 import { CTA_LABEL, DOW, nextDays, slotDate, TIMES } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime } from '@/lib/format';
+import { t } from '@/lib/i18n';
 import { SERVICES } from '@/lib/services';
 import type { Appointment, Pet, VisitType } from '@/lib/types';
 
@@ -60,28 +61,32 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
   }
 
   function onCancel(a: Appointment) {
-    Alert.alert('Cancel visit?', `${a.service_name} • ${formatApptDateTime(a.scheduled_at)}`, [
-      { text: 'Keep', style: 'cancel' },
-      {
-        text: 'Cancel visit',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await setAppointmentStatus(a.id, 'cancelled');
-            await reload();
-          } catch (e) {
-            Alert.alert('Could not cancel', errorMessage(e));
-          }
+    Alert.alert(
+      t('booking.cancelTitle'),
+      t('booking.cancelBody', { service: a.service_name, when: formatApptDateTime(a.scheduled_at) }),
+      [
+        { text: t('booking.keep'), style: 'cancel' },
+        {
+          text: t('booking.cancelVisit'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await setAppointmentStatus(a.id, 'cancelled');
+              await reload();
+            } catch (e) {
+              Alert.alert(t('booking.cancelFailTitle'), errorMessage(e));
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   async function onRequest() {
     if (!pet) {
-      Alert.alert('Add a pet first', 'Create a pet profile before booking.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Add pet', onPress: () => router.push('/pet/new') },
+      Alert.alert(t('booking.addPetTitle'), t('booking.addPetBody'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('booking.addPet'), onPress: () => router.push('/pet/new') },
       ]);
       return;
     }
@@ -89,18 +94,18 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
     // that grants them access to it. Refuse rather than create an orphan.
     const vet = vets[vetIdx];
     if (!vet) {
-      Alert.alert('No vet available', "Your care team isn't set up yet. Get in touch and we'll sort it out.");
+      Alert.alert(t('booking.noVetTitle'), t('booking.noVetBody'));
       return;
     }
     const svc = services[serviceIdx];
-    const t = TIMES[timeIdx];
-    const dt = slotDate(days[dayIdx], t);
+    const slot = TIMES[timeIdx];
+    const dt = slotDate(days[dayIdx], slot);
     if (dt.getTime() <= Date.now()) {
-      Alert.alert('That time has passed', 'Pick a later slot.');
+      Alert.alert(t('booking.pastTitle'), t('booking.pastBody'));
       return;
     }
     if (taken.has(dt.getTime())) {
-      Alert.alert('That time is taken', 'Pick another slot.');
+      Alert.alert(t('booking.takenTitle'), t('booking.takenBody'));
       return;
     }
     setSubmitting(true);
@@ -116,11 +121,15 @@ export function useAppointmentBooking(pet: Pet | null, vets: VetOption[], reload
       });
       await reload();
       Alert.alert(
-        'Requested',
-        `${svc.name} • ${DOW[dt.getDay()]} ${dt.getDate()} at ${t.label}.\nWe'll confirm shortly.`,
+        t('booking.requestedTitle'),
+        t('booking.requestedBody', {
+          service: svc.name,
+          when: `${DOW[dt.getDay()]} ${dt.getDate()}`,
+          time: slot.label,
+        }),
       );
     } catch (e) {
-      Alert.alert('Could not book', errorMessage(e));
+      Alert.alert(t('booking.bookFailTitle'), errorMessage(e));
     } finally {
       setSubmitting(false);
       fetchTaken().then(setTaken); // re-gray after booking — or after losing the race

@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { Loading } from '@/components/ui/Loading';
 import { bindVet, claimVet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { t } from '@/lib/i18n';
 import { clearPendingInvite, getPendingInvite } from '@/lib/invite';
 
 export default function Index() {
@@ -40,11 +41,9 @@ export default function Index() {
             // Say WHY they're landing in the client app — a vet whose code was
             // rejected otherwise gets silently demoted with no feedback at all.
             Alert.alert(
-              pending.intent === 'vet' ? 'Clinic code rejected' : 'Vet code rejected',
-              `${err.message ?? 'That code did not work.'}${
-                pending.intent === 'vet'
-                  ? '\n\nYour account was created as a pet owner. Contact us for a valid clinic code.'
-                  : ''
+              pending.intent === 'vet' ? t('auth.clinicCodeRejectedTitle') : t('auth.vetCodeRejectedTitle'),
+              `${err.message ?? t('auth.codeRejectedFallback')}${
+                pending.intent === 'vet' ? t('auth.clinicCodeRejectedOwnerNote') : ''
               }`,
             );
           }

@@ -10,6 +10,7 @@ import { CareTimeline } from '@/components/pets/CareTimeline';
 import { EmptyPetState } from '@/components/pets/EmptyPetState';
 import { PrimaryPetCard } from '@/components/pets/PrimaryPetCard';
 import { listCareEvents, listPets } from '@/lib/api';
+import { t } from '@/lib/i18n';
 import { ChevronRight, Paw, Plus } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { CareEvent, Pet } from '@/lib/types';
@@ -37,7 +38,7 @@ export default function Pets() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader
-        title="My Pets"
+        title={t('petsTab.title')}
         right={
           <CircleButton onPress={() => router.push('/pet/new')}>
             <Plus size={17} color={colors.gold} strokeWidth={1.8} />
@@ -47,8 +48,8 @@ export default function Pets() {
 
       {!primary ? (
         <EmptyPetState
-          title="Add your first pet"
-          subtitle="Breed, age, weight, allergies, and a photo."
+          title={t('petsTab.addFirstTitle')}
+          subtitle={t('petsTab.addFirstSubtitle')}
           onPress={() => router.push('/pet/new')}
         />
       ) : (

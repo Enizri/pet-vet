@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { Appointment, VisitType } from '@/lib/types';
 
 // Whether a visit is finished: explicitly completed, or its time has passed.
@@ -17,10 +18,18 @@ export const TIMES = [
 
 export type TimeSlot = (typeof TIMES)[number];
 
+// Getters so t() re-evaluates at render time. Eager t() would run at module load,
+// before loadLang() sets the active language, freezing the labels to English.
 export const CTA_LABEL: Record<VisitType, string> = {
-  'In-Clinic': 'Request Appointment',
-  'Home Visit': 'Request Home Visit',
-  Virtual: 'Book Virtual Visit',
+  get 'In-Clinic'() {
+    return t('booking.ctaInClinic');
+  },
+  get 'Home Visit'() {
+    return t('booking.ctaHomeVisit');
+  },
+  get Virtual() {
+    return t('booking.ctaVirtual');
+  },
 };
 
 // Combine a calendar day with a time-of-day slot into a concrete Date.

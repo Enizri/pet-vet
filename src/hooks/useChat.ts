@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { listMessages, sendMessage } from '@/lib/api';
+import { t } from '@/lib/i18n';
 import { CANNED_REPLIES } from '@/lib/services';
 import type { Message } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -32,7 +33,7 @@ export function useChat(onSent?: () => void) {
       // Canned care-team reply so "send → get a reply" lands (no vet client yet).
       setTimeout(async () => {
         try {
-          const reply = CANNED_REPLIES[Math.floor(Math.random() * CANNED_REPLIES.length)];
+          const reply = t(CANNED_REPLIES[Math.floor(Math.random() * CANNED_REPLIES.length)]);
           const r = await sendMessage(reply, 'care_team');
           setData((prev) => [...(prev ?? []), r]);
           onSent?.();
@@ -44,7 +45,7 @@ export function useChat(onSent?: () => void) {
       // drop the optimistic bubble, put the text back in the composer
       setData((prev) => (prev ?? []).filter((m) => m.id !== optimistic.id));
       setDraft(body);
-      Alert.alert('Message not sent', 'Check your connection and try again.');
+      Alert.alert(t('errors.messageNotSentTitle'), t('errors.messageNotSentBody'));
     }
   }
 

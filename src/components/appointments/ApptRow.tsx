@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card';
 import { IconChip } from '@/components/ui/IconChip';
 import { isApptDone } from '@/lib/booking';
 import { formatApptDateTime } from '@/lib/format';
+import { t } from '@/lib/i18n';
 import { House, Phone } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
@@ -28,7 +29,7 @@ export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress
           {suffix ? ` • ${suffix}` : ''}
         </Text>
       </View>
-      <Badge label={done ? 'Completed' : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
+      <Badge label={done ? t('apptUi.completed') : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
     </Card>
   );
   return onPress ? <Pressable onPress={onPress}>{row}</Pressable> : row;

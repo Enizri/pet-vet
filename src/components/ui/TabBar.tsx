@@ -3,24 +3,76 @@ import type { ComponentType } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, Ellipsis, House, MessageCircle, Paw, User, type IconProps } from '@/lib/icons';
+import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 
 export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> };
 
+// `label` is a getter so t() re-evaluates at render time. An eager t() here would
+// run at module load — before loadLang() sets the active language — freezing every
+// tab to English.
 export const CLIENT_TABS: Tab[] = [
-  { name: 'home', label: 'Home', Icon: House },
-  { name: 'pets', label: 'My Pets', Icon: Paw },
-  { name: 'appointments', label: 'Appointments', Icon: Calendar },
-  { name: 'messages', label: 'Messages', Icon: MessageCircle },
-  { name: 'more', label: 'More', Icon: Ellipsis },
+  {
+    name: 'home',
+    get label() {
+      return t('ui.tabHome');
+    },
+    Icon: House,
+  },
+  {
+    name: 'pets',
+    get label() {
+      return t('ui.tabPets');
+    },
+    Icon: Paw,
+  },
+  {
+    name: 'appointments',
+    get label() {
+      return t('ui.tabAppointments');
+    },
+    Icon: Calendar,
+  },
+  {
+    name: 'messages',
+    get label() {
+      return t('ui.tabMessages');
+    },
+    Icon: MessageCircle,
+  },
+  {
+    name: 'more',
+    get label() {
+      return t('more.title');
+    },
+    Icon: Ellipsis,
+  },
 ];
 
 // 'account', not 'more': route groups are silent URL segments, so a (vet)/more
 // would share the /more path with the client tab and make that URL ambiguous.
 export const VET_TABS: Tab[] = [
-  { name: 'schedule', label: 'Schedule', Icon: Calendar },
-  { name: 'clients', label: 'Clients', Icon: User },
-  { name: 'account', label: 'Account', Icon: Ellipsis },
+  {
+    name: 'schedule',
+    get label() {
+      return t('ui.tabSchedule');
+    },
+    Icon: Calendar,
+  },
+  {
+    name: 'clients',
+    get label() {
+      return t('ui.tabClients');
+    },
+    Icon: User,
+  },
+  {
+    name: 'account',
+    get label() {
+      return t('account.title');
+    },
+    Icon: Ellipsis,
+  },
 ];
 
 export function TabBar({ state, navigation, tabs = CLIENT_TABS }: BottomTabBarProps & { tabs?: Tab[] }) {
