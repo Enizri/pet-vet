@@ -14,10 +14,12 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
     <Pressable
       onPress={onViewProfile}
       style={{
-        marginTop: 18,
-        borderRadius: 24,
+        // bleed across Screen's 20px horizontal padding; sits flush under the status bar
+        marginHorizontal: -20,
+        borderBottomLeftRadius: 24,
+        borderBottomRightRadius: 24,
         overflow: 'hidden',
-        height: 234,
+        height: 420,
         backgroundColor: colors.cardAlt,
       }}
     >

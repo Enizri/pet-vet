@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View 
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
+import { useTabBarSpace } from '@/components/ui/PagerTabBar';
 import { ChatBubble } from '@/components/messages/ChatBubble';
 import { ChatComposer } from '@/components/messages/ChatComposer';
 import { ChatHeader } from '@/components/messages/ChatHeader';
@@ -12,6 +13,7 @@ import { colors, fonts } from '@/lib/theme';
 
 export default function Messages() {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const scrollRef = useRef<ScrollView>(null);
 
   const scrollToEnd = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
@@ -21,7 +23,8 @@ export default function Messages() {
   if (error && !messages.length) return <ErrorView message={error} onRetry={reload} />;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    // paddingBottom keeps the composer above the overlaid glass tab bar
+    <View style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: tabBarSpace }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ChatHeader />
 

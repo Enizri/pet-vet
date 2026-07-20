@@ -11,14 +11,8 @@ export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> 
 // `label` is a getter so t() re-evaluates at render time. An eager t() here would
 // run at module load — before loadLang() sets the active language — freezing every
 // tab to English.
+// home sits in the middle so the dial rests centered on it
 export const CLIENT_TABS: Tab[] = [
-  {
-    name: 'home',
-    get label() {
-      return t('ui.tabHome');
-    },
-    Icon: House,
-  },
   {
     name: 'pets',
     get label() {
@@ -32,6 +26,13 @@ export const CLIENT_TABS: Tab[] = [
       return t('ui.tabAppointments');
     },
     Icon: Calendar,
+  },
+  {
+    name: 'home',
+    get label() {
+      return t('ui.tabHome');
+    },
+    Icon: House,
   },
   {
     name: 'messages',

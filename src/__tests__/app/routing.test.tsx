@@ -2,6 +2,13 @@ import { fireEvent, renderRouter, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 import { getPendingInvite, setPendingInvite, clearPendingInvite } from '@/lib/invite';
 
+// expo-router/testing-library force-mocks reanimated with its stripped-down
+// mock, which lacks the useHandler/useEvent hooks the tab pager needs. The real
+// module runs fine under jest (worklets resolver + setUpTests), so restore it.
+// dontMock (not unmock) on purpose: unmock would hoist above the import and get
+// overridden by the testing-library's own jest.mock call.
+jest.dontMock('react-native-reanimated');
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
