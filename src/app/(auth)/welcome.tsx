@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import LottieView from 'lottie-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RoleCard } from '@/components/auth/RoleCard';
 import { Paw, Stethoscope } from '@/lib/icons';
@@ -46,37 +47,44 @@ export default function Welcome() {
         <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       </Animated.View>
       <LinearGradient
-        colors={['rgba(28,36,26,0.45)', 'rgba(28,36,26,0.15)', 'rgba(28,36,26,0.7)']}
+        colors={['rgba(28,36,26,0.45)', 'rgba(28,36,26,0.15)', 'rgba(28,36,26,0.4)']}
         locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
+      />
+      {/* Soft white fog rising from the bottom — the pills sit in light while
+          the footage stays bright above. Matches the login screen. */}
+      <LinearGradient
+        colors={['rgba(250,249,246,0)', 'rgba(250,249,246,0.55)', 'rgba(250,249,246,0.92)']}
+        locations={[0, 0.6, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '72%' }}
       />
 
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flex: 1, paddingHorizontal: 24, paddingBottom: sp(3) }}>
           {/* Centered wordmark over the footage — the image is the message. */}
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: sp(4) }}>
             <Animated.View entering={FadeInDown.duration(700)} style={{ alignItems: 'center', gap: sp(3) }}>
-              <Paw size={44} color={colors.cream} />
+              <LottieView
+                source={require('../../../assets/animations/paw-loader-white.json')}
+                autoPlay
+                loop={false}
+                speed={0.5}
+                style={{ width: 200, height: 200, marginBottom: -sp(6) }}
+              />
               <Text
                 style={{
                   fontFamily: fonts.serif,
                   fontSize: 38,
-                  color: colors.cream,
-                  textShadowColor: 'rgba(28,36,26,0.45)',
-                  textShadowRadius: 14,
-                  textShadowOffset: { width: 0, height: 2 },
+                  color: colors.forest,
                 }}
               >
-                Preferred Paws
+                petVet
               </Text>
               <Text
                 style={{
                   fontFamily: fonts.serifItalic,
                   fontSize: 16,
-                  color: 'rgba(241,236,222,0.9)',
-                  textShadowColor: 'rgba(28,36,26,0.45)',
-                  textShadowRadius: 10,
-                  textShadowOffset: { width: 0, height: 1 },
+                  color: colors.muted,
                   marginTop: -sp(1),
                 }}
               >
@@ -89,13 +97,13 @@ export default function Welcome() {
           <View style={{ gap: sp(3) }}>
             <RoleCard
               icon={<Paw size={18} color={colors.goldDeep} />}
-              label="Continue as Pet Owner"
+              label="Sign up as Pet Owner"
               enterDelay={300}
               onPress={() => router.push('/(auth)/signup')}
             />
             <RoleCard
               icon={<Stethoscope size={18} color={colors.goldDeep} />}
-              label="Continue as Veterinarian"
+              label="Sign up as Veterinarian"
               enterDelay={560}
               onPress={() => router.push('/(auth)/vet')}
             />
@@ -106,12 +114,12 @@ export default function Welcome() {
               style={{
                 fontFamily: fonts.sans,
                 fontSize: 13,
-                color: 'rgba(241,236,222,0.85)',
+                color: colors.muted,
                 textAlign: 'center',
                 paddingVertical: sp(2),
               }}
             >
-              Already with us? <Text style={{ fontFamily: fonts.sansBold, color: colors.cream }}>Sign in</Text>
+              Already with us? <Text style={{ fontFamily: fonts.sansBold, color: colors.forest }}>Sign in</Text>
             </Animated.Text>
           </View>
         </View>

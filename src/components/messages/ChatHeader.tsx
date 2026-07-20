@@ -31,7 +31,7 @@ export function ChatHeader() {
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>Dr. Sophia Harper</Text>
           <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }}>
-            Preferred Paws Care Team
+            petVet Care Team
           </Text>
         </View>
       </View>

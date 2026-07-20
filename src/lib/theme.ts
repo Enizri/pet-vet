@@ -1,4 +1,4 @@
-// Design tokens extracted from the Preferred Paws prototype.
+// Design tokens extracted from the petVet prototype.
 
 export const colors = {
   bg: '#F5EFE3', // app background (cream)

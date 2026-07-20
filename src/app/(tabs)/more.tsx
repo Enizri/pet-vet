@@ -59,7 +59,7 @@ export default function More() {
   }
 
   function confirmSignOut() {
-    Alert.alert('Sign out', 'Sign out of Preferred Paws?', [
+    Alert.alert('Sign out', 'Sign out of petVet?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
     ]);

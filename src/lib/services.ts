@@ -15,7 +15,7 @@ export type Service = {
   icon: ServiceIcon;
 };
 
-// Exact menu from the Preferred Paws prototype (In-Clinic & Home Visit share the
+// Exact menu from the petVet prototype (In-Clinic & Home Visit share the
 // same services; only the description wording for "Wellness Check" differs by venue).
 export const SERVICES: Record<VisitType, Service[]> = {
   'In-Clinic': [
