@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 export default function VetLayout() {
   const { session, role } = useAuth();
 
-  if (!session) return <Redirect href="/(auth)/welcome" />;
+  if (!session) return <Redirect href="/(auth)/login" />;
   if (role && role !== 'vet') return <Redirect href="/(tabs)/home" />;
   // Role still loading — render nothing rather than flash a tab bar the user may
   // not be entitled to.
