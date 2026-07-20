@@ -9,7 +9,7 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 if (!url || !anonKey) {
   // Surfaced once at startup; the app still mounts so the error is visible in-app.
   console.warn(
-    '[Preferred Paws] Missing Supabase env. Copy .env.example to .env and fill ' +
+    '[petVet] Missing Supabase env. Copy .env.example to .env and fill ' +
       'EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then restart Expo.',
   );
 }

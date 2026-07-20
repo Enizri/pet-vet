@@ -16,6 +16,7 @@ export function AuthScreenLayout({
   subtitleSize = 15,
   headerMarginBottom = 34,
   headerDivider = false,
+  art,
   children,
 }: {
   title: string;
@@ -25,6 +26,8 @@ export function AuthScreenLayout({
   subtitleSize?: number;
   headerMarginBottom?: number;
   headerDivider?: boolean;
+  // Optional header artwork (e.g. a Lottie) shown instead of the Paw mark.
+  art?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -35,6 +38,13 @@ export function AuthScreenLayout({
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
+      {/* Pale sky fog at the very top, dissolving into the cream — the luxe
+          "light room" read shared with the welcome and login screens. */}
+      <LinearGradient
+        colors={['#D9E7F0', '#E9F0F1', 'rgba(245,239,227,0)']}
+        locations={[0, 0.5, 1]}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '42%' }}
+      />
       <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
@@ -42,7 +52,7 @@ export function AuthScreenLayout({
             keyboardShouldPersistTaps="handled"
           >
             <View style={{ alignItems: 'center', marginBottom: headerMarginBottom }}>
-              <Paw size={pawSize} color={colors.gold} />
+              {art ?? <Paw size={pawSize} color={colors.gold} />}
               <Text
                 style={{
                   fontFamily: fonts.serif,

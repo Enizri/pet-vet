@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Preferred Paws",
+    "name": "petVet",
     "slug": "preferred-paws",
     "version": "0.4.0",
     "orientation": "portrait",
@@ -38,7 +38,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Preferred Paws uses your photos so you can set a picture for your pet."
+          "photosPermission": "petVet uses your photos so you can set a picture for your pet."
         }
       ],
       "expo-video"
