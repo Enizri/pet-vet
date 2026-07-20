@@ -14,11 +14,11 @@ export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> 
 // home sits in the middle so the dial rests centered on it
 export const CLIENT_TABS: Tab[] = [
   {
-    name: 'pets',
+    name: 'messages',
     get label() {
-      return t('ui.tabPets');
+      return t('ui.tabMessages');
     },
-    Icon: Paw,
+    Icon: MessageCircle,
   },
   {
     name: 'appointments',
@@ -35,11 +35,11 @@ export const CLIENT_TABS: Tab[] = [
     Icon: House,
   },
   {
-    name: 'messages',
+    name: 'pets',
     get label() {
-      return t('ui.tabMessages');
+      return t('ui.tabPets');
     },
-    Icon: MessageCircle,
+    Icon: Paw,
   },
   {
     name: 'more',
