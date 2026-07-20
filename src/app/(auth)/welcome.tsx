@@ -7,7 +7,6 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import LottieView from 'lottie-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RoleCard } from '@/components/auth/RoleCard';
-import { LanguageToggle } from '@/components/ui/LanguageToggle';
 import { t } from '@/lib/i18n';
 import { Paw, Stethoscope } from '@/lib/icons';
 import { colors, fonts, sp } from '@/lib/theme';
@@ -62,10 +61,6 @@ export default function Welcome() {
       />
 
       <SafeAreaView style={{ flex: 1 }}>
-        {/* Language switch — top-right, over the empty video sky. */}
-        <View style={{ position: 'absolute', top: sp(2), right: 24, width: 128, zIndex: 10 }}>
-          <LanguageToggle dark />
-        </View>
         <View style={{ flex: 1, paddingHorizontal: 24, paddingBottom: sp(3) }}>
           {/* Centered wordmark over the footage — the image is the message. */}
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: sp(4) }}>
