@@ -6,6 +6,11 @@ import type { VisitType } from '@/lib/types';
 
 export const VISIT_TYPES: VisitType[] = ['In-Clinic', 'Home Visit', 'Virtual'];
 
+// Narrow a route param (arrives as an arbitrary string) back to a VisitType.
+export function asVisitType(v: unknown): VisitType {
+  return VISIT_TYPES.includes(v as VisitType) ? (v as VisitType) : 'In-Clinic';
+}
+
 export type ServiceIcon = 'heart' | 'shield' | 'cross' | 'paw' | 'brain' | 'bowl';
 
 export type Service = {

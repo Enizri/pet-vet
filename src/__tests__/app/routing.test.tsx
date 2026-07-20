@@ -109,6 +109,19 @@ describe('role-based routing after sign-in', () => {
   }, 15000);
 });
 
+describe('booking wizard', () => {
+  it('opens the vet step when a visit category is tapped', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/appointments' });
+    await waitFor(() => expect(result.getByText('In-Clinic Visit')).toBeTruthy());
+
+    fireEvent.press(result.getByText('In-Clinic Visit'));
+    await waitFor(() => expect(result.getPathname()).toBe('/book/vet'));
+  }, 15000);
+});
+
 describe('vet signup code redemption', () => {
   it('claims the code, promotes to vet, and routes to the vet app', async () => {
     // The state right after a vet-door signup: session exists, profile row is

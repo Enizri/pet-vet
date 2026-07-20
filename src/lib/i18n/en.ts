@@ -108,6 +108,15 @@ export const en = {
   'appts.upcoming': 'Upcoming',
   'appts.nothingBooked': 'Nothing booked yet.',
   'appts.recentVisits': 'Recent Visits',
+  'appts.catInClinic': 'In-Clinic Visit',
+  'appts.catInClinicDesc': 'Bring your pet to the clinic.',
+  'appts.catHomeVisit': 'Home Visit',
+  'appts.catHomeVisitDesc': 'We come to you.',
+  'appts.catVirtual': 'Virtual Visit',
+  'appts.catVirtualDesc': 'Video consult from anywhere.',
+  'appts.chooseDate': 'Choose a Date',
+  'appts.chooseTime': 'Choose a Time',
+  'appts.noSlots': 'No open times on this day — go back and pick another date.',
 
   // Messages tab (messages screen + components/messages)
   'chat.title': 'Messages',

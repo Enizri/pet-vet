@@ -37,6 +37,9 @@ function RootNavigator() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="(vet)" />
       <Stack.Screen name="pet/[id]" options={{ presentation: 'card' }} />
+      <Stack.Screen name="book/vet" options={{ presentation: 'card' }} />
+      <Stack.Screen name="book/service" options={{ presentation: 'card' }} />
+      <Stack.Screen name="book/date" options={{ presentation: 'card' }} />
     </Stack>
   );
 }
