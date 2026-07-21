@@ -184,7 +184,7 @@ const vetGlass: ThemeGlass = {
   fallbackBg: 'rgba(251,247,239,0.82)',
 };
 
-export const clientTheme: Theme = { colors, gradients, glass, ctaGradient: ['#C4614F', '#D68E75'] };
+export const clientTheme: Theme = { colors, gradients, glass, ctaGradient: ['#CD6550', '#E29877'] };
 export const vetTheme: Theme = { colors: vetColors, gradients: vetGradients, glass: vetGlass };
 
 const ThemeContext = createContext<Theme>(clientTheme);

@@ -43,12 +43,14 @@ const DIR = I18nManager.isRTL ? -1 : 1;
 // Colors keyed by tab name so they stay with the feature after order swaps.
 // Muted coral→clay→plum sweep — same family as the client palette (theme.ts),
 // all deep enough for the white icons (≥ ~3:1) and hue-distinct from neighbors.
+// glow is a brighter sibling of base: the focused orb's bloom disc + shadow use
+// it, so the resting dial stays muted while the focused orb visibly shines.
 const TAB_COLORS: Record<string, { base: string; glow: string }> = {
-  messages: { base: '#6F4A63', glow: '#6F4A63' }, // deep plum
-  appointments: { base: '#AC566A', glow: '#AC566A' }, // dusty rose
-  home: { base: '#BE5D4E', glow: '#BE5D4E' }, // dusty coral (matches primary)
-  pets: { base: '#A9714F', glow: '#A9714F' }, // muted clay
-  more: { base: '#95687B', glow: '#95687B' }, // mauve
+  messages: { base: '#785070', glow: '#A05C8C' }, // deep plum
+  appointments: { base: '#B75F74', glow: '#E06A85' }, // dusty rose
+  home: { base: '#C96453', glow: '#F0705A' }, // dusty coral (matches primary)
+  pets: { base: '#B37A57', glow: '#E0925E' }, // muted clay
+  more: { base: '#9F7186', glow: '#C27E9C' }, // mauve
 };
 
 function focusBoost(ad: number) {
