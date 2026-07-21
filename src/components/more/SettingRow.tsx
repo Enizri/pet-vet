@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { IconChip } from '@/components/ui/IconChip';
 import { ChevronRight } from '@/lib/icons';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 export function SettingRow({
   icon,
@@ -19,6 +19,7 @@ export function SettingRow({
   chevron?: boolean;
   onPress?: () => void;
 }) {
+  const { colors } = useTheme();
   const row = (
     <View
       style={{
@@ -45,5 +46,6 @@ export function SettingRow({
 }
 
 export function Divider() {
+  const { colors } = useTheme();
   return <View style={{ height: 1, backgroundColor: colors.borderAlt, marginHorizontal: 12 }} />;
 }

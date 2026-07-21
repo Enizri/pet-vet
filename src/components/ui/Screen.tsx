@@ -4,7 +4,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTabBarSpace } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { useSharedScreenBackground } from '@/components/ui/SharedScreenBackground';
-import { colors } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 // Standard cream screen with a top safe-area inset and bottom padding that
 // clears the custom tab bar. Most tab screens scroll. Ambient wash lives in
@@ -25,6 +25,7 @@ export function Screen({
   // Opt out to keep a flat cream fill (rare — e.g. a full-bleed photo modal).
   background?: boolean;
 }) {
+  const { colors } = useTheme();
   const tabBarSpace = useTabBarSpace();
   const sharedBg = useSharedScreenBackground();
   const showBg = background && !sharedBg;

@@ -6,7 +6,7 @@ import { isApptDone } from '@/lib/booking';
 import { formatApptDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { House, Phone } from '@/lib/icons';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 
 // Appointment summary row. Read-only by default; pass onPress (e.g. to cancel)
@@ -14,6 +14,7 @@ import type { Appointment } from '@/lib/types';
 // vet's own schedule shows the pet and client there instead, since naming the
 // vet to themselves says nothing.
 export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress?: () => void; caption?: string }) {
+  const { colors } = useTheme();
   const Icon = appt.visit_type === 'Virtual' ? Phone : House;
   const done = isApptDone(appt);
   const suffix = caption ?? appt.vet_name;

@@ -10,7 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { upcomingAppointments } from '@/lib/booking';
 import { ageString } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
@@ -22,6 +22,7 @@ function petLine(pet: Pet): string {
 }
 
 export default function VetClients() {
+  const { colors } = useTheme();
   const { user } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<VetClient[]>(() => listVetClients(user!.id));
 

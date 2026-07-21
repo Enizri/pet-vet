@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, Ellipsis, House, MessageCircle, Paw, User, type IconProps } from '@/lib/icons';
 import { t } from '@/lib/i18n';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> };
 
@@ -77,6 +77,7 @@ export const VET_TABS: Tab[] = [
 ];
 
 export function TabBar({ state, navigation, tabs = CLIENT_TABS }: BottomTabBarProps & { tabs?: Tab[] }) {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View

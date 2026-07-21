@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 export function SectionTitle({
   title,
@@ -12,6 +12,7 @@ export function SectionTitle({
   onAction?: () => void;
   size?: number;
 }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{

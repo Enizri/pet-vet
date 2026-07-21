@@ -11,11 +11,12 @@ import { isApptDone, recentAppointments, upcomingAppointments } from '@/lib/book
 import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
 export default function VetSchedule() {
+  const { colors } = useTheme();
   const { user } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<VetClient[]>(() => listVetClients(user!.id));
 

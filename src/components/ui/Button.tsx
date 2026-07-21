@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fonts, radius } from '@/lib/theme';
+import { fonts, radius, useTheme } from '@/lib/theme';
 
 export function Button({
   label,
@@ -16,6 +16,7 @@ export function Button({
   variant?: 'primary' | 'secondary';
   style?: StyleProp<ViewStyle>;
 }) {
+  const { colors } = useTheme();
   const primary = variant === 'primary';
   const isOff = disabled || loading;
   return (

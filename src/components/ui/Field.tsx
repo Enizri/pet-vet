@@ -1,5 +1,5 @@
 import { Text, TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
-import { colors, fonts, radius } from '@/lib/theme';
+import { fonts, radius, useTheme } from '@/lib/theme';
 
 // Keyboards whose content is inherently left-to-right (emails, digits, phone).
 // In Hebrew/RTL mode these inputs must stay LTR — left-aligned, cursor left —
@@ -21,6 +21,7 @@ export function Field({
   secureTextEntry,
   ...inputProps
 }: TextInputProps & { label?: string; ltr?: boolean }) {
+  const { colors } = useTheme();
   // Force LTR for password + number/email/phone fields (or when told to). Left
   // undefined for free text → follows the app's writing direction.
   const forceLtr = ltr ?? (secureTextEntry === true || (keyboardType != null && LTR_KEYBOARDS.includes(keyboardType)));

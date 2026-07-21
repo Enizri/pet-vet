@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 // A 34px round outlined icon button (header actions: bell, plus, …).
 export function CircleButton({ onPress, children }: { onPress?: () => void; children: ReactNode }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -26,6 +27,7 @@ export function CircleButton({ onPress, children }: { onPress?: () => void; chil
 // Centered Cormorant title with optional left/right slots (kept equal width so
 // the title stays centered).
 export function ScreenHeader({ title, left, right }: { title: string; left?: ReactNode; right?: ReactNode }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{

@@ -10,7 +10,7 @@ import { getProfile, updateProfile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { t } from '@/lib/i18n';
-import { colors } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 import type { Profile } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
@@ -18,6 +18,7 @@ import { useLoad } from '@/lib/useLoad';
 // treatment plans; neither is the vet's, and an empty section is worse than no
 // section.
 export default function VetAccount() {
+  const { colors } = useTheme();
   const { user, signOut } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<Profile | null>(() => getProfile(user!.id));
   const [savingName, setSavingName] = useState(false);
