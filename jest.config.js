@@ -10,6 +10,11 @@ module.exports = {
   moduleNameMapper: {
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
+    // jest-expo resolves lucide's "react-native" export condition to an ESM
+    // .mjs bundle jest can't parse (it isn't in the preset's transform
+    // allowlist). Point at the CJS build — cheaper than babel-transforming
+    // ~1500 icon modules. Metro is unaffected; this is jest-only.
+    '^lucide-react-native$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
   },
   collectCoverageFrom: ['src/lib/**/*.ts'],
 };

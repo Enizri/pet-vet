@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "petVet",
-    "slug": "preferred-paws",
+    "slug": "vetapp",
     "version": "0.5.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -10,7 +10,8 @@
     "backgroundColor": "#F5EFE3",
     "ios": {
       "supportsTablet": true,
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.coflow.vetapp"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +20,9 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["android.permission.RECORD_AUDIO"],
+      "package": "com.coflow.vetapp"
     },
     "web": {
       "output": "single",
@@ -46,6 +49,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f197c60d-2bdb-4468-b615-bab297ced3f2"
+      }
+    },
+    "owner": "coflow"
   }
 }

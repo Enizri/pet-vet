@@ -2,8 +2,10 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { TabBar, VET_TABS } from '@/components/ui/TabBar';
 import { useAuth } from '@/lib/auth';
+import { useLang } from '@/lib/i18n';
 
 export default function VetLayout() {
+  useLang(); // re-render tab bar labels when language changes
   const { session, role } = useAuth();
 
   if (!session) return <Redirect href="/(auth)/login" />;
