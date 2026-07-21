@@ -9,6 +9,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CLIENT_TABS, type Tab } from '@/components/ui/TabBar';
 import { fonts } from '@/lib/theme';
 
@@ -25,6 +26,7 @@ const TOP_Y = 72;
 const BTN_W = 104;
 const CIRCLE = 66;
 const CIRCLE_CY = 33;
+const GLOW = CIRCLE * 2.4; // bloom gradient disc diameter (aura spread)
 const RAIL_H = 210;
 // One index unit of drag = the on-screen distance between focus and its
 // neighbor, so orbs track the finger ~1:1 instead of skipping ahead.
@@ -155,27 +157,33 @@ function TabButton({
         slide,
       ]}
     >
-      {/* Fixed-shadow bloom disc behind the orb; only its opacity animates. */}
+      {/* Radial-gradient bloom behind the orb; only its opacity animates.
+          A gradient (not a shadow) so the tinted aura renders identically on
+          iOS and Android and the falloff is tunable via the stops. */}
       <Animated.View
         pointerEvents="none"
         style={[
           {
             position: 'absolute',
-            left: (BTN_W - CIRCLE) / 2,
-            top: 0,
-            width: CIRCLE,
-            height: CIRCLE,
-            borderRadius: CIRCLE / 2,
-            backgroundColor: tint.glow,
-            shadowColor: tint.glow,
-            shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 1,
-            shadowRadius: 52,
-            elevation: 32,
+            left: (BTN_W - GLOW) / 2,
+            top: (CIRCLE - GLOW) / 2,
+            width: GLOW,
+            height: GLOW,
           },
           halo,
         ]}
-      />
+      >
+        <Svg width={GLOW} height={GLOW}>
+          <Defs>
+            <RadialGradient id={`bloom-${tab.name}`} cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor={tint.glow} stopOpacity={0.7} />
+              <Stop offset="0.45" stopColor={tint.glow} stopOpacity={0.32} />
+              <Stop offset="1" stopColor={tint.glow} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={GLOW / 2} cy={GLOW / 2} r={GLOW / 2} fill={`url(#bloom-${tab.name})`} />
+        </Svg>
+      </Animated.View>
       <View
         accessible
         accessibilityRole="button"
