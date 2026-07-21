@@ -31,7 +31,8 @@ export default function Home() {
   });
   const heroFx = useAnimatedStyle(() => ({
     transform: [{ translateY: interpolate(scrollY.value, [0, 400], [0, 200], Extrapolation.CLAMP) }],
-    opacity: interpolate(scrollY.value, [0, 320], [1, 0], Extrapolation.CLAMP),
+    // Fade starts after the title reveal (25-100) has fully played.
+    opacity: interpolate(scrollY.value, [120, 420], [1, 0], Extrapolation.CLAMP),
   }));
 
   if (loading && !data) return <Loading />;
@@ -49,7 +50,7 @@ export default function Home() {
     >
       {pet ? (
         <Animated.View style={heroFx}>
-          <PetHeroPhoto pet={pet} onViewProfile={() => router.push(`/pet/${pet.id}`)} />
+          <PetHeroPhoto pet={pet} scrollY={scrollY} onViewProfile={() => router.push(`/pet/${pet.id}`)} />
         </Animated.View>
       ) : (
         <EmptyPetState

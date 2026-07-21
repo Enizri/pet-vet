@@ -3,11 +3,13 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { Paw } from '@/lib/icons';
-import { colors, fonts, glass, gradients, radius } from '@/lib/theme';
+import { colors, fonts, glass, radius } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
 
 // Photo hero. Full-bleed under the status bar — no overflow+radius clip on the
@@ -25,7 +27,16 @@ function mixRgb(a: string, b: string, t: number): [number, number, number] {
   return [ch(16), ch(8), ch(0)];
 }
 
-export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: () => void }) {
+export function PetHeroPhoto({
+  pet,
+  onViewProfile,
+  scrollY,
+}: {
+  pet: Pet;
+  onViewProfile: () => void;
+  // Scroll offset of the surrounding Screen — drives the title reveal.
+  scrollY?: SharedValue<number>;
+}) {
   // Gallery slideshow: photo_urls in order, legacy single photo_url as fallback.
   const photos = pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
   const [index, setIndex] = useState(0);
@@ -42,6 +53,18 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
   const { height: winH } = useWindowDimensions();
   const [wr, wg, wb] = mixRgb(colors.bg, colors.promoBg, Math.min(1, HERO_H / winH / 0.55));
   const washTone = (a: number) => `rgba(${wr},${wg},${wb},${a})`;
+
+  // Name + chip live top-leading over the photo, hidden at rest; scrolling
+  // down fades/slides them in (clean photo first, identity on intent).
+  const insets = useSafeAreaInsets();
+  const titleFx = useAnimatedStyle(() => {
+    if (!scrollY) return { opacity: 1, transform: [{ translateY: 0 }] };
+    const v = scrollY.value;
+    return {
+      opacity: interpolate(v, [25, 100], [0, 1], Extrapolation.CLAMP),
+      transform: [{ translateY: interpolate(v, [25, 100], [16, 0], Extrapolation.CLAMP) }],
+    };
+  });
   return (
     <Pressable
       onPress={onViewProfile}
@@ -75,11 +98,11 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
           <Paw size={64} color={colors.sand} />
         </View>
       )}
-      {/* Title scrim */}
+      {/* Title scrim — soft plum-dark from the top, under the reveal block */}
       <LinearGradient
-        colors={[...gradients.scrim]}
-        locations={[...gradients.scrimLocations]}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '58%' }}
+        colors={['rgba(42,30,38,0.42)', 'rgba(42,30,38,0)']}
+        locations={[0, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 190 }}
         pointerEvents="none"
       />
       {/* Tall soft dissolve into ScreenBackground wash, ending on the sampled
@@ -115,7 +138,7 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
           ))}
         </View>
       ) : null}
-      <View style={{ position: 'absolute', left: 20, right: 20, bottom: 148 }}>
+      <Animated.View style={[{ position: 'absolute', start: 20, end: 20, top: insets.top + 12 }, titleFx]}>
         <Text
           style={{
             fontFamily: fonts.serif,
@@ -142,7 +165,7 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
           {[pet.breed, ageString(pet.birthdate)].filter(Boolean).join(' • ')}
         </Text>
         <ViewProfileChip />
-      </View>
+      </Animated.View>
     </Pressable>
   );
 }
