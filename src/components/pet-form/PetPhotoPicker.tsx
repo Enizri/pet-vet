@@ -1,66 +1,89 @@
 import { Image } from 'expo-image';
-import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Camera, Paw } from '@/lib/icons';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Camera, Paw, X } from '@/lib/icons';
 import { colors } from '@/lib/theme';
 
+const TILE = 84;
+
+// Horizontal photo gallery editor: existing photos (first = cover, shown with
+// a coral frame) + an add tile. Remove via the X badge on each photo.
 export function PetPhotoPicker({
-  photoUrl,
+  photoUrls,
   uploading,
-  onPress,
+  onAdd,
+  onRemove,
 }: {
-  photoUrl: string | null;
+  photoUrls: string[];
   uploading: boolean;
-  onPress: () => void;
+  onAdd: () => void;
+  onRemove: (index: number) => void;
 }) {
   return (
-    <Pressable onPress={onPress} style={{ alignSelf: 'center', marginBottom: 22 }}>
-      <View
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ marginBottom: 22 }}
+      contentContainerStyle={{ gap: 10, paddingVertical: 6, paddingHorizontal: 2 }}
+    >
+      {photoUrls.map((url, i) => (
+        <View key={url}>
+          <View
+            style={{
+              width: TILE,
+              height: TILE,
+              borderRadius: 22,
+              overflow: 'hidden',
+              borderWidth: i === 0 ? 2 : 0,
+              borderColor: colors.forest,
+              backgroundColor: colors.cardAlt,
+            }}
+          >
+            <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+          </View>
+          <Pressable
+            onPress={() => onRemove(i)}
+            hitSlop={8}
+            style={{
+              position: 'absolute',
+              top: -6,
+              right: -6,
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: colors.ink,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 2,
+              borderColor: colors.bg,
+            }}
+          >
+            <X size={12} color={colors.cream} strokeWidth={2.2} />
+          </Pressable>
+        </View>
+      ))}
+      <Pressable
+        onPress={onAdd}
+        disabled={uploading}
         style={{
-          width: 104,
-          height: 104,
-          borderRadius: 28,
+          width: TILE,
+          height: TILE,
+          borderRadius: 22,
           backgroundColor: colors.cardAlt,
           alignItems: 'center',
           justifyContent: 'center',
-          overflow: 'hidden',
+          borderWidth: 1,
+          borderColor: colors.borderSoft,
+          borderStyle: 'dashed',
         }}
       >
-        {photoUrl ? (
-          <Image source={{ uri: photoUrl }} style={{ width: 104, height: 104 }} contentFit="cover" />
-        ) : (
-          <Paw size={40} color={colors.sand} />
-        )}
         {uploading ? (
-          <View
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundColor: 'rgba(43,24,38,0.4)',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <ActivityIndicator color={colors.cream} />
-          </View>
-        ) : null}
-      </View>
-      <View
-        style={{
-          position: 'absolute',
-          right: -4,
-          bottom: -4,
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: colors.forest,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderWidth: 3,
-          borderColor: colors.bg,
-        }}
-      >
-        <Camera size={17} color={colors.cream} strokeWidth={1.7} />
-      </View>
-    </Pressable>
+          <ActivityIndicator color={colors.forest} />
+        ) : photoUrls.length === 0 ? (
+          <Paw size={30} color={colors.sand} />
+        ) : (
+          <Camera size={24} color={colors.goldDeep} strokeWidth={1.7} />
+        )}
+      </Pressable>
+    </ScrollView>
   );
 }

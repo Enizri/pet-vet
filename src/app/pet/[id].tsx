@@ -18,8 +18,19 @@ export default function PetForm() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'new';
-  const { loading, saving, makingPrimary, uploading, isPrimary, form, setField, pickPhoto, save, makePrimary } =
-    usePetForm(id, isNew);
+  const {
+    loading,
+    saving,
+    makingPrimary,
+    uploading,
+    isPrimary,
+    form,
+    setField,
+    pickPhoto,
+    removePhoto,
+    save,
+    makePrimary,
+  } = usePetForm(id, isNew);
 
   if (loading) return <Loading />;
 
@@ -58,7 +69,7 @@ export default function PetForm() {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <PetPhotoPicker photoUrl={form.photoUrl} uploading={uploading} onPress={pickPhoto} />
+            <PetPhotoPicker photoUrls={form.photoUrls} uploading={uploading} onAdd={pickPhoto} onRemove={removePhoto} />
 
             <View style={{ gap: 14 }}>
               <Field

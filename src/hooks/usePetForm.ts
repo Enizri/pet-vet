@@ -18,7 +18,7 @@ export type PetFormState = {
   weight: string;
   allergies: string;
   notes: string;
-  photoUrl: string | null;
+  photoUrls: string[]; // gallery order; first = cover
 };
 
 const EMPTY: PetFormState = {
@@ -31,7 +31,7 @@ const EMPTY: PetFormState = {
   weight: '',
   allergies: '',
   notes: '',
-  photoUrl: null,
+  photoUrls: [],
 };
 
 // Owns all state and mutations for the create/edit pet form. Loading is manual
@@ -71,7 +71,7 @@ export function usePetForm(id: string, isNew: boolean) {
       weight: p.weight_lbs != null ? String(p.weight_lbs) : '',
       allergies: p.allergies.join(', '),
       notes: p.medical_notes ?? '',
-      photoUrl: p.photo_url,
+      photoUrls: p.photo_urls?.length ? p.photo_urls : p.photo_url ? [p.photo_url] : [],
     });
   }
 
@@ -102,13 +102,17 @@ export function usePetForm(id: string, isNew: boolean) {
       if (result.status === 'denied') {
         Alert.alert(t('errors.photoPermTitle'), t('errors.photoPermBody'));
       } else if (result.status === 'success') {
-        setField('photoUrl', result.url);
+        setForm((prev) => ({ ...prev, photoUrls: [...prev.photoUrls, result.url] }));
       }
     } catch (e) {
       Alert.alert(t('errors.uploadFailTitle'), errorMessage(e));
     } finally {
       setUploading(false);
     }
+  }
+
+  function removePhoto(index: number) {
+    setForm((prev) => ({ ...prev, photoUrls: prev.photoUrls.filter((_, i) => i !== index) }));
   }
 
   async function makePrimary() {
@@ -149,7 +153,8 @@ export function usePetForm(id: string, isNew: boolean) {
         .map((s) => s.trim())
         .filter(Boolean),
       medical_notes: form.notes.trim() || null,
-      photo_url: form.photoUrl,
+      photo_urls: form.photoUrls,
+      photo_url: form.photoUrls[0] ?? null, // cover for list/avatar readers
     };
     setSaving(true);
     try {
@@ -172,6 +177,7 @@ export function usePetForm(id: string, isNew: boolean) {
     form,
     setField,
     pickPhoto,
+    removePhoto,
     save,
     makePrimary,
   };

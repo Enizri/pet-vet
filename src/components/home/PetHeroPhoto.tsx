@@ -1,6 +1,7 @@
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
@@ -12,8 +13,19 @@ import type { Pet } from '@/lib/types';
 // Photo hero. Full-bleed under the status bar — no overflow+radius clip on the
 // outer shell (that draws an iOS hairline under the Dynamic Island). Bottom
 // dissolves into the screen wash instead of a hard rounded card edge.
+const SLIDE_MS = 5000;
+const FADE_MS = 900;
+
 export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: () => void }) {
-  const source = pet.photo_url ? { uri: pet.photo_url } : petPlaceholderImage[pet.species];
+  // Gallery slideshow: photo_urls in order, legacy single photo_url as fallback.
+  const photos = pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (photos.length < 2) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % photos.length), SLIDE_MS);
+    return () => clearInterval(timer);
+  }, [photos.length]);
+  const source = photos.length ? { uri: photos[index % photos.length] } : petPlaceholderImage[pet.species];
   return (
     <Pressable
       onPress={onViewProfile}
@@ -31,9 +43,16 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
     >
       {source ? (
         <>
-          {/* blurred cover copy fills the card so the contained photo has no empty bars */}
-          <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} />
-          <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" />
+          {/* blurred cover copy fills the card so the contained photo has no empty
+              bars; transition crossfades both layers when the slideshow advances */}
+          <Image
+            source={source}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            blurRadius={18}
+            transition={FADE_MS}
+          />
+          <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" transition={FADE_MS} />
         </>
       ) : (
         <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
@@ -55,6 +74,31 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 190 }}
         pointerEvents="none"
       />
+      {photos.length > 1 ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: 20,
+            right: 20,
+            bottom: 132,
+            flexDirection: 'row',
+            gap: 5,
+          }}
+        >
+          {photos.map((url, i) => (
+            <View
+              key={url}
+              style={{
+                width: i === index ? 16 : 5,
+                height: 5,
+                borderRadius: 3,
+                backgroundColor: i === index ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.45)',
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
       <View style={{ position: 'absolute', left: 20, right: 20, bottom: 148 }}>
         <Text
           style={{
