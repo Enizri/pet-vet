@@ -169,9 +169,9 @@ function TabButton({
             backgroundColor: tint.glow,
             shadowColor: tint.glow,
             shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 0.9,
-            shadowRadius: 26,
-            elevation: 18,
+            shadowOpacity: 1,
+            shadowRadius: 38,
+            elevation: 26,
           },
           halo,
         ]}
@@ -199,23 +199,6 @@ function TabButton({
           elevation: 14,
         }}
       >
-        {/* Bright face: the orb crossfades base→glow on focus (opacity-only,
-            same GPU-cheap driver as the halo) so the focused orb comes alive. */}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              borderRadius: CIRCLE / 2,
-              backgroundColor: tint.glow,
-            },
-            halo,
-          ]}
-        />
         <Animated.View style={[{ position: 'absolute', alignItems: 'center', justifyContent: 'center' }, iconFade]}>
           <Icon size={28} color="#FFFFFF" strokeWidth={1.8} />
         </Animated.View>
