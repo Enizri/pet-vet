@@ -66,12 +66,14 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '58%' }}
         pointerEvents="none"
       />
-      {/* Tall soft dissolve into ScreenBackground wash — the photo melts into
-          the page over ~half its height, no card edge. */}
+      {/* Tall soft dissolve into ScreenBackground wash. Fades to promoBg, not
+          bg: the shared wash gradient has already warmed to that tone at the
+          hero's bottom edge (~47% down the screen), so photo and page melt
+          together with no tonal seam. */}
       <LinearGradient
-        colors={['rgba(247,243,242,0)', 'rgba(247,243,242,0.55)', colors.bg]}
-        locations={[0, 0.55, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 190 }}
+        colors={['rgba(239,230,226,0)', 'rgba(239,230,226,0.45)', 'rgba(239,230,226,0.85)', colors.promoBg]}
+        locations={[0, 0.45, 0.75, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 240 }}
         pointerEvents="none"
       />
       {photos.length > 1 ? (
