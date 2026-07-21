@@ -22,7 +22,7 @@ import { fonts } from '@/lib/theme';
 const R = 360;
 const STEP = (18 * Math.PI) / 180; // focus ↔ ±1 spacing
 const OUTER_STEP = (12 * Math.PI) / 180; // ±1 ↔ ±2 tighter so outer icons tuck in
-const TOP_Y = 72;
+const TOP_Y = 96;
 const BTN_W = 104;
 const CIRCLE = 66;
 const CIRCLE_CY = 33;
