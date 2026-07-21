@@ -33,14 +33,14 @@ export default function Welcome() {
   });
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#2B1826' }}>
+    <View style={{ flex: 1, backgroundColor: '#281B24' }}>
       <StatusBar style="light" />
 
       {/* Paint order: gradient poster → video fades over it → light vignette.
           Granola-style: the footage stays bright; just enough tint at the ends
           for the wordmark and the sign-in line. */}
       <LinearGradient
-        colors={['#5A3350', '#43273B', '#2B1826']}
+        colors={['#4E3247', '#3B2735', '#281B24']}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -48,14 +48,14 @@ export default function Welcome() {
         <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       </Animated.View>
       <LinearGradient
-        colors={['rgba(43,24,38,0.45)', 'rgba(43,24,38,0.15)', 'rgba(43,24,38,0.4)']}
+        colors={['rgba(40,27,36,0.45)', 'rgba(40,27,36,0.15)', 'rgba(40,27,36,0.4)']}
         locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
       />
       {/* Soft white fog rising from the bottom — the pills sit in light while
           the footage stays bright above. Matches the login screen. */}
       <LinearGradient
-        colors={['rgba(253,244,239,0)', 'rgba(253,244,239,0.55)', 'rgba(253,244,239,0.92)']}
+        colors={['rgba(247,243,242,0)', 'rgba(247,243,242,0.55)', 'rgba(247,243,242,0.92)']}
         locations={[0, 0.6, 1]}
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '72%' }}
       />

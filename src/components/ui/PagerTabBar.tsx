@@ -41,14 +41,14 @@ const CENTER = Math.floor(MAX / 2); // home sits centered; paint order fans out 
 const DIR = I18nManager.isRTL ? -1 : 1;
 
 // Colors keyed by tab name so they stay with the feature after order swaps.
-// Coral→peach→plum sweep — same family as the client palette (theme.ts), all
-// deep enough for the white icons (≥ ~3:1) and hue-distinct from neighbors.
+// Muted coral→clay→plum sweep — same family as the client palette (theme.ts),
+// all deep enough for the white icons (≥ ~3:1) and hue-distinct from neighbors.
 const TAB_COLORS: Record<string, { base: string; glow: string }> = {
-  messages: { base: '#7B4468', glow: '#7B4468' }, // deep plum
-  appointments: { base: '#C24D64', glow: '#C24D64' }, // raspberry
-  home: { base: '#E4593C', glow: '#E4593C' }, // coral (matches primary)
-  pets: { base: '#CF6930', glow: '#CF6930' }, // terracotta peach
-  more: { base: '#A65E75', glow: '#A65E75' }, // mauve rose
+  messages: { base: '#6F4A63', glow: '#6F4A63' }, // deep plum
+  appointments: { base: '#AC566A', glow: '#AC566A' }, // dusty rose
+  home: { base: '#BE5D4E', glow: '#BE5D4E' }, // dusty coral (matches primary)
+  pets: { base: '#A9714F', glow: '#A9714F' }, // muted clay
+  more: { base: '#95687B', glow: '#95687B' }, // mauve
 };
 
 function focusBoost(ad: number) {

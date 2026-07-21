@@ -22,7 +22,7 @@ const REMEMBER_KEY = 'login:rememberedEmail';
 // at the top melts into warm white long before the content starts — no card,
 // no sheet edge, just fog. The begging pup sits in the light.
 
-const WHITE = '#FFF9F5';
+const WHITE = '#FCFAF9';
 
 export default function Login() {
   const { signIn } = useAuth();

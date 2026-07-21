@@ -2,42 +2,42 @@
 import { createContext, useContext } from 'react';
 import { I18nManager } from 'react-native';
 
-// CLIENT palette: coral/peach over deep plum on pink-cream. Key names kept
-// from the original cream/forest design (forest = primary, gold = accent) so
-// the ~260 existing references don't churn; the vet side keeps the old values
-// via vetTheme below.
+// CLIENT palette: dusty coral over gray-plum on warm-gray glass surfaces.
+// Key names kept from the original cream/forest design (forest = primary,
+// gold = accent) so the ~260 existing references don't churn; the vet side
+// keeps the old values via vetTheme below.
 export const colors = {
-  bg: '#FDF4EF', // app background (pink-cream warm white)
-  card: '#FFF9F5', // card surface
-  cardAlt: '#FBE7DD', // icon chip background (peach)
-  field: '#FBEFE9', // inset field
+  bg: '#F7F3F2', // app background (warm gray, faint blush)
+  card: '#FCFAF9', // card surface
+  cardAlt: '#F0E9E7', // icon chip background (gray-glass)
+  field: '#F2EDEB', // inset field
 
-  promoBg: '#FBE3D7', // warm callout card (reminders promo)
-  promoInk: '#8C4A38', // text on the promo card
+  promoBg: '#EFE6E2', // warm callout card (reminders promo)
+  promoInk: '#7A564B', // text on the promo card
 
-  forest: '#DE5B41', // primary: confident coral (nav + primary CTAs)
-  ink: '#3D2237', // headings / dark text (deep plum)
-  cream: '#FFF3EC', // text on primary
+  forest: '#BE5D4E', // primary: dusty coral (nav + primary CTAs)
+  ink: '#3A2833', // headings / dark text (gray-plum)
+  cream: '#F9F3F1', // text on primary
 
-  gold: '#E58B62', // accent: peach
-  goldDeep: '#C96F49',
-  tan: '#E8A17B',
-  sand: '#F4C8AC',
+  gold: '#C08A72', // accent: muted peach
+  goldDeep: '#A26D57',
+  tan: '#C9A48E',
+  sand: '#DFCCC0',
 
-  border: '#F5DFD4',
-  borderAlt: '#F3DCD0',
-  borderSoft: '#EFD2C3',
+  border: '#E9E1DE',
+  borderAlt: '#E6DEDA',
+  borderSoft: '#DED2CC',
 
-  muted: '#9A7168',
-  muted2: '#AB847B',
-  placeholder: '#BC9A90',
+  muted: '#8E7B76',
+  muted2: '#9F8F8A',
+  placeholder: '#B1A49F',
 
-  pillScheduledBg: '#FBE4D4',
-  pillScheduledFg: '#A15B36',
-  pillDoneBg: '#F0E2EC',
-  pillDoneFg: '#7A4468',
+  pillScheduledBg: '#F0E4DD',
+  pillScheduledFg: '#96604A',
+  pillDoneBg: '#EAE2E8',
+  pillDoneFg: '#745064',
 
-  danger: '#B33A28',
+  danger: '#A93B2B',
 } as const;
 
 // Loaded by useFonts in the root layout (see _layout.tsx).
@@ -90,20 +90,20 @@ export const radius = {
 export const gradients = {
   wash: [colors.bg, colors.promoBg, colors.borderSoft] as const,
   washLocations: [0, 0.55, 1] as const,
-  // Warm dawn fog at the top of auth screens.
-  skyFog: ['#FAD9C6', '#FCEDE2', 'rgba(253,244,239,0)'] as const,
+  // Soft gray dawn fog at the top of auth screens.
+  skyFog: ['#E9DED9', '#F2ECE9', 'rgba(247,243,242,0)'] as const,
   skyFogLocations: [0, 0.5, 1] as const,
   // Editorial photo hero: transparent → soft plum-dark for title legibility.
-  scrim: ['transparent', 'rgba(43,24,38,0.55)'] as const,
+  scrim: ['transparent', 'rgba(42,30,38,0.55)'] as const,
   scrimLocations: [0.35, 1] as const,
 } as const;
 
 // Frosted cards over the wash. GlassView uses tint/border on iOS 26+;
 // fallbackBg covers Android / older iOS where liquid glass is unavailable.
 export const glass = {
-  tint: 'rgba(255,250,246,0.55)',
-  border: 'rgba(245,223,212,0.65)',
-  fallbackBg: 'rgba(255,250,246,0.85)',
+  tint: 'rgba(248,245,244,0.5)',
+  border: 'rgba(216,206,201,0.6)',
+  fallbackBg: 'rgba(248,245,244,0.85)',
 } as const;
 
 // 4pt spacing scale
@@ -184,7 +184,7 @@ const vetGlass: ThemeGlass = {
   fallbackBg: 'rgba(251,247,239,0.82)',
 };
 
-export const clientTheme: Theme = { colors, gradients, glass, ctaGradient: ['#E96A47', '#F29C6E'] };
+export const clientTheme: Theme = { colors, gradients, glass, ctaGradient: ['#C4614F', '#D68E75'] };
 export const vetTheme: Theme = { colors: vetColors, gradients: vetGradients, glass: vetGlass };
 
 const ThemeContext = createContext<Theme>(clientTheme);

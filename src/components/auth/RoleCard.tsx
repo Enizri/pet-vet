@@ -88,7 +88,7 @@ export function RoleCard({
                 width: 32,
                 height: 32,
                 borderRadius: 16,
-                backgroundColor: 'rgba(222,91,65,0.14)',
+                backgroundColor: 'rgba(190,93,78,0.12)',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
