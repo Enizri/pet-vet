@@ -46,11 +46,11 @@ const DIR = I18nManager.isRTL ? -1 : 1;
 // glow is a brighter sibling of base: the focused orb's bloom disc + shadow use
 // it, so the resting dial stays muted while the focused orb visibly shines.
 const TAB_COLORS: Record<string, { base: string; glow: string }> = {
-  messages: { base: '#785070', glow: '#A05C8C' }, // deep plum
-  appointments: { base: '#B75F74', glow: '#E06A85' }, // dusty rose
-  home: { base: '#C96453', glow: '#F0705A' }, // dusty coral (matches primary)
-  pets: { base: '#B37A57', glow: '#E0925E' }, // muted clay
-  more: { base: '#9F7186', glow: '#C27E9C' }, // mauve
+  messages: { base: '#785070', glow: '#B865A0' }, // deep plum
+  appointments: { base: '#B75F74', glow: '#F26B8B' }, // dusty rose
+  home: { base: '#C96453', glow: '#FF7A55' }, // dusty coral (matches primary)
+  pets: { base: '#B37A57', glow: '#F59A55' }, // muted clay
+  more: { base: '#9F7186', glow: '#D488AB' }, // mauve
 };
 
 function focusBoost(ad: number) {
@@ -199,6 +199,23 @@ function TabButton({
           elevation: 14,
         }}
       >
+        {/* Bright face: the orb crossfades base→glow on focus (opacity-only,
+            same GPU-cheap driver as the halo) so the focused orb comes alive. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              borderRadius: CIRCLE / 2,
+              backgroundColor: tint.glow,
+            },
+            halo,
+          ]}
+        />
         <Animated.View style={[{ position: 'absolute', alignItems: 'center', justifyContent: 'center' }, iconFade]}>
           <Icon size={28} color="#FFFFFF" strokeWidth={1.8} />
         </Animated.View>
