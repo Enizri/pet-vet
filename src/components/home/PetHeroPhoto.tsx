@@ -23,8 +23,9 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
         // Pull 2px above the scroll origin so any compositor edge sits under the
         // status-bar chrome, not as a visible line below the Dynamic Island.
         marginTop: -2,
-        // Shorter than the old 422 card; nudged down a touch from 288.
-        height: 320,
+        // Tall editorial hero — content rides up over its lower half through
+        // the dissolve below.
+        height: 400,
         backgroundColor: colors.cardAlt,
       }}
     >
@@ -46,14 +47,15 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '58%' }}
         pointerEvents="none"
       />
-      {/* Soft dissolve into ScreenBackground wash — no borderRadius clip, no card edge */}
+      {/* Tall soft dissolve into ScreenBackground wash — the photo melts into
+          the page over ~half its height, no card edge. */}
       <LinearGradient
-        colors={['transparent', colors.bg]}
-        locations={[0.45, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 56 }}
+        colors={['rgba(247,243,242,0)', 'rgba(247,243,242,0.55)', colors.bg]}
+        locations={[0, 0.55, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 190 }}
         pointerEvents="none"
       />
-      <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18 }}>
+      <View style={{ position: 'absolute', left: 20, right: 20, bottom: 148 }}>
         <Text
           style={{
             fontFamily: fonts.serif,

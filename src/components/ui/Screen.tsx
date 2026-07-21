@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { type ScrollHandlerProcessed } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTabBarSpace } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
@@ -16,6 +17,7 @@ export function Screen({
   scrollEnabled = true,
   edges = ['top'],
   background = true,
+  onScroll,
 }: {
   children: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
@@ -24,6 +26,9 @@ export function Screen({
   edges?: Edge[]; // pass [] for full-bleed content under the status bar
   // Opt out to keep a flat cream fill (rare — e.g. a full-bleed photo modal).
   background?: boolean;
+  // Reanimated scroll handler — for screens that parallax/fade against scroll
+  // (e.g. the home photo hero).
+  onScroll?: ScrollHandlerProcessed;
 }) {
   const { colors } = useTheme();
   const tabBarSpace = useTabBarSpace();
@@ -33,17 +38,19 @@ export function Screen({
     <View style={{ flex: 1, backgroundColor: showBg ? colors.bg : 'transparent' }}>
       {showBg ? <ScreenBackground /> : null}
       <SafeAreaView edges={edges} style={{ flex: 1 }}>
-        <ScrollView
+        <Animated.ScrollView
           showsVerticalScrollIndicator={false}
           refreshControl={refreshControl}
           scrollEnabled={scrollEnabled}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           contentContainerStyle={[
             { paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarSpace + 16 },
             contentStyle,
           ]}
         >
           {children}
-        </ScrollView>
+        </Animated.ScrollView>
       </SafeAreaView>
     </View>
   );
