@@ -84,3 +84,8 @@ export function useLang(): LangState {
   if (!ctx) throw new Error('useLang must be used within a LanguageProvider');
   return ctx;
 }
+
+/** Active language for non-React helpers (format.ts). Mirrors provider state. */
+export function getLang(): Lang {
+  return currentLang;
+}

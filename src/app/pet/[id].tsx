@@ -8,11 +8,13 @@ import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { PetPhotoPicker } from '@/components/pet-form/PetPhotoPicker';
 import { PillRow } from '@/components/pet-form/PillRow';
 import { usePetForm } from '@/hooks/usePetForm';
-import { t } from '@/lib/i18n';
+import { t, useLang } from '@/lib/i18n';
+import { SEX_OPTIONS, SPECIES_OPTIONS } from '@/lib/petLabels';
 import { ChevronLeft } from '@/lib/icons';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export default function PetForm() {
+  useLang(); // stack screen — outside the tab pager's lang subscription
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'new';
@@ -67,7 +69,7 @@ export default function PetForm() {
               />
               <PillRow
                 label={t('petDetail.speciesLabel')}
-                options={['Dog', 'Cat', 'Other']}
+                options={SPECIES_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
                 value={form.species}
                 onChange={(v) => setField('species', v)}
               />
@@ -79,7 +81,7 @@ export default function PetForm() {
               />
               <PillRow
                 label={t('petDetail.sexLabel')}
-                options={['Female', 'Male']}
+                options={SEX_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
                 value={form.sex}
                 onChange={(v) => setField('sex', v)}
               />

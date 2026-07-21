@@ -5,6 +5,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { InfoCell } from '@/components/pets/InfoCell';
 import { ageString, formatLongDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import { sexLabel } from '@/lib/petLabels';
 import { CareIconMap, ChevronRight, Heart, Paw, Scale } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
@@ -52,7 +53,7 @@ export function PrimaryPetCard({
           <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }}>
             {[
               ageString(pet.birthdate),
-              pet.sex,
+              sexLabel(pet.sex),
               pet.spayed ? (pet.sex === 'Male' ? t('petCard.neutered') : t('petCard.spayed')) : null,
             ]
               .filter(Boolean)
@@ -77,7 +78,11 @@ export function PrimaryPetCard({
           label={t('petCard.allergiesLabel')}
           value={pet.allergies.length ? pet.allergies.join(', ') : t('petCard.none')}
         />
-        <InfoCell icon={<Paw size={18} color={colors.gold} />} label={t('petCard.sexLabel')} value={pet.sex || '—'} />
+        <InfoCell
+          icon={<Paw size={18} color={colors.gold} />}
+          label={t('petCard.sexLabel')}
+          value={sexLabel(pet.sex) || '—'}
+        />
         <InfoCell
           icon={<ShieldCheck size={18} color={colors.gold} strokeWidth={1.6} />}
           label={t('petCard.lastVisitLabel')}

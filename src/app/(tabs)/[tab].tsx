@@ -12,6 +12,7 @@ import { PagerTabBar } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { SharedScreenBackgroundContext } from '@/components/ui/SharedScreenBackground';
 import { CLIENT_TABS } from '@/components/ui/TabBar';
+import { useLang } from '@/lib/i18n';
 import { PageActiveContext, TabBarLoadingContext } from '@/lib/useLoad';
 import Appointments from '@/screens/appointments';
 import Home from '@/screens/home';
@@ -31,6 +32,10 @@ const SCREENS = ORDER.map((name) => SCREEN_BY_TAB[name]);
 const HOME_INDEX = ORDER.indexOf('home');
 
 export default function TabPager() {
+  // Subscribe so dial labels + every page re-render on language switch.
+  // RootNavigator's useLang alone doesn't reach these screens — expo-router
+  // keeps them outside that parent's render cascade.
+  useLang();
   const { tab } = useLocalSearchParams<{ tab: string }>();
   const { width } = useWindowDimensions();
   const paramIndex = ORDER.indexOf(tab ?? '');

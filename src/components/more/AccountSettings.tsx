@@ -5,7 +5,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { Field } from '@/components/ui/Field';
 import { Divider, SettingRow } from '@/components/more/SettingRow';
 import { LogOut, Settings, User } from '@/lib/icons';
-import { t } from '@/lib/i18n';
+import { t, useLang } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 
 export function AccountSettings({
@@ -21,6 +21,7 @@ export function AccountSettings({
   onSaveName: (name: string) => Promise<boolean>;
   onSignOut: () => void;
 }) {
+  useLang(); // ensure account labels refresh even if a parent skips re-render
   const [editingName, setEditingName] = useState<string | null>(null);
 
   async function save() {
