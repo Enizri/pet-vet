@@ -85,9 +85,9 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
       {/* Tall soft dissolve into ScreenBackground wash, ending on the sampled
           wash tone at this exact edge — photo and page melt together. */}
       <LinearGradient
-        colors={[washTone(0), washTone(0.45), washTone(0.85), washTone(1)]}
-        locations={[0, 0.45, 0.75, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 240 }}
+        colors={[washTone(0), washTone(0.3), washTone(0.8), washTone(1)]}
+        locations={[0, 0.5, 0.82, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }}
         pointerEvents="none"
       />
       {photos.length > 1 ? (
