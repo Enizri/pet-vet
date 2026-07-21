@@ -2,7 +2,7 @@ import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -15,6 +15,15 @@ import type { Pet } from '@/lib/types';
 // dissolves into the screen wash instead of a hard rounded card edge.
 const SLIDE_MS = 5000;
 const FADE_MS = 900;
+const HERO_H = 400;
+
+// Linear mix of two #RRGGBB colors → [r, g, b].
+function mixRgb(a: string, b: string, t: number): [number, number, number] {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (s: number) => Math.round(((pa >> s) & 255) + (((pb >> s) & 255) - ((pa >> s) & 255)) * t);
+  return [ch(16), ch(8), ch(0)];
+}
 
 export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: () => void }) {
   // Gallery slideshow: photo_urls in order, legacy single photo_url as fallback.
@@ -26,6 +35,13 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
     return () => clearInterval(timer);
   }, [photos.length]);
   const source = photos.length ? { uri: photos[index % photos.length] } : petPlaceholderImage[pet.species];
+
+  // Sample the ScreenBackground wash ([bg → promoBg] over the first 55% of the
+  // screen) at the hero's bottom edge, so the dissolve lands on the exact tone
+  // painted behind the content there — no seam, on any screen height.
+  const { height: winH } = useWindowDimensions();
+  const [wr, wg, wb] = mixRgb(colors.bg, colors.promoBg, Math.min(1, HERO_H / winH / 0.55));
+  const washTone = (a: number) => `rgba(${wr},${wg},${wb},${a})`;
   return (
     <Pressable
       onPress={onViewProfile}
@@ -37,7 +53,7 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
         marginTop: -2,
         // Tall editorial hero — content rides up over its lower half through
         // the dissolve below.
-        height: 400,
+        height: HERO_H,
         backgroundColor: colors.cardAlt,
       }}
     >
@@ -66,12 +82,10 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '58%' }}
         pointerEvents="none"
       />
-      {/* Tall soft dissolve into ScreenBackground wash. Fades to promoBg, not
-          bg: the shared wash gradient has already warmed to that tone at the
-          hero's bottom edge (~47% down the screen), so photo and page melt
-          together with no tonal seam. */}
+      {/* Tall soft dissolve into ScreenBackground wash, ending on the sampled
+          wash tone at this exact edge — photo and page melt together. */}
       <LinearGradient
-        colors={['rgba(239,230,226,0)', 'rgba(239,230,226,0.45)', 'rgba(239,230,226,0.85)', colors.promoBg]}
+        colors={[washTone(0), washTone(0.45), washTone(0.85), washTone(1)]}
         locations={[0, 0.45, 0.75, 1]}
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 240 }}
         pointerEvents="none"
