@@ -170,8 +170,8 @@ function TabButton({
             shadowColor: tint.glow,
             shadowOffset: { width: 0, height: 0 },
             shadowOpacity: 1,
-            shadowRadius: 38,
-            elevation: 26,
+            shadowRadius: 52,
+            elevation: 32,
           },
           halo,
         ]}
