@@ -4,7 +4,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -54,9 +53,8 @@ export function PetHeroPhoto({
   const [wr, wg, wb] = mixRgb(colors.bg, colors.promoBg, Math.min(1, HERO_H / winH / 0.55));
   const washTone = (a: number) => `rgba(${wr},${wg},${wb},${a})`;
 
-  // Name + chip live top-leading over the photo, hidden at rest; scrolling
+  // Name + chip live bottom-leading over the photo, hidden at rest; scrolling
   // down fades/slides them in (clean photo first, identity on intent).
-  const insets = useSafeAreaInsets();
   const titleFx = useAnimatedStyle(() => {
     if (!scrollY) return { opacity: 1, transform: [{ translateY: 0 }] };
     const v = scrollY.value;
@@ -98,11 +96,12 @@ export function PetHeroPhoto({
           <Paw size={64} color={colors.sand} />
         </View>
       )}
-      {/* Title scrim — soft plum-dark from the top, under the reveal block */}
+      {/* Title scrim — soft plum-dark rising from the lower half, under the
+          reveal block */}
       <LinearGradient
-        colors={['rgba(42,30,38,0.42)', 'rgba(42,30,38,0)']}
-        locations={[0, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 190 }}
+        colors={['rgba(42,30,38,0)', 'rgba(42,30,38,0.45)']}
+        locations={[0.3, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '58%' }}
         pointerEvents="none"
       />
       {/* Tall soft dissolve into ScreenBackground wash, ending on the sampled
@@ -113,32 +112,7 @@ export function PetHeroPhoto({
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }}
         pointerEvents="none"
       />
-      {photos.length > 1 ? (
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: 20,
-            right: 20,
-            bottom: 132,
-            flexDirection: 'row',
-            gap: 5,
-          }}
-        >
-          {photos.map((url, i) => (
-            <View
-              key={url}
-              style={{
-                width: i === index ? 16 : 5,
-                height: 5,
-                borderRadius: 3,
-                backgroundColor: i === index ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.45)',
-              }}
-            />
-          ))}
-        </View>
-      ) : null}
-      <Animated.View style={[{ position: 'absolute', start: 20, end: 20, top: insets.top + 12 }, titleFx]}>
+      <Animated.View style={[{ position: 'absolute', start: 20, end: 20, bottom: 118 }, titleFx]}>
         <Text
           style={{
             fontFamily: fonts.serif,
