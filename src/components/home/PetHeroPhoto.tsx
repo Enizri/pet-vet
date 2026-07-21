@@ -59,7 +59,7 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
             fontFamily: fonts.serif,
             fontSize: 34,
             color: '#fff',
-            textShadowColor: 'rgba(20,18,12,0.55)',
+            textShadowColor: 'rgba(43,24,38,0.55)',
             textShadowOffset: { width: 0, height: 1 },
             textShadowRadius: 6,
           }}
@@ -72,7 +72,7 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
             fontSize: 12.5,
             color: 'rgba(255,255,255,0.95)',
             marginTop: 4,
-            textShadowColor: 'rgba(20,18,12,0.55)',
+            textShadowColor: 'rgba(43,24,38,0.55)',
             textShadowOffset: { width: 0, height: 1 },
             textShadowRadius: 4,
           }}
@@ -120,5 +120,5 @@ function ViewProfileChip() {
     );
   }
 
-  return <View style={[chipStyle, { backgroundColor: 'rgba(20,18,12,0.5)' }]}>{label}</View>;
+  return <View style={[chipStyle, { backgroundColor: 'rgba(43,24,38,0.5)' }]}>{label}</View>;
 }

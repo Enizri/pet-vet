@@ -2,38 +2,42 @@
 import { createContext, useContext } from 'react';
 import { I18nManager } from 'react-native';
 
+// CLIENT palette: coral/peach over deep plum on pink-cream. Key names kept
+// from the original cream/forest design (forest = primary, gold = accent) so
+// the ~260 existing references don't churn; the vet side keeps the old values
+// via vetTheme below.
 export const colors = {
-  bg: '#F5EFE3', // app background (cream)
-  card: '#FBF7EF', // card surface
-  cardAlt: '#F2EAD8', // icon chip background
-  field: '#F5EFE3', // inset field
+  bg: '#FDF4EF', // app background (pink-cream warm white)
+  card: '#FFF9F5', // card surface
+  cardAlt: '#FBE7DD', // icon chip background (peach)
+  field: '#FBEFE9', // inset field
 
-  promoBg: '#EFE7D5', // warm callout card (reminders promo)
-  promoInk: '#5E5645', // text on the promo card
+  promoBg: '#FBE3D7', // warm callout card (reminders promo)
+  promoInk: '#8C4A38', // text on the promo card
 
-  forest: '#2F3A2A', // nav + primary CTAs
-  ink: '#2B2D26', // headings / dark text
-  cream: '#F1ECDE', // text on forest
+  forest: '#DE5B41', // primary: confident coral (nav + primary CTAs)
+  ink: '#3D2237', // headings / dark text (deep plum)
+  cream: '#FFF3EC', // text on primary
 
-  gold: '#A98F5F', // primary accent
-  goldDeep: '#9A7C4A',
-  tan: '#B79A66',
-  sand: '#CBB78C',
+  gold: '#E58B62', // accent: peach
+  goldDeep: '#C96F49',
+  tan: '#E8A17B',
+  sand: '#F4C8AC',
 
-  border: '#ECE4D3',
-  borderAlt: '#EAE2D1',
-  borderSoft: '#E5DBC6',
+  border: '#F5DFD4',
+  borderAlt: '#F3DCD0',
+  borderSoft: '#EFD2C3',
 
-  muted: '#8B8475',
-  muted2: '#9A937F',
-  placeholder: '#A79F8C',
+  muted: '#9A7168',
+  muted2: '#AB847B',
+  placeholder: '#BC9A90',
 
-  pillScheduledBg: '#EDE4CF',
-  pillScheduledFg: '#7A6A45',
-  pillDoneBg: '#E7EDE2',
-  pillDoneFg: '#4D6647',
+  pillScheduledBg: '#FBE4D4',
+  pillScheduledFg: '#A15B36',
+  pillDoneBg: '#F0E2EC',
+  pillDoneFg: '#7A4468',
 
-  danger: '#B4543E',
+  danger: '#B33A28',
 } as const;
 
 // Loaded by useFonts in the root layout (see _layout.tsx).
@@ -86,20 +90,20 @@ export const radius = {
 export const gradients = {
   wash: [colors.bg, colors.promoBg, colors.borderSoft] as const,
   washLocations: [0, 0.55, 1] as const,
-  // Pale sky fog at the top of auth screens.
-  skyFog: ['#D9E7F0', '#E9F0F1', 'rgba(245,239,227,0)'] as const,
+  // Warm dawn fog at the top of auth screens.
+  skyFog: ['#FAD9C6', '#FCEDE2', 'rgba(253,244,239,0)'] as const,
   skyFogLocations: [0, 0.5, 1] as const,
-  // Editorial photo hero: transparent → soft dark for title legibility.
-  scrim: ['transparent', 'rgba(20,18,12,0.55)'] as const,
+  // Editorial photo hero: transparent → soft plum-dark for title legibility.
+  scrim: ['transparent', 'rgba(43,24,38,0.55)'] as const,
   scrimLocations: [0.35, 1] as const,
 } as const;
 
 // Frosted cards over the wash. GlassView uses tint/border on iOS 26+;
 // fallbackBg covers Android / older iOS where liquid glass is unavailable.
 export const glass = {
-  tint: 'rgba(251,247,239,0.55)',
-  border: 'rgba(229,219,198,0.65)',
-  fallbackBg: 'rgba(251,247,239,0.82)',
+  tint: 'rgba(255,250,246,0.55)',
+  border: 'rgba(245,223,212,0.65)',
+  fallbackBg: 'rgba(255,250,246,0.85)',
 } as const;
 
 // 4pt spacing scale
@@ -123,7 +127,13 @@ type ThemeGradients = {
   scrimLocations: readonly [number, number];
 };
 type ThemeGlass = Record<keyof typeof glass, string>;
-export type Theme = { colors: ThemeColors; gradients: ThemeGradients; glass: ThemeGlass };
+export type Theme = {
+  colors: ThemeColors;
+  gradients: ThemeGradients;
+  glass: ThemeGlass;
+  // Coral→peach fill for primary CTAs. Absent on vetTheme → flat colors.forest.
+  ctaGradient?: readonly [string, string];
+};
 
 const vetColors: ThemeColors = {
   bg: '#F5EFE3',
@@ -174,7 +184,7 @@ const vetGlass: ThemeGlass = {
   fallbackBg: 'rgba(251,247,239,0.82)',
 };
 
-export const clientTheme: Theme = { colors, gradients, glass };
+export const clientTheme: Theme = { colors, gradients, glass, ctaGradient: ['#E96A47', '#F29C6E'] };
 export const vetTheme: Theme = { colors: vetColors, gradients: vetGradients, glass: vetGlass };
 
 const ThemeContext = createContext<Theme>(clientTheme);

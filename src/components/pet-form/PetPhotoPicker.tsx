@@ -35,7 +35,7 @@ export function PetPhotoPicker({
             style={{
               position: 'absolute',
               inset: 0,
-              backgroundColor: 'rgba(20,18,12,0.4)',
+              backgroundColor: 'rgba(43,24,38,0.4)',
               alignItems: 'center',
               justifyContent: 'center',
             }}

@@ -12,7 +12,7 @@ import { Field } from '@/components/ui/Field';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { Check } from '@/lib/icons';
-import { colors, fonts, sp } from '@/lib/theme';
+import { colors, fonts, gradients, sp } from '@/lib/theme';
 
 // Session always persists (see supabase.ts); "remember me" just prefills the
 // email next visit.
@@ -22,7 +22,7 @@ const REMEMBER_KEY = 'login:rememberedEmail';
 // at the top melts into warm white long before the content starts — no card,
 // no sheet edge, just fog. The begging pup sits in the light.
 
-const WHITE = '#FAF9F6';
+const WHITE = '#FFF9F5';
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -60,10 +60,10 @@ export default function Login() {
     <View style={{ flex: 1, backgroundColor: WHITE }}>
       <StatusBar style="dark" />
 
-      {/* Pale sky at the top, long gradual dissolve into white — the
+      {/* Warm dawn at the top, long gradual dissolve into white — the
           Superpower "fog" read: light everywhere, no hard seams. */}
       <LinearGradient
-        colors={['#D9E7F0', '#E9F0F1', 'rgba(250,249,246,0)']}
+        colors={[...gradients.skyFog]}
         locations={[0, 0.55, 1]}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '70%' }}
       />
@@ -131,7 +131,7 @@ export default function Login() {
               </Pressable>
 
               {error ? (
-                <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: '#B4543C' }}>{error}</Text>
+                <Text style={{ fontFamily: fonts.sansMed, fontSize: 12.5, color: colors.danger }}>{error}</Text>
               ) : null}
 
               <Button label={t('auth.signIn')} onPress={onSubmit} loading={loading} style={{ marginTop: 4 }} />

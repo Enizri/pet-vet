@@ -41,12 +41,14 @@ const CENTER = Math.floor(MAX / 2); // home sits centered; paint order fans out 
 const DIR = I18nManager.isRTL ? -1 : 1;
 
 // Colors keyed by tab name so they stay with the feature after order swaps.
+// Coral→peach→plum sweep — same family as the client palette (theme.ts), all
+// deep enough for the white icons (≥ ~3:1) and hue-distinct from neighbors.
 const TAB_COLORS: Record<string, { base: string; glow: string }> = {
-  messages: { base: '#2BB8A8', glow: '#2BB8A8' }, // teal
-  appointments: { base: '#F0B429', glow: '#F0B429' }, // gold
-  home: { base: '#3B6FE0', glow: '#3B6FE0' }, // royal blue
-  pets: { base: '#E85D5D', glow: '#E85D5D' }, // coral
-  more: { base: '#5BA8E8', glow: '#5BA8E8' }, // sky
+  messages: { base: '#7B4468', glow: '#7B4468' }, // deep plum
+  appointments: { base: '#C24D64', glow: '#C24D64' }, // raspberry
+  home: { base: '#E4593C', glow: '#E4593C' }, // coral (matches primary)
+  pets: { base: '#CF6930', glow: '#CF6930' }, // terracotta peach
+  more: { base: '#A65E75', glow: '#A65E75' }, // mauve rose
 };
 
 function focusBoost(ad: number) {
@@ -238,7 +240,7 @@ function TabButton({
             fontFamily: fonts.sansMed,
             fontSize: 13,
             lineHeight: 16,
-            color: '#4A4A4A',
+            color: '#6B505F',
             textAlign: 'center',
             letterSpacing: 0.1,
           }}

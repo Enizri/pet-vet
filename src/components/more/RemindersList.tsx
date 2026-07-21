@@ -165,7 +165,7 @@ function RemindersEmptyState() {
             width: '42%',
             height: 20,
             borderRadius: 999,
-            backgroundColor: 'rgba(43,45,38,0.16)',
+            backgroundColor: 'rgba(61,34,55,0.16)',
             shadowColor: colors.ink,
             shadowOpacity: 0.2,
             shadowRadius: 10,
