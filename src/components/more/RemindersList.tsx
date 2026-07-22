@@ -1,5 +1,5 @@
 import LottieView from 'lottie-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -17,6 +17,7 @@ import { dueLabel } from '@/lib/format';
 import { Paw, ReminderIconMap } from '@/lib/icons';
 import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
+import { PageActiveContext } from '@/lib/useLoad';
 import type { Reminder } from '@/lib/types';
 
 // Creator export includes a Cal Sans text layer RN can't resolve; bundled JSON
@@ -209,12 +210,20 @@ function RemindersEmptyState() {
 }
 
 export function RemindersList({ reminders }: { reminders: Reminder[] }) {
+  const active = useContext(PageActiveContext);
   return (
     <View style={{ marginTop: 18 }}>
       <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('settings.upcoming')}</Text>
       <View style={{ gap: 10, marginTop: 12 }}>
         {reminders.length === 0 ? (
-          <RemindersEmptyState />
+          // Every pager page stays mounted, so the looping Lottie + withRepeat
+          // bob would burn CPU forever behind other tabs. Mount the cat only
+          // while this page is focused; a spacer holds the layout meanwhile.
+          active ? (
+            <RemindersEmptyState />
+          ) : (
+            <View style={{ height: CAT_SIZE + 16 }} />
+          )
         ) : (
           reminders.map((r) => {
             const Icon = ReminderIconMap[r.icon] ?? ReminderIconMap.calendar;

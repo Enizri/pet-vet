@@ -1,7 +1,7 @@
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { petPlaceholderImage } from '@/lib/assets';
@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n';
 import { Paw } from '@/lib/icons';
 import { colors, fonts, glass, radius } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
+import { PageActiveContext } from '@/lib/useLoad';
 
 // Photo hero. Full-bleed under the status bar — no overflow+radius clip on the
 // outer shell (that draws an iOS hairline under the Dynamic Island). Bottom
@@ -39,11 +40,14 @@ export function PetHeroPhoto({
   // Gallery slideshow: photo_urls in order, legacy single photo_url as fallback.
   const photos = pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
   const [index, setIndex] = useState(0);
+  // Pager keeps every page mounted — pause the slideshow (interval + image
+  // crossfades) while home isn't the focused page.
+  const active = useContext(PageActiveContext);
   useEffect(() => {
-    if (photos.length < 2) return;
+    if (!active || photos.length < 2) return;
     const timer = setInterval(() => setIndex((i) => (i + 1) % photos.length), SLIDE_MS);
     return () => clearInterval(timer);
-  }, [photos.length]);
+  }, [photos.length, active]);
   const source = photos.length ? { uri: photos[index % photos.length] } : petPlaceholderImage[pet.species];
 
   // Sample the ScreenBackground wash ([bg → promoBg] over the first 55% of the
