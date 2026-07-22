@@ -11,7 +11,7 @@ import Animated, {
 import { PagerTabBar, TabBarFade } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { SharedScreenBackgroundContext } from '@/components/ui/SharedScreenBackground';
-import { CLIENT_TABS } from '@/components/ui/TabBar';
+import { CLIENT_TABS_ORDERED } from '@/components/ui/TabBar';
 import { useLang } from '@/lib/i18n';
 import { PageActiveContext, TabBarLoadingContext } from '@/lib/useLoad';
 import Appointments from '@/screens/appointments';
@@ -20,7 +20,8 @@ import Messages from '@/screens/messages';
 import More from '@/screens/more';
 import Pets from '@/screens/pets';
 
-const ORDER = CLIENT_TABS.map((tab) => tab.name);
+// Same order the dial paints (reversed in RTL), so page index ↔ orb index stay 1:1.
+const ORDER = CLIENT_TABS_ORDERED.map((tab) => tab.name);
 const SCREEN_BY_TAB: Record<string, () => React.JSX.Element> = {
   home: Home,
   pets: Pets,

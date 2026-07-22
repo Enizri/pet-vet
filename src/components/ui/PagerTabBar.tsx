@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { I18nManager, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { CLIENT_TABS, type Tab } from '@/components/ui/TabBar';
+import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
 import { colors, fonts } from '@/lib/theme';
 
 // Dial tab bar matching the parking-style dial: solid colored orbs on a shallow
@@ -19,7 +19,9 @@ import { colors, fonts } from '@/lib/theme';
 // Neighbors: icon in circle + caption underneath. The scroll offset is the single
 // source of truth: rail drag scrubs the pager, and the dial follows `progress`
 // (fed by onScroll), so dial and pages can never desync.
-// Positions are physical pixels; RTL via DIR only.
+// Positions are physical pixels and stay that way in RTL — Hebrew mirrors the
+// *tab order* (CLIENT_TABS_ORDERED) instead, so the dial and the LTR page strip
+// scrub the same way. Mirroring the arc alone made the dial run against the swipe.
 const R = 360;
 const STEP = (18 * Math.PI) / 180; // focus ↔ ±1 spacing
 const OUTER_STEP = (12 * Math.PI) / 180; // ±1 ↔ ±2 tighter so outer icons tuck in
@@ -39,9 +41,8 @@ const DRAG_PX = R * Math.sin(STEP);
 const REGULAR_SCALE = 0.98;
 const FALL_OFF = 0.08;
 const EXTRA_SCALE = 0.52; // settled → ~1.5
-const MAX = CLIENT_TABS.length - 1;
+const MAX = CLIENT_TABS_ORDERED.length - 1;
 const CENTER = Math.floor(MAX / 2); // home sits centered; paint order fans out from it
-const DIR = I18nManager.isRTL ? -1 : 1;
 
 // Colors keyed by tab name so they stay with the feature after order swaps.
 // Muted coral→clay→plum sweep — same family as the client palette (theme.ts),
@@ -123,7 +124,6 @@ export function TabBarFade() {
 function TabButton({
   tab,
   index,
-  cx,
   progress,
   dragging,
   dragPos,
@@ -131,7 +131,6 @@ function TabButton({
 }: {
   tab: Tab;
   index: number;
-  cx: number;
   progress: SharedValue<number>;
   // Live finger position during a rail drag, and the flag selecting it over
   // `progress` — so the orb tracks the finger without the onScroll round-trip.
@@ -150,7 +149,10 @@ function TabButton({
     const theta = dialTheta(off);
     return {
       transform: [
-        { translateX: cx + DIR * R * Math.sin(theta) - BTN_W / 2 },
+        // Offset from the rail's centre — the box spans the full width and
+        // centres its orb, so no left/right anchor is involved and RTL can't
+        // flip it (transforms are physical on both platforms).
+        { translateX: R * Math.sin(theta) },
         { translateY: TOP_Y + R - R * Math.cos(theta) - CIRCLE_CY },
         { scale: Math.max(0.55, REGULAR_SCALE - ad * FALL_OFF) + boost * EXTRA_SCALE },
       ],
@@ -192,13 +194,12 @@ function TabButton({
       style={[
         {
           position: 'absolute',
-          // RN swaps left↔right styles in RTL (doLeftAndRightSwapInRTL is on by
-          // default), which shoved the whole dial to the right edge. Write the
-          // swapped key so the box anchors on the physical left either way —
-          // the arc math above is physical-pixel (mirrored via DIR only).
-          ...(I18nManager.isRTL ? { right: 0 } : { left: 0 }),
+          // Full-width box, orb centred inside it. left+right are symmetric, so
+          // RN's RTL left↔right swap is a no-op here — anchoring on one edge
+          // put the whole dial off-screen in RTL on at least one platform.
+          left: 0,
+          right: 0,
           top: 0,
-          width: BTN_W,
           alignItems: 'center',
           gap: 10,
           zIndex: staticZ,
@@ -215,10 +216,11 @@ function TabButton({
         style={[
           {
             position: 'absolute',
-            left: (BTN_W - GLOW) / 2,
+            left: 0,
+            right: 0,
             top: (CIRCLE - GLOW) / 2,
-            width: GLOW,
             height: GLOW,
+            alignItems: 'center',
           },
           halo,
         ]}
@@ -348,7 +350,7 @@ export function PagerTabBar({
       dragging.value = 1;
     })
     .onUpdate((e) => {
-      const pos = Math.min(MAX, Math.max(0, dragBase.value - (DIR * e.translationX) / DRAG_PX));
+      const pos = Math.min(MAX, Math.max(0, dragBase.value - e.translationX / DRAG_PX));
       dragPos.value = pos; // dial follows the finger this frame
       scrollTo(scrollRef, pos * pageWidth.value, 0, false); // pages track the same pos
     })
@@ -375,7 +377,7 @@ export function PagerTabBar({
       let best = 0;
       let bestDist = Infinity;
       for (let i = 0; i <= MAX; i++) {
-        const orbX = cx + DIR * R * Math.sin(dialTheta(i - progress.value));
+        const orbX = cx + R * Math.sin(dialTheta(i - progress.value));
         const d = Math.abs(e.x - orbX);
         if (d < bestDist) {
           bestDist = d;
@@ -390,12 +392,11 @@ export function PagerTabBar({
       {/* overflow visible so colored orb glows aren't clipped into a hard line
           against the screen wash — rail stays transparent and blended. */}
       <View style={{ height: railH, overflow: 'visible' }}>
-        {CLIENT_TABS.map((tab, i) => (
+        {CLIENT_TABS_ORDERED.map((tab, i) => (
           <TabButton
             key={tab.name}
             tab={tab}
             index={i}
-            cx={cx}
             progress={progress}
             dragging={dragging}
             dragPos={dragPos}
