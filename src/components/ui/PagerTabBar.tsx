@@ -1,22 +1,28 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
+import { useEffect } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
   runOnJS,
   scrollTo,
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
+  withTiming,
   type AnimatedRef,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
+import { TabIconMap } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 
-// Dial tab bar matching the parking-style dial: solid colored orbs on a shallow
-// arc. Settled focus ~2× neighbors — soft colored halo, label inside the circle.
-// Neighbors: icon in circle + caption underneath. The scroll offset is the single
+// Dial tab bar: bare 3D icons on a shallow arc, no orb behind them — each icon
+// is a Blender render in its own tab hue (assets/images/tabIcons3d, built by
+// tools/render-tab-icons.py). Settled focus ~1.5× neighbors, caption under
+// every icon but the focused one. The scroll offset is the single
 // source of truth: rail drag scrubs the pager, and the dial follows `progress`
 // (fed by onScroll), so dial and pages can never desync.
 // Positions are physical pixels and stay that way in RTL — Hebrew mirrors the
@@ -29,7 +35,6 @@ const TOP_Y = 96;
 const BTN_W = 104;
 const CIRCLE = 66;
 const CIRCLE_CY = 33;
-const GLOW = CIRCLE * 2.4; // bloom gradient disc diameter (aura spread)
 const RAIL_H = 210;
 // One index unit of drag = the on-screen distance between focus and its
 // neighbor, so orbs track the finger ~1:1 instead of skipping ahead.
@@ -42,13 +47,16 @@ const REGULAR_SCALE = 0.98;
 const FALL_OFF = 0.08;
 const EXTRA_SCALE = 0.52; // settled → ~1.5
 const MAX = CLIENT_TABS_ORDERED.length - 1;
+// One-shot pop the icon plays when its tab takes focus: squash, overshoot,
+// settle — ~430ms end to end.
+const ICON_PX = 52;
 const CENTER = Math.floor(MAX / 2); // home sits centered; paint order fans out from it
 
 // Colors keyed by tab name so they stay with the feature after order swaps.
 // Muted coral→clay→plum sweep — same family as the client palette (theme.ts),
-// all deep enough for the white icons (≥ ~3:1) and hue-distinct from neighbors.
-// glow is a brighter sibling of base: the focused orb's bloom disc + shadow use
-// it, so the resting dial stays muted while the focused orb visibly shines.
+// hue-distinct from each other. `base` is the tint the Lottie icons are built
+// from (TAB_HUE in tools/gen-tab-lotties.mjs — keep the two in sync) and the
+// color of the focused caption. `glow` is unused now the bloom disc is gone.
 const TAB_COLORS: Record<string, { base: string; glow: string }> = {
   messages: { base: '#785070', glow: '#B865A0' }, // deep plum
   appointments: { base: '#B75F74', glow: '#F26B8B' }, // dusty rose
@@ -127,6 +135,7 @@ function TabButton({
   progress,
   dragging,
   dragPos,
+  focused,
   onActivate,
 }: {
   tab: Tab;
@@ -136,10 +145,33 @@ function TabButton({
   // `progress` — so the orb tracks the finger without the onScroll round-trip.
   dragging: SharedValue<number>;
   dragPos: SharedValue<number>;
-  // Screen-reader activation only — touch taps are hit-tested by the rail gesture.
+  // Settled selection (JS state, not the scrub position): drives the one-shot.
+  focused: boolean;
   onActivate: () => void;
 }) {
   const tint = TAB_COLORS[tab.name] ?? TAB_COLORS.home;
+  const art = TabIconMap[tab.name];
+  const pop = useSharedValue(1);
+  const tilt = useSharedValue(0);
+
+  useEffect(() => {
+    if (!focused || !art) return;
+    pop.value = withSequence(
+      withTiming(0.86, { duration: 90, easing: Easing.out(Easing.quad) }),
+      withTiming(1.12, { duration: 150, easing: Easing.out(Easing.back(2)) }),
+      withTiming(1, { duration: 190, easing: Easing.out(Easing.quad) }),
+    );
+    tilt.value = withSequence(
+      withTiming(-6, { duration: 90 }),
+      withTiming(5, { duration: 150 }),
+      withTiming(0, { duration: 190 }),
+    );
+    // Runs on mount too — that's the "appear" case for the tab you land on.
+  }, [focused, art, pop, tilt]);
+
+  const popStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pop.value }, { rotate: `${tilt.value}deg` }],
+  }));
 
   const slide = useAnimatedStyle(() => {
     const pos = dragging.value ? dragPos.value : progress.value;
@@ -159,29 +191,13 @@ function TabButton({
       opacity: Math.max(0.35, 1 - ad / 3.2),
     };
   });
-  // Focus bloom. Animating shadowRadius/shadowOpacity per frame re-rasterizes the
-  // shadow every frame — the main jank source. Instead: a disc with a FIXED soft
-  // shadow sits behind the orb and only its opacity fades in on focus (GPU-cheap).
-  const halo = useAnimatedStyle(() => {
-    const pos = dragging.value ? dragPos.value : progress.value;
-    return { opacity: focusBoost(Math.abs(index - pos)) };
-  });
-  const iconFade = useAnimatedStyle(() => {
-    const pos = dragging.value ? dragPos.value : progress.value;
-    const boost = focusBoost(Math.abs(index - pos));
-    return { opacity: 1 - boost };
-  });
-  const innerLabel = useAnimatedStyle(() => {
-    const pos = dragging.value ? dragPos.value : progress.value;
-    const boost = focusBoost(Math.abs(index - pos));
-    return { opacity: boost };
-  });
+  // Captions ride under every icon except the focused one — at 1.5× it names
+  // itself, and the page it opened is already on screen. Fades back in as soon
+  // as the icon leaves focus, and thins out with distance.
   const outerLabel = useAnimatedStyle(() => {
     const pos = dragging.value ? dragPos.value : progress.value;
     const ad = Math.abs(index - pos);
-    // Band-pass: strong captions only on ±1 neighbors; 0 on focus and far tabs.
-    const caption = Math.max(0, 1 - Math.abs(ad - 1));
-    return { opacity: caption };
+    return { opacity: (1 - focusBoost(ad)) * Math.max(0, 1 - ad / 2.4) };
   });
   const Icon = tab.Icon;
   // Static paint/touch order fanning out from the centered (home) slot. Kept off
@@ -208,34 +224,8 @@ function TabButton({
         slide,
       ]}
     >
-      {/* Radial-gradient bloom behind the orb; only its opacity animates.
-          A gradient (not a shadow) so the tinted aura renders identically on
-          iOS and Android and the falloff is tunable via the stops. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: (CIRCLE - GLOW) / 2,
-            height: GLOW,
-            alignItems: 'center',
-          },
-          halo,
-        ]}
-      >
-        <Svg width={GLOW} height={GLOW}>
-          <Defs>
-            <RadialGradient id={`bloom-${tab.name}`} cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={tint.glow} stopOpacity={0.42} />
-              <Stop offset="0.45" stopColor={tint.glow} stopOpacity={0.18} />
-              <Stop offset="1" stopColor={tint.glow} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx={GLOW / 2} cy={GLOW / 2} r={GLOW / 2} fill={`url(#bloom-${tab.name})`} />
-        </Svg>
-      </Animated.View>
+      {/* No orb, no bloom — the icon is the button. Its own baked shadow plate
+          does the lifting, so nothing here paints a background. */}
       <View
         accessible
         accessibilityRole="button"
@@ -245,52 +235,15 @@ function TabButton({
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === 'activate') onActivate();
         }}
-        style={{
-          width: CIRCLE,
-          height: CIRCLE,
-          borderRadius: CIRCLE / 2,
-          backgroundColor: tint.base,
-          alignItems: 'center',
-          justifyContent: 'center',
-          shadowColor: tint.glow,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.2,
-          shadowRadius: 6,
-          elevation: 14,
-        }}
+        style={{ width: CIRCLE, height: CIRCLE, alignItems: 'center', justifyContent: 'center' }}
       >
-        <Animated.View style={[{ position: 'absolute', alignItems: 'center', justifyContent: 'center' }, iconFade]}>
-          <Icon size={28} color="#FFFFFF" strokeWidth={1.8} />
-        </Animated.View>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
-              position: 'absolute',
-              left: 10,
-              right: 10,
-              top: 10,
-              bottom: 10,
-              alignItems: 'center',
-              justifyContent: 'center',
-            },
-            innerLabel,
-          ]}
-        >
-          <Text
-            numberOfLines={2}
-            style={{
-              fontFamily: fonts.sansBold,
-              fontSize: 14,
-              lineHeight: 17,
-              color: '#FFFFFF',
-              textAlign: 'center',
-              letterSpacing: 0.2,
-            }}
-          >
-            {tab.label}
-          </Text>
-        </Animated.View>
+        {art ? (
+          <Animated.View style={popStyle}>
+            <Image source={art} style={{ width: ICON_PX, height: ICON_PX }} contentFit="contain" />
+          </Animated.View>
+        ) : (
+          <Icon size={30} color={tint.base} strokeWidth={1.9} />
+        )}
       </View>
       <Animated.View
         pointerEvents="none"
@@ -318,12 +271,15 @@ export function PagerTabBar({
   progress,
   scrollRef,
   pageWidth,
+  selected,
   onTabPress,
   onDragSettle,
 }: {
   progress: SharedValue<number>;
   scrollRef: AnimatedRef<Animated.ScrollView>;
   pageWidth: SharedValue<number>;
+  // Settled page index — the icon one-shot fires off this, not off the scrub.
+  selected: number;
   onTabPress: (index: number) => void;
   // Called when dial drag ends on a focused tab (router / active page).
   onDragSettle?: (index: number) => void;
@@ -400,6 +356,7 @@ export function PagerTabBar({
             progress={progress}
             dragging={dragging}
             dragPos={dragPos}
+            focused={selected === i}
             onActivate={() => onTabPress(i)}
           />
         ))}

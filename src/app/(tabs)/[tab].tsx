@@ -159,6 +159,7 @@ export default function TabPager() {
                 progress={progress}
                 scrollRef={scrollRef}
                 pageWidth={pageWidth}
+                selected={selected}
                 onTabPress={(i) => {
                   goToPage(i, true);
                   onSelected(i);

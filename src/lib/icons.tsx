@@ -79,6 +79,17 @@ export {
 
 type IconCmp = ComponentType<IconProps>;
 
+// tab name → 3D icon for the client dial (PagerTabBar). Microsoft Fluent Emoji
+// 3D renders (MIT — see assets/images/tabIcons3d/LICENSE.md). Tabs missing here
+// fall back to their lucide Icon.
+export const TabIconMap: Record<string, number> = {
+  home: require('../../assets/images/tabIcons3d/home.png'),
+  pets: require('../../assets/images/tabIcons3d/pets.png'),
+  appointments: require('../../assets/images/tabIcons3d/appointments.png'),
+  messages: require('../../assets/images/tabIcons3d/messages.png'),
+  more: require('../../assets/images/tabIcons3d/more.png'),
+};
+
 // service.icon → component
 export const ServiceIconMap: Record<ServiceIcon, IconCmp> = {
   heart: Heart,
