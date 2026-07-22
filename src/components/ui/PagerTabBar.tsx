@@ -146,7 +146,11 @@ function TabButton({
       style={[
         {
           position: 'absolute',
-          left: 0,
+          // RN swaps left↔right styles in RTL (doLeftAndRightSwapInRTL is on by
+          // default), which shoved the whole dial to the right edge. Write the
+          // swapped key so the box anchors on the physical left either way —
+          // the arc math above is physical-pixel (mirrored via DIR only).
+          ...(I18nManager.isRTL ? { right: 0 } : { left: 0 }),
           top: 0,
           width: BTN_W,
           alignItems: 'center',
