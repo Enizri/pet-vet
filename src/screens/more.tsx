@@ -13,7 +13,7 @@ import { AccountSettings } from '@/components/more/AccountSettings';
 import { RemindersList } from '@/components/more/RemindersList';
 import { getProfile, listAppointments, listReminders, updateProfile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { recentAppointments } from '@/lib/booking';
+import { recentAppointments, upcomingAppointments } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { t } from '@/lib/i18n';
 import { Bell, FileText } from '@/lib/icons';
@@ -44,7 +44,23 @@ export default function More() {
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
-  const reminders = (data?.reminders ?? []).filter((r) => r.status === 'upcoming');
+  // Booked visits belong in Reminders too — map upcoming appointments into
+  // reminder rows and merge by due date, soonest first.
+  const apptReminders: Reminder[] = upcomingAppointments(data?.appts ?? []).map((a) => ({
+    id: `appt-${a.id}`,
+    owner_id: a.owner_id,
+    pet_id: a.pet_id,
+    type: 'appointment',
+    title: a.service_name,
+    subtitle: [a.visit_type, a.vet_name].filter(Boolean).join(' • '),
+    icon: 'calendar',
+    due_at: a.scheduled_at,
+    status: 'upcoming',
+    created_at: a.created_at,
+  }));
+  const reminders = [...(data?.reminders ?? []).filter((r) => r.status === 'upcoming'), ...apptReminders].sort(
+    (a, b) => new Date(a.due_at ?? 0).getTime() - new Date(b.due_at ?? 0).getTime(),
+  );
   const profile = data?.profile ?? null;
   const recent = recentAppointments(data?.appts ?? []);
 
