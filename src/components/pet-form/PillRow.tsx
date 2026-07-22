@@ -1,7 +1,10 @@
 import { Pressable, Text, View } from 'react-native';
 import { colors, fonts, radius } from '@/lib/theme';
 
+export type PillOption = { value: string; label: string };
+
 // Labeled segmented picker used in the pet form (Species, Sex).
+// `value` is the DB enum; `label` is the translated display string.
 export function PillRow({
   label,
   options,
@@ -9,7 +12,7 @@ export function PillRow({
   onChange,
 }: {
   label: string;
-  options: string[];
+  options: readonly PillOption[];
   value: string;
   onChange: (v: string) => void;
 }) {
@@ -18,11 +21,11 @@ export function PillRow({
       <Text style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: colors.muted, marginBottom: 7 }}>{label}</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {options.map((o) => {
-          const on = value === o;
+          const on = value === o.value;
           return (
             <Pressable
-              key={o}
-              onPress={() => onChange(o)}
+              key={o.value}
+              onPress={() => onChange(o.value)}
               style={{
                 flex: 1,
                 paddingVertical: 13,
@@ -40,7 +43,7 @@ export function PillRow({
                   color: on ? colors.cream : colors.ink,
                 }}
               >
-                {o}
+                {o.label}
               </Text>
             </Pressable>
           );

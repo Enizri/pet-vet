@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, renderRouter, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 import { getPendingInvite, setPendingInvite, clearPendingInvite } from '@/lib/invite';
@@ -66,6 +67,7 @@ beforeEach(async () => {
   mockDb.role = 'client';
   mockDb.rpc.mockReset();
   await clearPendingInvite();
+  await AsyncStorage.setItem('lang', 'en');
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 

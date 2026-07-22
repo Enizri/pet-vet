@@ -33,7 +33,7 @@ export function DayPicker({
               style={{
                 fontFamily: fonts.sansMed,
                 fontSize: 10.5,
-                color: selected ? 'rgba(241,236,222,0.7)' : colors.muted,
+                color: selected ? 'rgba(249,243,241,0.75)' : colors.muted,
               }}
             >
               {DOW[d.getDay()]}

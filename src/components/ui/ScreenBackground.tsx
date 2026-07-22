@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { I18nManager, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { colors, gradients } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 // Absolute-fill ambient backdrop for client screens: warm cream→sand wash plus
 // two low-opacity radial glows (Calm/Arc depth, luxury-calm not fintech neon).
@@ -10,6 +10,7 @@ import { colors, gradients } from '@/lib/theme';
 // Sized from onLayout (not window dims) so the SVG never misaligns vs the fill
 // and draws a horizontal seam under the status bar.
 export function ScreenBackground() {
+  const { colors, gradients } = useTheme();
   const [{ w, h }, setSize] = useState({ w: 0, h: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;

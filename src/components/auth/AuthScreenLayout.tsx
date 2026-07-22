@@ -1,8 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { Paw } from '@/lib/icons';
 import { colors, fonts, gradients } from '@/lib/theme';
 
@@ -30,6 +31,7 @@ export function AuthScreenLayout({
   art?: ReactNode;
   children: ReactNode;
 }) {
+  const kbOpen = useKeyboardOpen();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScreenBackground />
@@ -42,46 +44,54 @@ export function AuthScreenLayout({
         pointerEvents="none"
       />
       <SafeAreaView style={{ flex: 1 }}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Android edge-to-edge never resizes the window, so 'padding' on both
+            platforms — KAV measures its own frame, so the safe-area bottom inset
+            is already accounted for and the offset is 0. */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <ScrollView
             contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 26 }}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={{ alignItems: 'center', marginBottom: headerMarginBottom }}>
-              {art ?? <Paw size={pawSize} color={colors.gold} />}
-              <Text
-                style={{
-                  fontFamily: fonts.serif,
-                  fontSize: titleSize,
-                  color: colors.ink,
-                  marginTop: 13,
-                }}
-              >
-                {title}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: fonts.serifItalic,
-                  fontSize: subtitleSize,
-                  color: colors.muted,
-                  marginTop: 4,
-                }}
-              >
-                {subtitle}
-              </Text>
-              {headerDivider ? (
-                <View
+            {/* The header is decoration — it folds while typing so the fields
+                fit in what's left above the keyboard (nothing auto-scrolls to
+                the focused field on either platform). */}
+            {kbOpen ? null : (
+              <View style={{ alignItems: 'center', marginBottom: headerMarginBottom }}>
+                {art ?? <Paw size={pawSize} color={colors.gold} />}
+                <Text
                   style={{
-                    height: 1,
-                    alignSelf: 'stretch',
-                    backgroundColor: colors.gold,
-                    opacity: 0.5,
-                    marginTop: 24,
-                    marginHorizontal: 40,
+                    fontFamily: fonts.serif,
+                    fontSize: titleSize,
+                    color: colors.ink,
+                    marginTop: 13,
                   }}
-                />
-              ) : null}
-            </View>
+                >
+                  {title}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: fonts.serifItalic,
+                    fontSize: subtitleSize,
+                    color: colors.muted,
+                    marginTop: 4,
+                  }}
+                >
+                  {subtitle}
+                </Text>
+                {headerDivider ? (
+                  <View
+                    style={{
+                      height: 1,
+                      alignSelf: 'stretch',
+                      backgroundColor: colors.gold,
+                      opacity: 0.5,
+                      marginTop: 24,
+                      marginHorizontal: 40,
+                    }}
+                  />
+                ) : null}
+              </View>
+            )}
             {children}
           </ScrollView>
         </KeyboardAvoidingView>

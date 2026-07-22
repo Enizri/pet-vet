@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 function initialsOf(name?: string | null): string {
   if (!name) return '🐾';
@@ -24,6 +24,7 @@ export function Avatar({
   size?: number;
   rounded?: number;
 }) {
+  const { colors } = useTheme();
   const borderRadius = rounded ?? size / 2;
   if (uri) {
     return (

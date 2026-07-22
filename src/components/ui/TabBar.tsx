@@ -1,10 +1,10 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { ComponentType } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { I18nManager, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, Ellipsis, House, MessageCircle, Paw, User, type IconProps } from '@/lib/icons';
 import { t } from '@/lib/i18n';
-import { colors, fonts } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> };
 
@@ -50,6 +50,12 @@ export const CLIENT_TABS: Tab[] = [
   },
 ];
 
+// Reading order for the dial + its page strip. Both are physical-LTR (orbs
+// positioned in pixels, page i at i * width), so mirroring only the dial made it
+// scrub *against* the page swipe in RTL. Mirror the order instead: in Hebrew the
+// tabs run right→left and every index downstream stays physical.
+export const CLIENT_TABS_ORDERED: Tab[] = I18nManager.isRTL ? [...CLIENT_TABS].reverse() : CLIENT_TABS;
+
 // 'account', not 'more': route groups are silent URL segments, so a (vet)/more
 // would share the /more path with the client tab and make that URL ambiguous.
 export const VET_TABS: Tab[] = [
@@ -77,6 +83,7 @@ export const VET_TABS: Tab[] = [
 ];
 
 export function TabBar({ state, navigation, tabs = CLIENT_TABS }: BottomTabBarProps & { tabs?: Tab[] }) {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View

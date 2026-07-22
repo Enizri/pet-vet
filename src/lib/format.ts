@@ -1,6 +1,10 @@
 // Small date/format helpers. (Plain Date is fine in app runtime.)
 
-import { t } from '@/lib/i18n';
+import { getLang, t } from '@/lib/i18n';
+
+function locale(): string {
+  return getLang() === 'he' ? 'he-IL' : 'en-US';
+}
 
 // Time-of-day greeting for the home hero.
 export function greeting(): string {
@@ -24,36 +28,32 @@ export function ageString(birthdate: string | null): string {
   return years === 1 ? t('format.ageYear', { count: years }) : t('format.ageYears', { count: years });
 }
 
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 export function formatTime(iso: string): string {
   const d = new Date(iso);
-  let h = d.getHours();
-  const min = d.getMinutes().toString().padStart(2, '0');
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12 || 12;
-  return `${h}:${min} ${ampm}`;
+  return new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(d);
 }
 
-// "Wed, May 22 • 10:00 AM"
+// "Wed, May 22 • 10:00 AM" (locale-aware)
 export function formatApptDateTime(iso: string): string {
   const d = new Date(iso);
-  return `${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()} • ${formatTime(iso)}`;
+  const day = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric' }).format(d);
+  return `${day} • ${formatTime(iso)}`;
 }
 
-// "May 22, 2024"
+// "May 22, 2024" (locale-aware)
 export function formatLongDate(iso: string): string {
   const d = new Date(iso);
-  return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  return new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
 }
 
-// Chat timestamp: "10:24 AM" today, otherwise "Mon 10:24 AM"
+// Chat timestamp: time today, otherwise weekday + time
 export function formatChatTime(iso: string): string {
   const d = new Date(iso);
   const today = new Date();
   const sameDay = d.toDateString() === today.toDateString();
-  return sameDay ? formatTime(iso) : `${DOW[d.getDay()]} ${formatTime(iso)}`;
+  if (sameDay) return formatTime(iso);
+  const dow = new Intl.DateTimeFormat(locale(), { weekday: 'short' }).format(d);
+  return `${dow} ${formatTime(iso)}`;
 }
 
 // Relative-ish due label for reminders: "in 5 days", "Tomorrow", "Today"

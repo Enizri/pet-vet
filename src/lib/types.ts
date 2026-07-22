@@ -31,7 +31,8 @@ export type Pet = {
   weight_lbs: number | null;
   allergies: string[];
   medical_notes: string | null;
-  photo_url: string | null;
+  photo_url: string | null; // cover = photo_urls[0]
+  photo_urls: string[];
   is_primary: boolean;
   created_at: string;
 };

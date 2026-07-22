@@ -13,13 +13,17 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { LanguageProvider, loadLang, type Lang } from '@/lib/i18n';
+import { LanguageProvider, loadLang, useLang, type Lang } from '@/lib/i18n';
 import { colors } from '@/lib/theme';
 import { useInviteCapture } from '@/lib/useInviteCapture';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
+  // Subscribe so the whole Stack re-renders when language changes — every t()
+  // call (tab labels, headers, body copy) picks up the new catalog without
+  // sprinkling useLang() into each screen.
+  useLang();
   const { initializing } = useAuth();
   // Capture a vet-invite code from the launch URL / QR before any screen mounts.
   useInviteCapture();

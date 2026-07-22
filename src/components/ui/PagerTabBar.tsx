@@ -1,4 +1,5 @@
-import { I18nManager, Text, useWindowDimensions, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -9,22 +10,26 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CLIENT_TABS, type Tab } from '@/components/ui/TabBar';
-import { fonts } from '@/lib/theme';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
+import { colors, fonts } from '@/lib/theme';
 
 // Dial tab bar matching the parking-style dial: solid colored orbs on a shallow
 // arc. Settled focus ~2× neighbors — soft colored halo, label inside the circle.
 // Neighbors: icon in circle + caption underneath. The scroll offset is the single
 // source of truth: rail drag scrubs the pager, and the dial follows `progress`
 // (fed by onScroll), so dial and pages can never desync.
-// Positions are physical pixels; RTL via DIR only.
+// Positions are physical pixels and stay that way in RTL — Hebrew mirrors the
+// *tab order* (CLIENT_TABS_ORDERED) instead, so the dial and the LTR page strip
+// scrub the same way. Mirroring the arc alone made the dial run against the swipe.
 const R = 360;
 const STEP = (18 * Math.PI) / 180; // focus ↔ ±1 spacing
 const OUTER_STEP = (12 * Math.PI) / 180; // ±1 ↔ ±2 tighter so outer icons tuck in
-const TOP_Y = 72;
+const TOP_Y = 96;
 const BTN_W = 104;
 const CIRCLE = 66;
 const CIRCLE_CY = 33;
+const GLOW = CIRCLE * 2.4; // bloom gradient disc diameter (aura spread)
 const RAIL_H = 210;
 // One index unit of drag = the on-screen distance between focus and its
 // neighbor, so orbs track the finger ~1:1 instead of skipping ahead.
@@ -36,17 +41,20 @@ const DRAG_PX = R * Math.sin(STEP);
 const REGULAR_SCALE = 0.98;
 const FALL_OFF = 0.08;
 const EXTRA_SCALE = 0.52; // settled → ~1.5
-const MAX = CLIENT_TABS.length - 1;
+const MAX = CLIENT_TABS_ORDERED.length - 1;
 const CENTER = Math.floor(MAX / 2); // home sits centered; paint order fans out from it
-const DIR = I18nManager.isRTL ? -1 : 1;
 
 // Colors keyed by tab name so they stay with the feature after order swaps.
+// Muted coral→clay→plum sweep — same family as the client palette (theme.ts),
+// all deep enough for the white icons (≥ ~3:1) and hue-distinct from neighbors.
+// glow is a brighter sibling of base: the focused orb's bloom disc + shadow use
+// it, so the resting dial stays muted while the focused orb visibly shines.
 const TAB_COLORS: Record<string, { base: string; glow: string }> = {
-  messages: { base: '#2BB8A8', glow: '#2BB8A8' }, // teal
-  appointments: { base: '#F0B429', glow: '#F0B429' }, // gold
-  home: { base: '#3B6FE0', glow: '#3B6FE0' }, // royal blue
-  pets: { base: '#E85D5D', glow: '#E85D5D' }, // coral
-  more: { base: '#5BA8E8', glow: '#5BA8E8' }, // sky
+  messages: { base: '#785070', glow: '#B865A0' }, // deep plum
+  appointments: { base: '#B75F74', glow: '#F26B8B' }, // dusty rose
+  home: { base: '#C96453', glow: '#FF7A55' }, // dusty coral (matches primary)
+  pets: { base: '#B37A57', glow: '#F59A55' }, // muted clay
+  more: { base: '#9F7186', glow: '#D488AB' }, // mauve
 };
 
 function focusBoost(ad: number) {
@@ -63,15 +71,59 @@ function dialTheta(off: number) {
   return sign * (STEP + (ad - 1) * OUTER_STEP);
 }
 
+// Height of the transparent→wash ramp above the rail (see TabBarFade). Screen
+// adds it to the bottom padding so resting cards sit fully above the fade.
+export const TAB_FADE_RAMP = 56;
+
 export function useTabBarSpace() {
   const insets = useSafeAreaInsets();
   return RAIL_H + Math.max(insets.bottom - 10, 0);
 }
 
+// Linear mix of two #RRGGBB colors → [r, g, b].
+function mixRgb(a: string, b: string, t: number): [number, number, number] {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (s: number) => Math.round(((pa >> s) & 255) + (((pb >> s) & 255) - ((pa >> s) & 255)) * t);
+  return [ch(16), ch(8), ch(0)];
+}
+
+// ScreenBackground's wash ([bg → promoBg → borderSoft] at [0, .55, 1]) sampled
+// at a 0..1 screen-height fraction — same trick as the home hero dissolve, so
+// the fade below lands on the exact tone painted behind it.
+function washAt(f: number): [number, number, number] {
+  const t = Math.min(1, Math.max(0, f));
+  return t <= 0.55
+    ? mixRgb(colors.bg, colors.promoBg, t / 0.55)
+    : mixRgb(colors.promoBg, colors.borderSoft, (t - 0.55) / 0.45);
+}
+
+// Wash-tone veil behind the dial: cards scrolling under the rail melt into the
+// background instead of colliding with the orbs. Rendered under PagerTabBar in
+// the pager overlay; pointerEvents none so rail gestures are unaffected.
+export function TabBarFade() {
+  const { height: winH } = useWindowDimensions();
+  const railH = useTabBarSpace();
+  const h = railH + TAB_FADE_RAMP;
+  const top = Math.max(0, (winH - h) / winH); // screen fraction at the fade's top edge
+  const at = (s: number, a: number) => {
+    const [r, g, b] = washAt(top + (s * h) / winH);
+    return `rgba(${r},${g},${b},${a})`;
+  };
+  const ramp = TAB_FADE_RAMP / h;
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={[at(0, 0), at(ramp, 0.92), at(1, 1)]}
+      locations={[0, ramp, 1]}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: h }}
+    />
+  );
+}
+
 function TabButton({
   tab,
   index,
-  cx,
   progress,
   dragging,
   dragPos,
@@ -79,7 +131,6 @@ function TabButton({
 }: {
   tab: Tab;
   index: number;
-  cx: number;
   progress: SharedValue<number>;
   // Live finger position during a rail drag, and the flag selecting it over
   // `progress` — so the orb tracks the finger without the onScroll round-trip.
@@ -98,7 +149,10 @@ function TabButton({
     const theta = dialTheta(off);
     return {
       transform: [
-        { translateX: cx + DIR * R * Math.sin(theta) - BTN_W / 2 },
+        // Offset from the rail's centre — the box spans the full width and
+        // centres its orb, so no left/right anchor is involved and RTL can't
+        // flip it (transforms are physical on both platforms).
+        { translateX: R * Math.sin(theta) },
         { translateY: TOP_Y + R - R * Math.cos(theta) - CIRCLE_CY },
         { scale: Math.max(0.55, REGULAR_SCALE - ad * FALL_OFF) + boost * EXTRA_SCALE },
       ],
@@ -140,9 +194,12 @@ function TabButton({
       style={[
         {
           position: 'absolute',
+          // Full-width box, orb centred inside it. left+right are symmetric, so
+          // RN's RTL left↔right swap is a no-op here — anchoring on one edge
+          // put the whole dial off-screen in RTL on at least one platform.
           left: 0,
+          right: 0,
           top: 0,
-          width: BTN_W,
           alignItems: 'center',
           gap: 10,
           zIndex: staticZ,
@@ -151,27 +208,34 @@ function TabButton({
         slide,
       ]}
     >
-      {/* Fixed-shadow bloom disc behind the orb; only its opacity animates. */}
+      {/* Radial-gradient bloom behind the orb; only its opacity animates.
+          A gradient (not a shadow) so the tinted aura renders identically on
+          iOS and Android and the falloff is tunable via the stops. */}
       <Animated.View
         pointerEvents="none"
         style={[
           {
             position: 'absolute',
-            left: (BTN_W - CIRCLE) / 2,
-            top: 0,
-            width: CIRCLE,
-            height: CIRCLE,
-            borderRadius: CIRCLE / 2,
-            backgroundColor: tint.glow,
-            shadowColor: tint.glow,
-            shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 0.9,
-            shadowRadius: 26,
-            elevation: 18,
+            left: 0,
+            right: 0,
+            top: (CIRCLE - GLOW) / 2,
+            height: GLOW,
+            alignItems: 'center',
           },
           halo,
         ]}
-      />
+      >
+        <Svg width={GLOW} height={GLOW}>
+          <Defs>
+            <RadialGradient id={`bloom-${tab.name}`} cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor={tint.glow} stopOpacity={0.42} />
+              <Stop offset="0.45" stopColor={tint.glow} stopOpacity={0.18} />
+              <Stop offset="1" stopColor={tint.glow} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={GLOW / 2} cy={GLOW / 2} r={GLOW / 2} fill={`url(#bloom-${tab.name})`} />
+        </Svg>
+      </Animated.View>
       <View
         accessible
         accessibilityRole="button"
@@ -238,7 +302,7 @@ function TabButton({
             fontFamily: fonts.sansMed,
             fontSize: 13,
             lineHeight: 16,
-            color: '#4A4A4A',
+            color: '#6B505F',
             textAlign: 'center',
             letterSpacing: 0.1,
           }}
@@ -286,7 +350,7 @@ export function PagerTabBar({
       dragging.value = 1;
     })
     .onUpdate((e) => {
-      const pos = Math.min(MAX, Math.max(0, dragBase.value - (DIR * e.translationX) / DRAG_PX));
+      const pos = Math.min(MAX, Math.max(0, dragBase.value - e.translationX / DRAG_PX));
       dragPos.value = pos; // dial follows the finger this frame
       scrollTo(scrollRef, pos * pageWidth.value, 0, false); // pages track the same pos
     })
@@ -313,7 +377,7 @@ export function PagerTabBar({
       let best = 0;
       let bestDist = Infinity;
       for (let i = 0; i <= MAX; i++) {
-        const orbX = cx + DIR * R * Math.sin(dialTheta(i - progress.value));
+        const orbX = cx + R * Math.sin(dialTheta(i - progress.value));
         const d = Math.abs(e.x - orbX);
         if (d < bestDist) {
           bestDist = d;
@@ -328,12 +392,11 @@ export function PagerTabBar({
       {/* overflow visible so colored orb glows aren't clipped into a hard line
           against the screen wash — rail stays transparent and blended. */}
       <View style={{ height: railH, overflow: 'visible' }}>
-        {CLIENT_TABS.map((tab, i) => (
+        {CLIENT_TABS_ORDERED.map((tab, i) => (
           <TabButton
             key={tab.name}
             tab={tab}
             index={i}
-            cx={cx}
             progress={progress}
             dragging={dragging}
             dragPos={dragPos}

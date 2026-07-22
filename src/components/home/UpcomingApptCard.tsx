@@ -10,27 +10,27 @@ import type { Appointment } from '@/lib/types';
 
 export function UpcomingApptCard({ appt }: { appt: Appointment | null }) {
   return (
-    <GlassCard style={{ marginTop: 16 }}>
+    <GlassCard style={{ marginTop: 15, padding: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>{t('home.upcoming')}</Text>
-        <CalendarPlus size={19} color={colors.gold} strokeWidth={1.7} />
+        <Text style={{ fontFamily: fonts.serif, fontSize: 16, color: colors.ink }}>{t('home.upcoming')}</Text>
+        <CalendarPlus size={17} color={colors.gold} strokeWidth={1.7} />
       </View>
       {appt ? (
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 12,
-            marginTop: 14,
+            gap: 10,
+            marginTop: 8,
             backgroundColor: colors.field,
             borderWidth: 1,
             borderColor: colors.borderAlt,
             borderRadius: radius.lg,
-            padding: 12,
+            padding: 10,
           }}
         >
-          <IconChip>
-            <House size={19} color={colors.gold} strokeWidth={1.7} />
+          <IconChip size={36} rounded={11}>
+            <House size={17} color={colors.gold} strokeWidth={1.7} />
           </IconChip>
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{appt.service_name}</Text>

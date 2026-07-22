@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -8,16 +8,29 @@ import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { PetPhotoPicker } from '@/components/pet-form/PetPhotoPicker';
 import { PillRow } from '@/components/pet-form/PillRow';
 import { usePetForm } from '@/hooks/usePetForm';
-import { t } from '@/lib/i18n';
+import { t, useLang } from '@/lib/i18n';
+import { SEX_OPTIONS, SPECIES_OPTIONS } from '@/lib/petLabels';
 import { ChevronLeft } from '@/lib/icons';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export default function PetForm() {
+  useLang(); // stack screen — outside the tab pager's lang subscription
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'new';
-  const { loading, saving, makingPrimary, uploading, isPrimary, form, setField, pickPhoto, save, makePrimary } =
-    usePetForm(id, isNew);
+  const {
+    loading,
+    saving,
+    makingPrimary,
+    uploading,
+    isPrimary,
+    form,
+    setField,
+    pickPhoto,
+    removePhoto,
+    save,
+    makePrimary,
+  } = usePetForm(id, isNew);
 
   if (loading) return <Loading />;
 
@@ -50,13 +63,14 @@ export default function PetForm() {
           <View style={{ width: 24 }} />
         </View>
 
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Android edge-to-edge never resizes the window, so 'padding' on both. */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <ScrollView
             contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <PetPhotoPicker photoUrl={form.photoUrl} uploading={uploading} onPress={pickPhoto} />
+            <PetPhotoPicker photoUrls={form.photoUrls} uploading={uploading} onAdd={pickPhoto} onRemove={removePhoto} />
 
             <View style={{ gap: 14 }}>
               <Field
@@ -67,7 +81,7 @@ export default function PetForm() {
               />
               <PillRow
                 label={t('petDetail.speciesLabel')}
-                options={['Dog', 'Cat', 'Other']}
+                options={SPECIES_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
                 value={form.species}
                 onChange={(v) => setField('species', v)}
               />
@@ -79,7 +93,7 @@ export default function PetForm() {
               />
               <PillRow
                 label={t('petDetail.sexLabel')}
-                options={['Female', 'Male']}
+                options={SEX_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
                 value={form.sex}
                 onChange={(v) => setField('sex', v)}
               />

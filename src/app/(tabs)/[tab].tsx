@@ -8,10 +8,11 @@ import Animated, {
   useAnimatedScrollHandler,
   useSharedValue,
 } from 'react-native-reanimated';
-import { PagerTabBar } from '@/components/ui/PagerTabBar';
+import { PagerTabBar, TabBarFade } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { SharedScreenBackgroundContext } from '@/components/ui/SharedScreenBackground';
-import { CLIENT_TABS } from '@/components/ui/TabBar';
+import { CLIENT_TABS_ORDERED } from '@/components/ui/TabBar';
+import { useLang } from '@/lib/i18n';
 import { PageActiveContext, TabBarLoadingContext } from '@/lib/useLoad';
 import Appointments from '@/screens/appointments';
 import Home from '@/screens/home';
@@ -19,7 +20,8 @@ import Messages from '@/screens/messages';
 import More from '@/screens/more';
 import Pets from '@/screens/pets';
 
-const ORDER = CLIENT_TABS.map((tab) => tab.name);
+// Same order the dial paints (reversed in RTL), so page index ↔ orb index stay 1:1.
+const ORDER = CLIENT_TABS_ORDERED.map((tab) => tab.name);
 const SCREEN_BY_TAB: Record<string, () => React.JSX.Element> = {
   home: Home,
   pets: Pets,
@@ -31,6 +33,10 @@ const SCREENS = ORDER.map((name) => SCREEN_BY_TAB[name]);
 const HOME_INDEX = ORDER.indexOf('home');
 
 export default function TabPager() {
+  // Subscribe so dial labels + every page re-render on language switch.
+  // RootNavigator's useLang alone doesn't reach these screens — expo-router
+  // keeps them outside that parent's render cascade.
+  useLang();
   const { tab } = useLocalSearchParams<{ tab: string }>();
   const { width } = useWindowDimensions();
   const paramIndex = ORDER.indexOf(tab ?? '');
@@ -148,6 +154,7 @@ export default function TabPager() {
             Hidden while the visible page still shows its full-screen loader. */}
           {loadingCount === 0 && (
             <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+              <TabBarFade />
               <PagerTabBar
                 progress={progress}
                 scrollRef={scrollRef}

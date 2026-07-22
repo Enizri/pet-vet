@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fonts, radius } from '@/lib/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { fonts, radius, useTheme } from '@/lib/theme';
 
 export function Button({
   label,
@@ -16,6 +17,7 @@ export function Button({
   variant?: 'primary' | 'secondary';
   style?: StyleProp<ViewStyle>;
 }) {
+  const { colors, ctaGradient } = useTheme();
   const primary = variant === 'primary';
   const isOff = disabled || loading;
   return (
@@ -41,6 +43,16 @@ export function Button({
         style,
       ]}
     >
+      {primary && ctaGradient ? (
+        <LinearGradient
+          colors={[...ctaGradient]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          // Rounded on the gradient (not overflow:hidden on the Pressable) so
+          // the iOS layer shadow survives.
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.lg }]}
+        />
+      ) : null}
       {loading ? (
         <ActivityIndicator color={primary ? colors.cream : colors.forest} />
       ) : (

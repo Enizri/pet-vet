@@ -13,13 +13,18 @@ import { AccountSettings } from '@/components/more/AccountSettings';
 import { RemindersList } from '@/components/more/RemindersList';
 import { getProfile, listAppointments, listReminders, updateProfile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { recentAppointments } from '@/lib/booking';
+import { recentAppointments, upcomingAppointments } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { t } from '@/lib/i18n';
 import { Bell, FileText } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment, Profile, Reminder } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
+
+// Stable ids — never store translated labels in state, or a language switch
+// leaves `view` pointing at the old language's string and nothing matches.
+type MoreView = 'reminders' | 'recent' | 'plans';
+const MORE_VIEWS: MoreView[] = ['reminders', 'recent', 'plans'];
 
 export default function More() {
   const { user, signOut } = useAuth();
@@ -31,16 +36,31 @@ export default function More() {
     const [reminders, profile, appts] = await Promise.all([listReminders(), getProfile(user!.id), listAppointments()]);
     return { reminders, profile, appts };
   });
-  // Tab labels double as the `view` value; keep them from one t() source so the
-  // comparisons below stay in sync with the SegmentedControl in any language.
-  const tabs = [t('more.tab.reminders'), t('more.tab.recent'), t('more.tab.plans')];
-  const [view, setView] = useState(tabs[0]);
+  const [view, setView] = useState<MoreView>('reminders');
   const [savingName, setSavingName] = useState(false);
+  const tabs = MORE_VIEWS.map((id) => t(`more.tab.${id}`));
+  const activeLabel = t(`more.tab.${view}`);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
-  const reminders = (data?.reminders ?? []).filter((r) => r.status === 'upcoming');
+  // Booked visits belong in Reminders too — map upcoming appointments into
+  // reminder rows and merge by due date, soonest first.
+  const apptReminders: Reminder[] = upcomingAppointments(data?.appts ?? []).map((a) => ({
+    id: `appt-${a.id}`,
+    owner_id: a.owner_id,
+    pet_id: a.pet_id,
+    type: 'appointment',
+    title: a.service_name,
+    subtitle: [a.visit_type, a.vet_name].filter(Boolean).join(' • '),
+    icon: 'calendar',
+    due_at: a.scheduled_at,
+    status: 'upcoming',
+    created_at: a.created_at,
+  }));
+  const reminders = [...(data?.reminders ?? []).filter((r) => r.status === 'upcoming'), ...apptReminders].sort(
+    (a, b) => new Date(a.due_at ?? 0).getTime() - new Date(b.due_at ?? 0).getTime(),
+  );
   const profile = data?.profile ?? null;
   const recent = recentAppointments(data?.appts ?? []);
 
@@ -85,11 +105,19 @@ export default function More() {
         <LanguageToggle dark={false} />
       </View>
 
-      <SegmentedControl segments={tabs} value={view} onChange={setView} dark={false} />
+      <SegmentedControl
+        segments={tabs}
+        value={activeLabel}
+        onChange={(label) => {
+          const idx = tabs.indexOf(label);
+          if (idx >= 0) setView(MORE_VIEWS[idx]);
+        }}
+        dark={false}
+      />
 
-      {view === tabs[0] ? (
+      {view === 'reminders' ? (
         <RemindersList reminders={reminders} />
-      ) : view === tabs[1] ? (
+      ) : view === 'recent' ? (
         <View style={{ marginTop: 18 }}>
           <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('more.recentVisits')}</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
@@ -120,7 +148,7 @@ export default function More() {
       )}
 
       {/* account / settings — only under Treatment Plans, not Reminders/Recent */}
-      {view === tabs[2] ? (
+      {view === 'plans' ? (
         <AccountSettings
           profileName={profile?.full_name ?? ''}
           email={user?.email ?? undefined}

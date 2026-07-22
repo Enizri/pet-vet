@@ -18,13 +18,13 @@ export function QuickActions({
   return (
     <View style={{ flexDirection: 'row', gap: 11, marginTop: 14 }}>
       <QuickAction label={t('home.quickBook')} onPress={onBook}>
-        <CalendarPlus size={21} color={colors.gold} strokeWidth={1.6} />
+        <CalendarPlus size={18} color={colors.gold} strokeWidth={1.6} />
       </QuickAction>
       <QuickAction label={t('home.quickCall')} onPress={onCall}>
-        <Phone size={21} color={colors.gold} strokeWidth={1.6} />
+        <Phone size={18} color={colors.gold} strokeWidth={1.6} />
       </QuickAction>
       <QuickAction label={t('home.quickRecords')} onPress={onRecords}>
-        <FileText size={21} color={colors.gold} strokeWidth={1.6} />
+        <FileText size={18} color={colors.gold} strokeWidth={1.6} />
       </QuickAction>
     </View>
   );
@@ -33,8 +33,8 @@ export function QuickActions({
 function QuickAction({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
   return (
     <Pressable onPress={onPress} style={{ flex: 1 }}>
-      <GlassCard style={{ paddingVertical: 16, paddingHorizontal: 6, alignItems: 'center', gap: 10 }}>
-        <IconChip>
+      <GlassCard style={{ paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center', gap: 7 }}>
+        <IconChip size={36} rounded={11}>
           <>{children}</>
         </IconChip>
         <Text
