@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { I18nManager, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -11,7 +12,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CLIENT_TABS, type Tab } from '@/components/ui/TabBar';
-import { fonts } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 // Dial tab bar matching the parking-style dial: solid colored orbs on a shallow
 // arc. Settled focus ~2× neighbors — soft colored halo, label inside the circle.
@@ -69,9 +70,54 @@ function dialTheta(off: number) {
   return sign * (STEP + (ad - 1) * OUTER_STEP);
 }
 
+// Height of the transparent→wash ramp above the rail (see TabBarFade). Screen
+// adds it to the bottom padding so resting cards sit fully above the fade.
+export const TAB_FADE_RAMP = 56;
+
 export function useTabBarSpace() {
   const insets = useSafeAreaInsets();
   return RAIL_H + Math.max(insets.bottom - 10, 0);
+}
+
+// Linear mix of two #RRGGBB colors → [r, g, b].
+function mixRgb(a: string, b: string, t: number): [number, number, number] {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (s: number) => Math.round(((pa >> s) & 255) + (((pb >> s) & 255) - ((pa >> s) & 255)) * t);
+  return [ch(16), ch(8), ch(0)];
+}
+
+// ScreenBackground's wash ([bg → promoBg → borderSoft] at [0, .55, 1]) sampled
+// at a 0..1 screen-height fraction — same trick as the home hero dissolve, so
+// the fade below lands on the exact tone painted behind it.
+function washAt(f: number): [number, number, number] {
+  const t = Math.min(1, Math.max(0, f));
+  return t <= 0.55
+    ? mixRgb(colors.bg, colors.promoBg, t / 0.55)
+    : mixRgb(colors.promoBg, colors.borderSoft, (t - 0.55) / 0.45);
+}
+
+// Wash-tone veil behind the dial: cards scrolling under the rail melt into the
+// background instead of colliding with the orbs. Rendered under PagerTabBar in
+// the pager overlay; pointerEvents none so rail gestures are unaffected.
+export function TabBarFade() {
+  const { height: winH } = useWindowDimensions();
+  const railH = useTabBarSpace();
+  const h = railH + TAB_FADE_RAMP;
+  const top = Math.max(0, (winH - h) / winH); // screen fraction at the fade's top edge
+  const at = (s: number, a: number) => {
+    const [r, g, b] = washAt(top + (s * h) / winH);
+    return `rgba(${r},${g},${b},${a})`;
+  };
+  const ramp = TAB_FADE_RAMP / h;
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={[at(0, 0), at(ramp, 0.92), at(1, 1)]}
+      locations={[0, ramp, 1]}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: h }}
+    />
+  );
 }
 
 function TabButton({
@@ -180,8 +226,8 @@ function TabButton({
         <Svg width={GLOW} height={GLOW}>
           <Defs>
             <RadialGradient id={`bloom-${tab.name}`} cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={tint.glow} stopOpacity={0.7} />
-              <Stop offset="0.45" stopColor={tint.glow} stopOpacity={0.32} />
+              <Stop offset="0" stopColor={tint.glow} stopOpacity={0.42} />
+              <Stop offset="0.45" stopColor={tint.glow} stopOpacity={0.18} />
               <Stop offset="1" stopColor={tint.glow} stopOpacity={0} />
             </RadialGradient>
           </Defs>

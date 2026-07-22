@@ -1,14 +1,10 @@
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useContext, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { petPlaceholderImage } from '@/lib/assets';
-import { ageString } from '@/lib/format';
-import { t } from '@/lib/i18n';
 import { Paw } from '@/lib/icons';
-import { colors, fonts, glass, radius } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
 import { PageActiveContext } from '@/lib/useLoad';
 
@@ -17,7 +13,8 @@ import { PageActiveContext } from '@/lib/useLoad';
 // dissolves into the screen wash instead of a hard rounded card edge.
 const SLIDE_MS = 5000;
 const FADE_MS = 900;
-const HERO_H = 400;
+// Shorter hero so the cards below peek above the dial at rest.
+export const HERO_H = 360;
 
 // Linear mix of two #RRGGBB colors → [r, g, b].
 function mixRgb(a: string, b: string, t: number): [number, number, number] {
@@ -27,16 +24,7 @@ function mixRgb(a: string, b: string, t: number): [number, number, number] {
   return [ch(16), ch(8), ch(0)];
 }
 
-export function PetHeroPhoto({
-  pet,
-  onViewProfile,
-  scrollY,
-}: {
-  pet: Pet;
-  onViewProfile: () => void;
-  // Scroll offset of the surrounding Screen — drives the title reveal.
-  scrollY?: SharedValue<number>;
-}) {
+export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: () => void }) {
   // Gallery slideshow: photo_urls in order, legacy single photo_url as fallback.
   const photos = pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
   const [index, setIndex] = useState(0);
@@ -57,16 +45,6 @@ export function PetHeroPhoto({
   const [wr, wg, wb] = mixRgb(colors.bg, colors.promoBg, Math.min(1, HERO_H / winH / 0.55));
   const washTone = (a: number) => `rgba(${wr},${wg},${wb},${a})`;
 
-  // Name + chip live bottom-leading over the photo, hidden at rest; scrolling
-  // down fades/slides them in (clean photo first, identity on intent).
-  const titleFx = useAnimatedStyle(() => {
-    if (!scrollY) return { opacity: 1, transform: [{ translateY: 0 }] };
-    const v = scrollY.value;
-    return {
-      opacity: interpolate(v, [25, 100], [0, 1], Extrapolation.CLAMP),
-      transform: [{ translateY: interpolate(v, [25, 100], [16, 0], Extrapolation.CLAMP) }],
-    };
-  });
   return (
     <Pressable
       onPress={onViewProfile}
@@ -100,88 +78,17 @@ export function PetHeroPhoto({
           <Paw size={64} color={colors.sand} />
         </View>
       )}
-      {/* Title scrim — soft plum-dark rising from the lower half, under the
-          reveal block */}
+      {/* Tall soft dissolve into ScreenBackground wash. Fully opaque at the
+          hero's edge (hides the photo's hard cut), then overhangs 14px below
+          it fading back out — the sampled-tone → true-background handoff is
+          spread over that overhang instead of one pixel row, so no hairline
+          even where the wash's radial glows shift the real tone slightly. */}
       <LinearGradient
-        colors={['rgba(42,30,38,0)', 'rgba(42,30,38,0.45)']}
-        locations={[0.3, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '58%' }}
+        colors={[washTone(0), washTone(0.12), washTone(0.38), washTone(0.7), washTone(0.92), washTone(1), washTone(0)]}
+        locations={[0, 0.27, 0.5, 0.68, 0.82, 0.91, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: -14, height: 154 }}
         pointerEvents="none"
       />
-      {/* Tall soft dissolve into ScreenBackground wash, ending on the sampled
-          wash tone at this exact edge — photo and page melt together. */}
-      <LinearGradient
-        colors={[washTone(0), washTone(0.3), washTone(0.8), washTone(1)]}
-        locations={[0, 0.5, 0.82, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }}
-        pointerEvents="none"
-      />
-      <Animated.View style={[{ position: 'absolute', start: 20, end: 20, bottom: 118 }, titleFx]}>
-        <Text
-          style={{
-            fontFamily: fonts.serif,
-            fontSize: 34,
-            color: '#fff',
-            textShadowColor: 'rgba(43,24,38,0.55)',
-            textShadowOffset: { width: 0, height: 1 },
-            textShadowRadius: 6,
-          }}
-        >
-          {pet.name}
-        </Text>
-        <Text
-          style={{
-            fontFamily: fonts.sans,
-            fontSize: 12.5,
-            color: 'rgba(255,255,255,0.95)',
-            marginTop: 4,
-            textShadowColor: 'rgba(43,24,38,0.55)',
-            textShadowOffset: { width: 0, height: 1 },
-            textShadowRadius: 4,
-          }}
-        >
-          {[pet.breed, ageString(pet.birthdate)].filter(Boolean).join(' • ')}
-        </Text>
-        <ViewProfileChip />
-      </Animated.View>
     </Pressable>
   );
-}
-
-function ViewProfileChip() {
-  const chipStyle = {
-    marginTop: 12,
-    alignSelf: 'flex-start' as const,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 6,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
-    overflow: 'hidden' as const,
-  };
-  const label = (
-    <Text
-      style={{
-        fontFamily: fonts.sansBold,
-        fontSize: 10,
-        letterSpacing: 1.3,
-        color: colors.cream,
-      }}
-    >
-      {t('home.viewProfile')}
-    </Text>
-  );
-
-  if (isLiquidGlassAvailable()) {
-    return (
-      <GlassView glassEffectStyle="clear" tintColor={glass.tint} colorScheme="dark" style={chipStyle}>
-        {label}
-      </GlassView>
-    );
-  }
-
-  return <View style={[chipStyle, { backgroundColor: 'rgba(43,24,38,0.5)' }]}>{label}</View>;
 }

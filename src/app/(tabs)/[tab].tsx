@@ -8,7 +8,7 @@ import Animated, {
   useAnimatedScrollHandler,
   useSharedValue,
 } from 'react-native-reanimated';
-import { PagerTabBar } from '@/components/ui/PagerTabBar';
+import { PagerTabBar, TabBarFade } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { SharedScreenBackgroundContext } from '@/components/ui/SharedScreenBackground';
 import { CLIENT_TABS } from '@/components/ui/TabBar';
@@ -153,6 +153,7 @@ export default function TabPager() {
             Hidden while the visible page still shows its full-screen loader. */}
           {loadingCount === 0 && (
             <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+              <TabBarFade />
               <PagerTabBar
                 progress={progress}
                 scrollRef={scrollRef}

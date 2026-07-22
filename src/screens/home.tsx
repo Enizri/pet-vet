@@ -10,7 +10,7 @@ import Animated, {
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
-import { PetHeroPhoto } from '@/components/home/PetHeroPhoto';
+import { HERO_H, PetHeroPhoto } from '@/components/home/PetHeroPhoto';
 import { QuickActions } from '@/components/home/QuickActions';
 import { UpcomingApptCard } from '@/components/home/UpcomingApptCard';
 import { EmptyPetState } from '@/components/pets/EmptyPetState';
@@ -30,9 +30,9 @@ export default function Home() {
     scrollY.value = e.contentOffset.y;
   });
   const heroFx = useAnimatedStyle(() => ({
-    transform: [{ translateY: interpolate(scrollY.value, [0, 400], [0, 200], Extrapolation.CLAMP) }],
-    // Fade starts after the title reveal (25-100) has fully played.
-    opacity: interpolate(scrollY.value, [120, 420], [1, 0], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(scrollY.value, [0, HERO_H], [0, HERO_H / 2], Extrapolation.CLAMP) }],
+    // Fade starts after the title fade-out (25-100) has fully played.
+    opacity: interpolate(scrollY.value, [120, HERO_H + 20], [1, 0], Extrapolation.CLAMP),
   }));
 
   if (loading && !data) return <Loading />;
@@ -50,7 +50,7 @@ export default function Home() {
     >
       {pet ? (
         <Animated.View style={heroFx}>
-          <PetHeroPhoto pet={pet} scrollY={scrollY} onViewProfile={() => router.push(`/pet/${pet.id}`)} />
+          <PetHeroPhoto pet={pet} onViewProfile={() => router.push(`/pet/${pet.id}`)} />
         </Animated.View>
       ) : (
         <EmptyPetState

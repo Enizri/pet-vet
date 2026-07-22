@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { type ScrollHandlerProcessed } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-import { useTabBarSpace } from '@/components/ui/PagerTabBar';
+import { TAB_FADE_RAMP, useTabBarSpace } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { useSharedScreenBackground } from '@/components/ui/SharedScreenBackground';
 import { useTheme } from '@/lib/theme';
@@ -45,7 +45,8 @@ export function Screen({
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={[
-            { paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarSpace + 16 },
+            // + ramp so resting cards clear the dial's fade veil entirely.
+            { paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarSpace + TAB_FADE_RAMP + 12 },
             contentStyle,
           ]}
         >
