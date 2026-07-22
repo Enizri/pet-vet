@@ -2,13 +2,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Link } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Pressable, Text, View, KeyboardAvoidingView, ScrollView } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { Check } from '@/lib/icons';
@@ -32,6 +33,12 @@ export default function Login() {
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Android edge-to-edge never resizes the window, so the keyboard overlays the
+  // form; KeyboardAvoidingView 'padding' handles it on both platforms. Even with
+  // that, the 280pt pup leaves the fields under the keyboard — so it folds away
+  // while typing (nothing to see behind the keyboard anyway).
+  const kbOpen = useKeyboardOpen();
 
   useEffect(() => {
     AsyncStorage.getItem(REMEMBER_KEY).then((saved) => {
@@ -69,25 +76,30 @@ export default function Login() {
       />
 
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* Centerpiece: the begging pup, fog dissolving beneath it. */}
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: sp(4) }}>
-              <Animated.View entering={FadeInDown.duration(700)}>
-                <LottieView
-                  source={require('../../../assets/animations/dog-begging.json')}
-                  autoPlay
-                  loop
-                  style={{ width: 280, height: 280, backgroundColor: 'transparent' }}
-                />
-              </Animated.View>
-            </View>
+            {kbOpen ? null : (
+              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: sp(4) }}>
+                <Animated.View entering={FadeInDown.duration(700)}>
+                  <LottieView
+                    source={require('../../../assets/animations/dog-begging.json')}
+                    autoPlay
+                    loop
+                    style={{ width: 280, height: 280, backgroundColor: 'transparent' }}
+                  />
+                </Animated.View>
+              </View>
+            )}
 
             <Animated.View
               entering={FadeInDown.duration(500).delay(250)}
               style={{
                 paddingHorizontal: 24,
-                paddingBottom: insets.bottom + sp(4),
+                paddingBottom: kbOpen ? sp(4) : insets.bottom + sp(4),
                 gap: 14,
               }}
             >
