@@ -1,6 +1,6 @@
-import { useRef } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { useTabBarSpace } from '@/components/ui/PagerTabBar';
@@ -14,7 +14,6 @@ import { t } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 
 export default function Messages() {
-  const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const scrollRef = useRef<ScrollView>(null);
   const sharedBg = useSharedScreenBackground();
@@ -22,21 +21,44 @@ export default function Messages() {
   const scrollToEnd = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
   const { messages, draft, setDraft, send, loading, error, reload, refresh, refreshing } = useChat(scrollToEnd);
 
+  // Android edge-to-edge never resizes the window, so the keyboard overlays the
+  // UI; KeyboardAvoidingView 'padding' handles it on both platforms — but only
+  // if the composer hugs the window bottom while typing. So the tab-bar
+  // clearance (the dial is behind the keyboard anyway) drops while it's open.
+  const [kbOpen, setKbOpen] = useState(false);
+  useEffect(() => {
+    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvt, () => {
+      setKbOpen(true);
+      scrollToEnd();
+    });
+    const hide = Keyboard.addListener(hideEvt, () => setKbOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
   if (loading && !messages.length) return <Loading />;
   if (error && !messages.length) return <ErrorView message={error} onRetry={reload} />;
 
   return (
     // paddingBottom keeps the composer above the overlaid glass tab bar
-    <View style={{ flex: 1, backgroundColor: sharedBg ? 'transparent' : colors.bg, paddingBottom: tabBarSpace }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: sharedBg ? 'transparent' : colors.bg,
+        paddingBottom: kbOpen ? 0 : tabBarSpace,
+      }}
+    >
       {sharedBg ? null : <ScreenBackground />}
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ChatHeader />
 
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={insets.bottom + 60}
-        >
+        {/* offset 0: with the tab-bar padding dropped while typing, this view's
+            bottom is the window bottom, so the keyboard overlap is exact. */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={0}>
           <ScrollView
             ref={scrollRef}
             style={{ flex: 1 }}
