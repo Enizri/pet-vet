@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/Enizri/pet-vet/compare/v0.5.1...v0.6.0) (2026-07-20)
+
+
+### Features
+
+* add English↔Hebrew language switcher with i18n + RTL ([5fc68ed](https://github.com/Enizri/pet-vet/commit/5fc68ed93ad49de377df44c4f389e733f7612cba))
+* **client:** dial focus hierarchy with per-tab colors ([7208230](https://github.com/Enizri/pet-vet/commit/7208230ccad3bfa6142c2177c6042f1c45eec2ab))
+* **client:** dial tab bar + full-bleed home hero ([3810a3c](https://github.com/Enizri/pet-vet/commit/3810a3cbf48255d302ee61a20df80d5c75879c0b))
+* **client:** redesign client end — dial tab bar, glass background, booking wizard, i18n ([2b69c01](https://github.com/Enizri/pet-vet/commit/2b69c018fdd32a52d09c21973336554146c9769c))
+* **client:** shared screen background with glass cards ([1c4b70d](https://github.com/Enizri/pet-vet/commit/1c4b70d83a145544479e341d7286735e0d8f2ee0))
+* **client:** stage appointment booking into a wizard ([66b358d](https://github.com/Enizri/pet-vet/commit/66b358d8eb05326e24ca340dc0977ebb06a47da5))
+* keep language switcher in settings only, drop from welcome ([c0562b5](https://github.com/Enizri/pet-vet/commit/c0562b562d2bf62a643d7994146aa3e8ef2bffcd))
+
 ## [0.5.1](https://github.com/Enizri/pet-vet/compare/v0.5.0...v0.5.1) (2026-07-20)
 
 
