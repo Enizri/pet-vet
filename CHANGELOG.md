@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.7.0](https://github.com/Enizri/pet-vet/compare/v0.6.0...v0.7.0) (2026-07-22)
+
+
+### Features
+
+* **client:** brighter dial glow on focus, lifted CTA gradient ([5be4bcd](https://github.com/Enizri/pet-vet/commit/5be4bcd35e30874a97d61258749eff8887fe8018))
+* **client:** coral/peach/plum palette + dial recolor ([817b271](https://github.com/Enizri/pet-vet/commit/817b2719f2efe19a5b2d8cfe75a06e7a9ef15565))
+* **client:** dial bloom via SVG radial gradient ([c5d57bc](https://github.com/Enizri/pet-vet/commit/c5d57bccc8572ddfb6725eacf3d8f2489c1cc6a6))
+* **client:** focused dial orb face brightens to glow color ([688ba23](https://github.com/Enizri/pet-vet/commit/688ba2330ae45d1d6b2f446e694e2b6732dff8a7))
+* **client:** mute palette to gray-glass, dusty coral ([1306b06](https://github.com/Enizri/pet-vet/commit/1306b06e4f3154757adfcdd1cd206461724d5190))
+* **client:** stronger dial focus glow ([bb23158](https://github.com/Enizri/pet-vet/commit/bb2315835b1c50a6f0389b5d65c983194316c8bf))
+* **client:** widen dial focus glow spread (radius 38-&gt;52) ([7e42155](https://github.com/Enizri/pet-vet/commit/7e42155f8b630d7478699d0d016d73590f77138a))
+* **home:** add Today at a Glance card ([5cc3d42](https://github.com/Enizri/pet-vet/commit/5cc3d42fe5bc95bfa0b69caa9801a8a9b3ff9a4a))
+* **home:** drop slideshow dots, title reveal moves bottom-leading ([41ff6b0](https://github.com/Enizri/pet-vet/commit/41ff6b055300f7e037c63a1e2044bb3ccdeb549f))
+* **home:** rename consultation call quick action to emergency call ([9b47a34](https://github.com/Enizri/pet-vet/commit/9b47a34b9bffdeda88ac199689ea1d84fa7f0f9c))
+* **home:** shrink hero, drop title reveal, fade cards under the dial ([4c90d7c](https://github.com/Enizri/pet-vet/commit/4c90d7c3477f2467267b7b8f04d7b590e2aeecc1))
+* **home:** tall hero fade + parallax scroll ([05a81d2](https://github.com/Enizri/pet-vet/commit/05a81d268eab896d01a8367e49b043903f9213d6))
+* **home:** title reveal top-leading on scroll ([8b52a3e](https://github.com/Enizri/pet-vet/commit/8b52a3e3ab06b528c4d651b37a14307cbf09da2a))
+* **more:** show upcoming appointments in the reminders list ([2bdcdbf](https://github.com/Enizri/pet-vet/commit/2bdcdbfa597d8bb0b669bf9cea87aafaf8afddf0))
+* **pets:** multi-photo gallery with hero slideshow ([8c0bfee](https://github.com/Enizri/pet-vet/commit/8c0bfeec944d7e4e09de8aa893c53249559b007f))
+
+
+### Bug Fixes
+
+* **chat:** keep the composer above the keyboard on Android ([9019519](https://github.com/Enizri/pet-vet/commit/9019519efaab521c8e9397539faccc8291d21ab8))
+* **client:** drop dial orbs 24px lower in the rail ([44c5c94](https://github.com/Enizri/pet-vet/commit/44c5c94045e4ccbff2f89836b691ea74517fc097))
+* **forms:** keep fields above the keyboard on Android ([7722967](https://github.com/Enizri/pet-vet/commit/7722967db1eb6bc220e761d214fa0f8f25923dd4))
+* **home:** hero dissolves into the wash tone, no seam ([a42717a](https://github.com/Enizri/pet-vet/commit/a42717a63a9958768052016e81bf9b85bad0109c))
+* **home:** lighter hero dissolve — shorter ramp, photo shows longer ([8124fe9](https://github.com/Enizri/pet-vet/commit/8124fe99700cef1a79eba33d5b45c36eb38565b5))
+* **home:** sample wash tone at hero edge for seamless dissolve ([408c5b5](https://github.com/Enizri/pet-vet/commit/408c5b5d9a2b63b5bec852f084cee70ab8278c44))
+* **i18n:** make dates, pet enums and More tabs follow active language ([693fe91](https://github.com/Enizri/pet-vet/commit/693fe91677ea5a7f14f9fdc66f252246a0e2fc60))
+* **tabbar:** anchor dial on physical left in RTL ([0f481dd](https://github.com/Enizri/pet-vet/commit/0f481ddcd4278732bae9f50e82073c7043cdd4a2))
+* **tabbar:** stop the RTL dial fighting the pager ([957e40d](https://github.com/Enizri/pet-vet/commit/957e40dd38b4eb0810e55ff5c34e9860d41b9282))
+
+
+### Performance Improvements
+
+* **pager:** pause offscreen page animations ([e2fd8e9](https://github.com/Enizri/pet-vet/commit/e2fd8e9cc2a87f5b27edb76a9e51b8f426fd42f0))
+
 ## [0.6.0](https://github.com/Enizri/pet-vet/compare/v0.5.1...v0.6.0) (2026-07-20)
 
 
