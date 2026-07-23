@@ -16,6 +16,7 @@ import { Bell, House, Phone, Stethoscope } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
+import { Reveal } from '@/components/ui/Reveal';
 
 // Client Appointments tab: three visit-category cards start the booking wizard
 // (see src/app/book/*), with the Upcoming/Recent lists below. Returning from the
@@ -55,7 +56,10 @@ export default function Appointments() {
   const recent = recentAppointments(appts);
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
+    <Screen
+      stagger={false}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
+    >
       <ScreenHeader
         title={t('appts.title')}
         right={
@@ -66,41 +70,49 @@ export default function Appointments() {
       />
 
       <View style={{ gap: 10, marginTop: 4 }}>
-        <CategoryCard
-          Icon={Stethoscope}
-          title={t('appts.catInClinic')}
-          desc={t('appts.catInClinicDesc')}
-          onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'In-Clinic' } })}
-        />
-        <CategoryCard
-          Icon={House}
-          title={t('appts.catHomeVisit')}
-          desc={t('appts.catHomeVisitDesc')}
-          onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'Home Visit' } })}
-        />
-        <CategoryCard
-          Icon={Phone}
-          title={t('appts.catVirtual')}
-          desc={t('appts.catVirtualDesc')}
-          onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'Virtual' } })}
-        />
+        <Reveal order={0}>
+          <CategoryCard
+            Icon={Stethoscope}
+            title={t('appts.catInClinic')}
+            desc={t('appts.catInClinicDesc')}
+            onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'In-Clinic' } })}
+          />
+        </Reveal>
+        <Reveal order={1}>
+          <CategoryCard
+            Icon={House}
+            title={t('appts.catHomeVisit')}
+            desc={t('appts.catHomeVisitDesc')}
+            onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'Home Visit' } })}
+          />
+        </Reveal>
+        <Reveal order={2}>
+          <CategoryCard
+            Icon={Phone}
+            title={t('appts.catVirtual')}
+            desc={t('appts.catVirtualDesc')}
+            onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'Virtual' } })}
+          />
+        </Reveal>
       </View>
 
-      <View style={{ marginTop: 24 }}>
-        <SectionTitle title={t('appts.upcoming')} />
-      </View>
-      <View style={{ gap: 10, marginTop: 12 }}>
-        {upcoming.length === 0 ? (
-          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
-            {t('appts.nothingBooked')}
-          </Text>
-        ) : (
-          upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => onCancel(a)} />)
-        )}
-      </View>
+      <Reveal order={3}>
+        <View style={{ marginTop: 24 }}>
+          <SectionTitle title={t('appts.upcoming')} />
+        </View>
+        <View style={{ gap: 10, marginTop: 12 }}>
+          {upcoming.length === 0 ? (
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
+              {t('appts.nothingBooked')}
+            </Text>
+          ) : (
+            upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => onCancel(a)} />)
+          )}
+        </View>
+      </Reveal>
 
       {recent.length > 0 && (
-        <>
+        <Reveal order={4}>
           <View style={{ marginTop: 22 }}>
             <SectionTitle title={t('appts.recentVisits')} />
           </View>
@@ -109,7 +121,7 @@ export default function Appointments() {
               <ApptRow key={a.id} appt={a} />
             ))}
           </View>
-        </>
+        </Reveal>
       )}
     </Screen>
   );

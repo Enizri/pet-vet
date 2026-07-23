@@ -2,13 +2,14 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, useWindowDimensions, View } from 'react-native';
 import Animated, {
+  runOnJS,
   runOnUI,
   scrollTo,
   useAnimatedRef,
   useAnimatedScrollHandler,
   useSharedValue,
 } from 'react-native-reanimated';
-import { PagerTabBar, TabBarFade } from '@/components/ui/PagerTabBar';
+import { PagerTabBar } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { SharedScreenBackgroundContext } from '@/components/ui/SharedScreenBackground';
 import { CLIENT_TABS_ORDERED } from '@/components/ui/TabBar';
@@ -31,6 +32,7 @@ const SCREEN_BY_TAB: Record<string, () => React.JSX.Element> = {
 };
 const SCREENS = ORDER.map((name) => SCREEN_BY_TAB[name]);
 const HOME_INDEX = ORDER.indexOf('home');
+const LAST_INDEX = SCREENS.length - 1;
 
 export default function TabPager() {
   // Subscribe so dial labels + every page re-render on language switch.
@@ -49,6 +51,9 @@ export default function TabPager() {
   const [selected, setSelected] = useState(startIndex);
   const progress = useSharedValue(startIndex);
   const pageWidth = useSharedValue(width);
+  // Last index the live scroll offset has crossed into — guards markActive so it
+  // fires once per crossing, not every scroll frame.
+  const activeIdx = useSharedValue(startIndex);
   const [loadingCount, setLoadingCount] = useState(0);
   const reportLoading = useCallback((delta: 1 | -1) => setLoadingCount((c) => c + delta), []);
 
@@ -56,12 +61,28 @@ export default function TabPager() {
     pageWidth.value = width;
   }, [width, pageWidth]);
 
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll: (e) => {
-      const w = pageWidth.value || 1;
-      progress.value = e.contentOffset.x / w;
+  // Flip `selected` the moment a swipe crosses into a new page, so the dial
+  // icon's draw + colour fire mid-swipe instead of waiting for momentum to
+  // settle. The URL param still updates only on settle (onSelected).
+  const markActive = useCallback((index: number) => {
+    selectedRef.current = index;
+    setSelected(index);
+  }, []);
+
+  const scrollHandler = useAnimatedScrollHandler(
+    {
+      onScroll: (e) => {
+        const w = pageWidth.value || 1;
+        progress.value = e.contentOffset.x / w;
+        const idx = Math.min(LAST_INDEX, Math.max(0, Math.round(progress.value)));
+        if (idx !== activeIdx.value) {
+          activeIdx.value = idx;
+          runOnJS(markActive)(idx);
+        }
+      },
     },
-  });
+    [markActive],
+  );
 
   const goToPage = useCallback(
     (index: number, animated: boolean) => {
@@ -124,8 +145,6 @@ export default function TabPager() {
           <Animated.ScrollView
             ref={scrollRef}
             horizontal
-            // snapToInterval (not pagingEnabled) so dial drag can scrub fractionally;
-            // pages still settle on release / momentum end.
             snapToInterval={width}
             snapToAlignment="start"
             decelerationRate="fast"
@@ -154,16 +173,13 @@ export default function TabPager() {
             Hidden while the visible page still shows its full-screen loader. */}
           {loadingCount === 0 && (
             <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-              <TabBarFade />
               <PagerTabBar
                 progress={progress}
-                scrollRef={scrollRef}
-                pageWidth={pageWidth}
+                selected={selected}
                 onTabPress={(i) => {
                   goToPage(i, true);
                   onSelected(i);
                 }}
-                onDragSettle={(i) => onSelected(i)}
               />
             </View>
           )}

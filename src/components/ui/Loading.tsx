@@ -1,13 +1,11 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { useContext, useEffect } from 'react';
-import { View } from 'react-native';
-import { useTheme } from '@/lib/theme';
 import { PageActiveContext, TabBarLoadingContext } from '@/lib/useLoad';
 
 // Branded transition loader: the same white paw as the welcome screen, looping
-// until the next screen mounts. Forest bg so the white paw reads.
+// until the next screen mounts, on a charcoal gradient so the white paw reads.
 export function Loading() {
-  const { colors } = useTheme();
   // While this loader is the pager's visible page, ask the pager to hide the
   // tab bar so the dial buttons don't float over the spinner.
   const active = useContext(PageActiveContext);
@@ -18,20 +16,17 @@ export function Loading() {
     return () => report(-1);
   }, [active, report]);
   return (
-    <View
-      style={{
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.forest,
-      }}
+    <LinearGradient
+      colors={['#3a3a3f', '#232327', '#161618']}
+      locations={[0, 0.55, 1]}
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
     >
       <LottieView
         source={require('../../../assets/animations/paw-loader-white.json')}
         autoPlay
         loop
-        style={{ width: 140, height: 140 }}
+        style={{ width: 210, height: 210 }}
       />
-    </View>
+    </LinearGradient>
   );
 }

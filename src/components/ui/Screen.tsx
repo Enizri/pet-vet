@@ -1,8 +1,9 @@
-import { type ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { type ScrollHandlerProcessed } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { TAB_FADE_RAMP, useTabBarSpace } from '@/components/ui/PagerTabBar';
+import { Reveal } from '@/components/ui/Reveal';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { useSharedScreenBackground } from '@/components/ui/SharedScreenBackground';
 import { useTheme } from '@/lib/theme';
@@ -17,6 +18,7 @@ export function Screen({
   scrollEnabled = true,
   edges = ['top'],
   background = true,
+  stagger = true,
   onScroll,
 }: {
   children: ReactNode;
@@ -26,6 +28,9 @@ export function Screen({
   edges?: Edge[]; // pass [] for full-bleed content under the status bar
   // Opt out to keep a flat cream fill (rare — e.g. a full-bleed photo modal).
   background?: boolean;
+  // Each direct child cascades in (fade + slide-up, see Reveal) when the screen
+  // takes focus. Opt out for screens that hand-roll their own Reveal order.
+  stagger?: boolean;
   // Reanimated scroll handler — for screens that parallax/fade against scroll
   // (e.g. the home photo hero).
   onScroll?: ScrollHandlerProcessed;
@@ -50,7 +55,11 @@ export function Screen({
             contentStyle,
           ]}
         >
-          {children}
+          {stagger
+            ? Children.map(children, (child, i) =>
+                child == null || typeof child === 'boolean' ? child : <Reveal order={i}>{child}</Reveal>,
+              )
+            : children}
         </Animated.ScrollView>
       </SafeAreaView>
     </View>
