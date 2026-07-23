@@ -1,50 +1,60 @@
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { LinearGradient } from 'expo-linear-gradient';
-import LottieView from 'lottie-react-native';
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Pressable, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
+  runOnJS,
+  scrollTo,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
+  type AnimatedRef,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
-import { DrawIcon } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 
-// Floating pill tab bar (Bravence-style): a glass capsule docked above the safe
-// area, five black line icons in a row. The focused icon rises above the pill
-// with a soft white shine (both follow the pager's `progress`, easing over
-// during swipes) and replays its stroke draw-on. No captions, no discs —
-// bare icons only.
-// The row is forced LTR; RTL mirrors the *tab order* (CLIENT_TABS_ORDERED)
-// instead, so bar index ↔ LTR page strip offset stay 1:1.
+// Orb dial tab bar: five solid colored orbs at fixed, even X positions — all
+// visible and tappable at rest. Their *height* rises toward the focused tab, so
+// the row forms a shallow triangle/arc that peaks on the focused orb (captions
+// stay on a straight baseline; only the orbs arc). The peak — plus a colored
+// bloom and an icon→word crossfade inside the focused circle — slides smoothly
+// across the orbs as you swipe, because it's all driven by the pager `progress`.
+// The row is also a scrub rail: drag it left/right and the pager tracks the
+// finger. Orbs stay one size (focus never grows into a neighbor).
+// The row is forced LTR; RTL mirrors the *tab order* (CLIENT_TABS_ORDERED), so
+// bar index ↔ LTR page strip offset stay 1:1.
 
-const BAR_H = 70;
-const MARGIN = 20;
-const ICON = 32;
-const LIFT = 14; // focused icon rises this far above the row
-const INK = '#000';
-// Pets uses the loader paw lottie (black recolor) instead of a DrawIcon; its
-// artwork has canvas padding, so it renders larger to sit optically ~ICON.
-const PAW_LOTTIE = require('../../../assets/animations/paw-loader-black.json');
-const PAW_SIZE = 58;
+const CIRCLE = 64; // orb diameter — sized so all 5 + captions fit ~360px wide
+const ICON = 26;
+const GLOW = Math.round(CIRCLE * 2.4); // bloom disc diameter (aura spread)
+const ARC_RISE = 30; // how far the apex (focused) orb lifts above the baseline
+const MARGIN = 8; // row side inset
+const BOTTOM_LIFT = 16; // float the row above the safe area
+const MAX = CLIENT_TABS_ORDERED.length - 1;
 
-// Real Apple liquid glass on iOS 26+; translucent white elsewhere.
-const LIQUID_GLASS = isLiquidGlassAvailable();
+// Per-tab colors, keyed by name so they follow the feature after order swaps.
+// Muted coral→clay→plum sweep (client palette family), each deep enough for the
+// white icon. `glow` is a brighter sibling used by the focused orb's bloom.
+const TAB_COLORS: Record<string, { base: string; glow: string }> = {
+  messages: { base: '#785070', glow: '#B865A0' }, // deep plum
+  appointments: { base: '#B75F74', glow: '#F26B8B' }, // dusty rose
+  home: { base: '#C96453', glow: '#FF7A55' }, // dusty coral (matches primary)
+  pets: { base: '#B37A57', glow: '#F59A55' }, // muted clay
+  more: { base: '#9F7186', glow: '#D488AB' }, // mauve
+};
 
-// One glass surface, rounded by the caller's style (overflow hidden there).
-function Glass({ style, children }: { style: ViewStyle; children?: ReactNode }) {
-  return LIQUID_GLASS ? (
-    <GlassView glassEffectStyle="regular" tintColor="rgba(255,255,255,0.3)" colorScheme="light" style={style}>
-      {children}
-    </GlassView>
-  ) : (
-    <View style={[{ backgroundColor: 'rgba(255,255,255,0.65)' }, style]}>{children}</View>
-  );
+// Sharp focus signal (1 at focus, 0 by ±1): drives bloom + icon↔word crossfade.
+function focusBoost(ad: number) {
+  'worklet';
+  return Math.pow(Math.max(0, 1 - Math.min(1, ad)), 2.5);
+}
+
+// Broad tent curve spanning ±2 so every orb takes part in the triangle: 1 at the
+// focused orb, easing to 0 two tabs out. Peaks on `progress`, slides with it.
+function arcRise(ad: number) {
+  'worklet';
+  return Math.pow(Math.max(0, 1 - ad / 2.4), 1.4);
 }
 
 // Height of the transparent→wash ramp above the bar (see TabBarFade). Screen
@@ -53,7 +63,7 @@ export const TAB_FADE_RAMP = 56;
 
 export function useTabBarSpace() {
   const insets = useSafeAreaInsets();
-  return Math.max(insets.bottom, 10) + BAR_H + LIFT + 18;
+  return Math.max(insets.bottom, 10) + BOTTOM_LIFT + ARC_RISE + CIRCLE + 6 + 16 + 14;
 }
 
 // Linear mix of two #RRGGBB colors → [r, g, b].
@@ -75,7 +85,7 @@ function washAt(f: number): [number, number, number] {
 }
 
 // Wash-tone veil behind the bar: cards scrolling under it melt into the
-// background instead of colliding with the pill. Rendered under PagerTabBar in
+// background instead of colliding with the orbs. Rendered under PagerTabBar in
 // the pager overlay; pointerEvents none so bar touches are unaffected.
 export function TabBarFade() {
   const { height: winH } = useWindowDimensions();
@@ -101,131 +111,187 @@ function TabButton({
   tab,
   index,
   progress,
-  focused,
   onPress,
 }: {
   tab: Tab;
   index: number;
   progress: SharedValue<number>;
-  // Settled selection (JS state): replays the stroke draw-on.
-  focused: boolean;
   onPress: () => void;
 }) {
-  const draw = useSharedValue(1); // rest = fully drawn
-  const isPaw = tab.name === 'pets';
-  const paw = useRef<LottieView>(null);
+  const tint = TAB_COLORS[tab.name] ?? TAB_COLORS.home;
+  const Icon = tab.Icon;
 
-  useEffect(() => {
-    if (!focused) return;
-    // Replay the focus one-shot each time the tab retakes focus (mount too):
-    // pets bounces its lottie paw, the rest redraw their stroke.
-    if (isPaw) {
-      paw.current?.reset();
-      paw.current?.play();
-      return;
-    }
-    draw.value = 0;
-    draw.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) });
-  }, [focused, draw, isPaw]);
-
-  // Focus lift + white shine, eased off distance-to-progress so they hand over
-  // during swipes. Shine is the icon's own shadow (follows the stroke's alpha);
-  // iOS-only — Android elevation shadows are dark, focus reads via lift there.
-  const lift = useAnimatedStyle(() => {
-    const ad = Math.min(1, Math.abs(index - progress.value));
-    const boost = Math.pow(1 - ad, 2);
-    return {
-      transform: [{ translateY: -LIFT * boost }],
-      shadowOpacity: boost,
-    };
-  });
+  // Orb height on the tent — apex at the focused tab, easing down with distance.
+  const rise = useAnimatedStyle(() => ({
+    transform: [{ translateY: -ARC_RISE * arcRise(Math.abs(index - progress.value)) }],
+  }));
+  // Bloom fades in on focus — a gradient disc, not an animated shadow, so only
+  // opacity animates (GPU-cheap, identical iOS/Android).
+  const halo = useAnimatedStyle(() => ({
+    opacity: focusBoost(Math.abs(index - progress.value)),
+  }));
+  // Icon fades out and the word fades in inside the circle — the crossfade.
+  const iconFade = useAnimatedStyle(() => ({
+    opacity: 1 - focusBoost(Math.abs(index - progress.value)),
+  }));
+  const innerWord = useAnimatedStyle(() => ({
+    opacity: focusBoost(Math.abs(index - progress.value)),
+  }));
+  // Caption under the orb rides opposite the word: it names unfocused tabs and
+  // fades out as the word takes over inside the focused orb.
+  const caption = useAnimatedStyle(() => ({
+    opacity: 1 - focusBoost(Math.abs(index - progress.value)),
+  }));
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={tab.label}
       onPress={onPress}
-      style={{ flex: 1, height: BAR_H, alignItems: 'center', justifyContent: 'center' }}
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}
     >
-      <Animated.View
+      {/* Only the orb rises on the arc; the caption keeps a straight baseline. */}
+      <Animated.View style={[{ width: CIRCLE, height: CIRCLE, alignItems: 'center', justifyContent: 'center' }, rise]}>
+        {/* Radial-gradient bloom, centered over the orb; overflows the box
+            (RN default overflow visible), pointerEvents none. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[{ position: 'absolute', top: (CIRCLE - GLOW) / 2, left: (CIRCLE - GLOW) / 2 }, halo]}
+        >
+          <Svg width={GLOW} height={GLOW}>
+            <Defs>
+              <RadialGradient id={`bloom-${tab.name}`} cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor={tint.glow} stopOpacity={0.42} />
+                <Stop offset="0.45" stopColor={tint.glow} stopOpacity={0.18} />
+                <Stop offset="1" stopColor={tint.glow} stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Circle cx={GLOW / 2} cy={GLOW / 2} r={GLOW / 2} fill={`url(#bloom-${tab.name})`} />
+          </Svg>
+        </Animated.View>
+        <View
+          style={{
+            width: CIRCLE,
+            height: CIRCLE,
+            borderRadius: CIRCLE / 2,
+            backgroundColor: tint.base,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: tint.glow,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2,
+            shadowRadius: 6,
+            elevation: 8,
+          }}
+        >
+          <Animated.View style={[{ position: 'absolute' }, iconFade]}>
+            <Icon size={ICON} color="#FFFFFF" strokeWidth={1.8} />
+          </Animated.View>
+          <Animated.Text
+            numberOfLines={2}
+            style={[
+              {
+                position: 'absolute',
+                left: 8,
+                right: 8,
+                fontFamily: fonts.sansBold,
+                fontSize: 13,
+                lineHeight: 16,
+                color: '#FFFFFF',
+                textAlign: 'center',
+                letterSpacing: 0.2,
+              },
+              innerWord,
+            ]}
+          >
+            {tab.label}
+          </Animated.Text>
+        </View>
+      </Animated.View>
+      <Animated.Text
+        numberOfLines={1}
         style={[
-          { alignItems: 'center', shadowColor: '#fff', shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
-          lift,
+          { fontFamily: fonts.sansMed, fontSize: 11, color: tint.base, marginTop: 6, textAlign: 'center' },
+          caption,
         ]}
       >
-        {isPaw ? (
-          // Negative margins pull the lottie's canvas padding in so its label
-          // sits as close as the DrawIcon ones.
-          <LottieView
-            ref={paw}
-            source={PAW_LOTTIE}
-            autoPlay={false}
-            loop={false}
-            style={{ width: PAW_SIZE, height: PAW_SIZE, marginVertical: (ICON - PAW_SIZE) / 2 }}
-          />
-        ) : (
-          <DrawIcon tab={tab.name} size={ICON} color={INK} draw={draw} />
-        )}
-        <Text numberOfLines={1} style={{ fontFamily: fonts.sansMed, fontSize: 10, color: colors.muted, marginTop: 3 }}>
-          {tab.label}
-        </Text>
-      </Animated.View>
+        {tab.label}
+      </Animated.Text>
     </Pressable>
   );
 }
 
 export function PagerTabBar({
   progress,
-  selected,
+  scrollRef,
+  pageWidth,
   onTabPress,
+  onDragSettle,
 }: {
   progress: SharedValue<number>;
-  // Settled page index — the icon draw-on fires off this, not off the scrub.
-  selected: number;
+  scrollRef: AnimatedRef<Animated.ScrollView>;
+  pageWidth: SharedValue<number>;
+  // Accepted for the call site; focus reads off `progress` so it eases mid-swipe.
+  selected?: number;
   onTabPress: (index: number) => void;
+  // Fired when a rail drag settles on a tab (updates URL param / active page).
+  onDragSettle?: (index: number) => void;
 }) {
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const bottomGap = Math.max(insets.bottom, 10);
+  const bottomGap = Math.max(insets.bottom, 10) + BOTTOM_LIFT;
+  // Finger travel that advances one tab = one orb column. Drag tracks the pager
+  // ~1:1 instead of skipping ahead.
+  const colW = (width - 2 * MARGIN) / CLIENT_TABS_ORDERED.length;
 
+  const dragBase = useSharedValue(0);
+  const dragging = useSharedValue(0); // gates onFinalize so taps don't settle
+
+  const pan = Gesture.Pan()
+    // Only a clear horizontal slide scrubs; taps fall through to the Pressables.
+    .activeOffsetX([-18, 18])
+    .failOffsetY([-24, 24])
+    .onStart(() => {
+      dragBase.value = progress.value;
+      dragging.value = 1;
+    })
+    .onUpdate((e) => {
+      const pos = Math.min(MAX, Math.max(0, dragBase.value - e.translationX / colW));
+      scrollTo(scrollRef, pos * pageWidth.value, 0, false); // pages track the finger
+    })
+    .onFinalize(() => {
+      if (!dragging.value) return; // never activated → it was a tap
+      dragging.value = 0;
+      const w = pageWidth.value || 1;
+      const target = Math.round(Math.min(MAX, Math.max(0, progress.value)));
+      scrollTo(scrollRef, target * w, 0, true); // snap; onScroll eases progress in
+      if (onDragSettle) runOnJS(onDragSettle)(target);
+      else runOnJS(onTabPress)(target);
+    });
+
+  // ponytail: orbs read straight off `progress` (fed by the pager's onScroll at
+  // ~60fps). If the ~1-frame scroll round-trip ever shows as lag, drive them off
+  // a dedicated dragPos shared value updated in onUpdate.
   return (
     <View pointerEvents="box-none" style={{ height: useTabBarSpace() }}>
-      <View
-        pointerEvents="box-none"
-        style={{ position: 'absolute', left: MARGIN, right: MARGIN, bottom: bottomGap, height: BAR_H }}
-      >
-        {/* Capsule background — clipped glass inside a shadowed wrapper. */}
+      <GestureDetector gesture={pan}>
+        {/* Physical LTR row — RTL mirrors the tab order, not the layout. */}
         <View
-          pointerEvents="none"
           style={{
             position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            borderRadius: BAR_H / 2,
-            shadowColor: '#000',
-            shadowOpacity: 0.12,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 6 },
-            elevation: 8,
+            left: MARGIN,
+            right: MARGIN,
+            bottom: bottomGap,
+            flexDirection: 'row',
+            direction: 'ltr',
+            alignItems: 'flex-end',
           }}
         >
-          <Glass style={{ flex: 1, borderRadius: BAR_H / 2, overflow: 'hidden' }} />
-        </View>
-        {/* Physical LTR row — RTL mirrors the tab order, not the layout. */}
-        <View style={{ flexDirection: 'row', direction: 'ltr', flex: 1 }}>
           {CLIENT_TABS_ORDERED.map((tab, i) => (
-            <TabButton
-              key={tab.name}
-              tab={tab}
-              index={i}
-              progress={progress}
-              focused={selected === i}
-              onPress={() => onTabPress(i)}
-            />
+            <TabButton key={tab.name} tab={tab} index={i} progress={progress} onPress={() => onTabPress(i)} />
           ))}
         </View>
-      </View>
+      </GestureDetector>
     </View>
   );
 }

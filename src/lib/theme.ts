@@ -17,14 +17,14 @@ export const colors = {
   promoBg: '#ECECF1', // callout card (light neutral)
   promoInk: '#55555A', // text on the promo card
 
-  forest: '#0A84FF', // primary: Apple system blue (nav + primary CTAs)
+  forest: '#3A3A3C', // primary: graphite (nav + primary CTAs)
   ink: '#1C1C1E', // headings / dark text (iOS label near-black)
   cream: '#FFFFFF', // text on primary
 
-  gold: '#5E5CE6', // accent: Apple indigo
-  goldDeep: '#4B49C8',
-  tan: '#8DA8E8',
-  sand: '#C4D5F2',
+  gold: '#6B6B70', // accent: neutral gray
+  goldDeep: '#48484A',
+  tan: '#A0A0A6',
+  sand: '#D2D2D8',
 
   border: '#E3E3E8',
   borderAlt: '#DEDEE3',
@@ -34,8 +34,8 @@ export const colors = {
   muted2: '#9C9CA2',
   placeholder: '#B4B4BA',
 
-  pillScheduledBg: '#E4F0FF',
-  pillScheduledFg: '#0A6DD8',
+  pillScheduledBg: '#E8E8ED',
+  pillScheduledFg: '#48484A',
   pillDoneBg: '#EAEAF0',
   pillDoneFg: '#5C5C64',
 
@@ -193,7 +193,7 @@ export const clientTheme: Theme = {
   colors,
   gradients,
   glass,
-  ctaGradient: ['#0A84FF', '#4AA3FF'],
+  ctaGradient: ['#3A3A3C', '#5A5A5E'],
   ambientGlow: false,
 };
 export const vetTheme: Theme = { colors: vetColors, gradients: vetGradients, glass: vetGlass };

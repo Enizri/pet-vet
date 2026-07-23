@@ -26,14 +26,22 @@ export function PillRow({
             <Pressable
               key={o.value}
               onPress={() => onChange(o.value)}
-              style={{
-                flex: 1,
-                paddingVertical: 13,
-                borderRadius: radius.md,
-                alignItems: 'center',
-                backgroundColor: on ? colors.forest : colors.card,
-                borderWidth: 1,
-                borderColor: on ? colors.forest : colors.border,
+              style={({ pressed }) => {
+                // 2.5D lip: darker on the selected fill, faint on the resting
+                // outline; face sinks 2px on press.
+                const lip = pressed ? 1 : 3;
+                return {
+                  flex: 1,
+                  paddingVertical: 13,
+                  borderRadius: radius.md,
+                  alignItems: 'center',
+                  backgroundColor: on ? colors.forest : colors.card,
+                  borderWidth: 1,
+                  borderColor: on ? colors.forest : colors.border,
+                  borderBottomWidth: lip,
+                  borderBottomColor: on ? 'rgba(0,0,0,0.24)' : 'rgba(0,0,0,0.10)',
+                  transform: [{ translateY: 3 - lip }],
+                };
               }}
             >
               <Text
