@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/Enizri/pet-vet/compare/v0.7.0...v0.8.0) (2026-07-23)
+
+
+### Features
+
+* glass pill tab bar, screen reveal cascade, draggable back swipe ([24b485e](https://github.com/Enizri/pet-vet/commit/24b485e80dabba70ef926f9ab1cc6d55459239fc))
+* pill tab bar, screen reveal cascade, draggable back swipe ([f86b385](https://github.com/Enizri/pet-vet/commit/f86b38524db948b11519e198db23905ff9e8c12d))
+
 ## [0.7.0](https://github.com/Enizri/pet-vet/compare/v0.6.0...v0.7.0) (2026-07-22)
 
 
