@@ -5,6 +5,7 @@ import { BookScreen } from '@/components/appointments/BookScreen';
 import { DayPicker } from '@/components/appointments/DayPicker';
 import { TimeSlotPicker } from '@/components/appointments/TimeSlotPicker';
 import { Button } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Reveal';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { getBookedSlots, getPrimaryPet } from '@/lib/api';
@@ -70,8 +71,12 @@ export default function BookDate() {
       title={t('appts.selectDateTime')}
       subtitle={t('home.withVet', { name: vetName || t('apptUi.veterinarian') })}
     >
-      <DayPicker days={days} selectedIdx={dayIdx} onSelect={setDayIdx} />
-      <TimeSlotPicker day={day} selectedIdx={timeIdx} onSelect={setTimeIdx} taken={taken} />
+      <Reveal order={0}>
+        <DayPicker days={days} selectedIdx={dayIdx} onSelect={setDayIdx} />
+      </Reveal>
+      <Reveal order={1}>
+        <TimeSlotPicker day={day} selectedIdx={timeIdx} onSelect={setTimeIdx} taken={taken} />
+      </Reveal>
       {allGone ? (
         <Text
           style={{
@@ -85,13 +90,15 @@ export default function BookDate() {
           {t('appts.noSlots')}
         </Text>
       ) : null}
-      <Button
-        label={CTA_LABEL[visitType]}
-        onPress={onRequest}
-        loading={submitting}
-        disabled={allGone}
-        style={{ marginTop: 18 }}
-      />
+      <Reveal order={2}>
+        <Button
+          label={CTA_LABEL[visitType]}
+          onPress={onRequest}
+          loading={submitting}
+          disabled={allGone}
+          style={{ marginTop: 18 }}
+        />
+      </Reveal>
     </BookScreen>
   );
 }

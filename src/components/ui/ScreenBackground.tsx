@@ -4,13 +4,14 @@ import { I18nManager, StyleSheet, View, type LayoutChangeEvent } from 'react-nat
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '@/lib/theme';
 
-// Absolute-fill ambient backdrop for client screens: warm cream→sand wash plus
-// two low-opacity radial glows (Calm/Arc depth, luxury-calm not fintech neon).
+// Absolute-fill backdrop: a soft vertical wash (gradients.wash), plus two
+// low-opacity corner glows when the theme opts in (ambientGlow). The client
+// theme sets ambientGlow:false for a flat, neutral iOS look; vet keeps the glow.
 // pointerEvents none so it never steals taps from ScrollView content.
 // Sized from onLayout (not window dims) so the SVG never misaligns vs the fill
 // and draws a horizontal seam under the status bar.
 export function ScreenBackground() {
-  const { colors, gradients } = useTheme();
+  const { colors, gradients, ambientGlow } = useTheme();
   const [{ w, h }, setSize] = useState({ w: 0, h: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -33,7 +34,7 @@ export function ScreenBackground() {
         locations={[...gradients.washLocations]}
         style={StyleSheet.absoluteFill}
       />
-      {w > 0 && h > 0 ? (
+      {ambientGlow !== false && w > 0 && h > 0 ? (
         <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
           <Defs>
             <RadialGradient id="glowGold" cx={goldCx} cy={goldCy} rx={goldR} ry={goldR} gradientUnits="userSpaceOnUse">

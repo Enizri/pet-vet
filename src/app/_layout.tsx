@@ -6,10 +6,11 @@ import {
 import { Heebo_400Regular, Heebo_500Medium, Heebo_600SemiBold, Heebo_700Bold } from '@expo-google-fonts/heebo';
 import { Mulish_400Regular, Mulish_600SemiBold, Mulish_700Bold } from '@expo-google-fonts/mulish';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack as JsStack } from 'expo-router/js-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { LogBox, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -19,11 +20,16 @@ import { useInviteCapture } from '@/lib/useInviteCapture';
 
 SplashScreen.preventAutoHideAsync();
 
+// expo-router's bundled JS stack still uses InteractionManager (deprecated in
+// RN 0.82) for its swipe-back card — upstream fix pending, warning is noise.
+LogBox.ignoreLogs(['InteractionManager has been deprecated']);
+
 function RootNavigator() {
   // Subscribe so the whole Stack re-renders when language changes — every t()
   // call (tab labels, headers, body copy) picks up the new catalog without
   // sprinkling useLang() into each screen.
   useLang();
+  const { width } = useWindowDimensions();
   const { initializing } = useAuth();
   // Capture a vet-invite code from the launch URL / QR before any screen mounts.
   useInviteCapture();
@@ -35,16 +41,29 @@ function RootNavigator() {
   if (initializing) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="(vet)" />
-      <Stack.Screen name="pet/[id]" options={{ presentation: 'card' }} />
-      <Stack.Screen name="book/vet" options={{ presentation: 'card' }} />
-      <Stack.Screen name="book/service" options={{ presentation: 'card' }} />
-      <Stack.Screen name="book/date" options={{ presentation: 'card' }} />
-    </Stack>
+    <JsStack
+      screenOptions={{
+        headerShown: false,
+        cardStyle: { backgroundColor: colors.bg },
+        // JS stack (expo-router's fork — plain @react-navigation imports are
+        // banned since SDK 56): its back swipe follows the finger on Android
+        // too, so pushed screens drag back interactively instead of snapping.
+        // Response distance = full width → swipe from anywhere, not just the
+        // edge. Landing on the previous screen replays its Reveal cascade.
+        gestureEnabled: true,
+        gestureResponseDistance: width,
+        animation: 'slide_from_right',
+      }}
+    >
+      <JsStack.Screen name="index" />
+      <JsStack.Screen name="(auth)" />
+      <JsStack.Screen name="(tabs)" />
+      <JsStack.Screen name="(vet)" />
+      <JsStack.Screen name="pet/[id]" />
+      <JsStack.Screen name="book/vet" />
+      <JsStack.Screen name="book/service" />
+      <JsStack.Screen name="book/date" />
+    </JsStack>
   );
 }
 

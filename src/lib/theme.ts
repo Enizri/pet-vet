@@ -6,38 +6,40 @@ import { I18nManager } from 'react-native';
 // Key names kept from the original cream/forest design (forest = primary,
 // gold = accent) so the ~260 existing references don't churn; the vet side
 // keeps the old values via vetTheme below.
+// Neutral iOS-style light surfaces (systemGroupedBackground grays + white cards)
+// with the coral/peach accents kept — clean/professional, not warm/luxury.
 export const colors = {
-  bg: '#F7F3F2', // app background (warm gray, faint blush)
-  card: '#FCFAF9', // card surface
-  cardAlt: '#F0E9E7', // icon chip background (gray-glass)
-  field: '#F2EDEB', // inset field
+  bg: '#F2F2F7', // app background (iOS grouped gray)
+  card: '#FFFFFF', // card surface (white)
+  cardAlt: '#E9E9EF', // icon chip background (neutral fill)
+  field: '#F2F2F7', // inset field
 
-  promoBg: '#EFE6E2', // warm callout card (reminders promo)
-  promoInk: '#7A564B', // text on the promo card
+  promoBg: '#ECECF1', // callout card (light neutral)
+  promoInk: '#55555A', // text on the promo card
 
-  forest: '#BE5D4E', // primary: dusty coral (nav + primary CTAs)
-  ink: '#3A2833', // headings / dark text (gray-plum)
-  cream: '#F9F3F1', // text on primary
+  forest: '#0A84FF', // primary: Apple system blue (nav + primary CTAs)
+  ink: '#1C1C1E', // headings / dark text (iOS label near-black)
+  cream: '#FFFFFF', // text on primary
 
-  gold: '#C08A72', // accent: muted peach
-  goldDeep: '#A26D57',
-  tan: '#C9A48E',
-  sand: '#DFCCC0',
+  gold: '#5E5CE6', // accent: Apple indigo
+  goldDeep: '#4B49C8',
+  tan: '#8DA8E8',
+  sand: '#C4D5F2',
 
-  border: '#E9E1DE',
-  borderAlt: '#E6DEDA',
-  borderSoft: '#DED2CC',
+  border: '#E3E3E8',
+  borderAlt: '#DEDEE3',
+  borderSoft: '#D2D2D9',
 
-  muted: '#8E7B76',
-  muted2: '#9F8F8A',
-  placeholder: '#B1A49F',
+  muted: '#8A8A8E', // iOS secondary label gray
+  muted2: '#9C9CA2',
+  placeholder: '#B4B4BA',
 
-  pillScheduledBg: '#F0E4DD',
-  pillScheduledFg: '#96604A',
-  pillDoneBg: '#EAE2E8',
-  pillDoneFg: '#745064',
+  pillScheduledBg: '#E4F0FF',
+  pillScheduledFg: '#0A6DD8',
+  pillDoneBg: '#EAEAF0',
+  pillDoneFg: '#5C5C64',
 
-  danger: '#A93B2B',
+  danger: '#FF3B30', // Apple system red
 } as const;
 
 // Loaded by useFonts in the root layout (see _layout.tsx).
@@ -101,9 +103,9 @@ export const gradients = {
 // Frosted cards over the wash. GlassView uses tint/border on iOS 26+;
 // fallbackBg covers Android / older iOS where liquid glass is unavailable.
 export const glass = {
-  tint: 'rgba(248,245,244,0.5)',
-  border: 'rgba(216,206,201,0.6)',
-  fallbackBg: 'rgba(248,245,244,0.85)',
+  tint: 'rgba(250,251,255,0.6)',
+  border: 'rgba(255,255,255,0.6)',
+  fallbackBg: 'rgba(255,255,255,0.7)',
 } as const;
 
 // 4pt spacing scale
@@ -133,6 +135,9 @@ export type Theme = {
   glass: ThemeGlass;
   // Coral→peach fill for primary CTAs. Absent on vetTheme → flat colors.forest.
   ctaGradient?: readonly [string, string];
+  // Ambient corner glows in ScreenBackground. Off for the flat iOS client look;
+  // undefined (vet) keeps them.
+  ambientGlow?: boolean;
 };
 
 const vetColors: ThemeColors = {
@@ -184,7 +189,13 @@ const vetGlass: ThemeGlass = {
   fallbackBg: 'rgba(251,247,239,0.82)',
 };
 
-export const clientTheme: Theme = { colors, gradients, glass, ctaGradient: ['#CD6550', '#E29877'] };
+export const clientTheme: Theme = {
+  colors,
+  gradients,
+  glass,
+  ctaGradient: ['#0A84FF', '#4AA3FF'],
+  ambientGlow: false,
+};
 export const vetTheme: Theme = { colors: vetColors, gradients: vetGradients, glass: vetGlass };
 
 const ThemeContext = createContext<Theme>(clientTheme);
