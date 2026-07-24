@@ -1,6 +1,9 @@
 import { useRouter } from 'expo-router';
 import { type ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+// GH ScrollView (not RN's): pushed screen under the root stack's full-width
+// back swipe — a plain ScrollView loses every drag to the pan handler. See pet/[id].tsx.
+import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';

@@ -15,6 +15,9 @@ const SLIDE_MS = 5000;
 const FADE_MS = 900;
 // Shorter hero so the cards below peek above the dial at rest.
 export const HERO_H = 360;
+// Nudge the photo down within the hero. Must stay ≤ the scale-1.1 overflow
+// (HERO_H*0.05 = 18px) so the shift never exposes a gap at the top.
+const IMG_SHIFT = 14;
 
 // Linear mix of two #RRGGBB colors → [r, g, b].
 function mixRgb(a: string, b: string, t: number): [number, number, number] {
@@ -61,18 +64,14 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
       }}
     >
       {source ? (
-        <>
-          {/* blurred cover copy fills the card so the contained photo has no empty
-              bars; transition crossfades both layers when the slideshow advances */}
-          <Image
-            source={source}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            blurRadius={18}
-            transition={FADE_MS}
-          />
-          <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" transition={FADE_MS} />
-        </>
+        // cover fills the whole block edge-to-edge (crops to fit, no blur bars).
+        // scale 1.1 oversizes it so the downward shift stays covered — no top gap.
+        <Image
+          source={source}
+          style={[StyleSheet.absoluteFill, { transform: [{ translateY: IMG_SHIFT }, { scale: 1.1 }] }]}
+          contentFit="cover"
+          transition={FADE_MS}
+        />
       ) : (
         <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
           <Paw size={64} color={colors.sand} />

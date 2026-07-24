@@ -1,5 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
+// ScrollView from gesture-handler (not react-native): the root stack's back
+// swipe uses gestureResponseDistance: full width, so its pan handler spans the
+// whole screen. A plain RN ScrollView doesn't register with gesture-handler, so
+// the pan wins every drag and vertical scroll dies. The GH ScrollView lets the
+// two coordinate — vertical → scroll, horizontal → back.
+import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
