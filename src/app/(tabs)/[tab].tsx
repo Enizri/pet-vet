@@ -12,6 +12,7 @@ import Animated, {
 import { PagerTabBar } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { SharedScreenBackgroundContext } from '@/components/ui/SharedScreenBackground';
+import { expandTabBar, TabBarVisibilityProvider } from '@/components/ui/TabBarVisibility';
 import { CLIENT_TABS_ORDERED } from '@/components/ui/TabBar';
 import { useLang } from '@/lib/i18n';
 import { PageActiveContext, TabBarLoadingContext } from '@/lib/useLoad';
@@ -56,6 +57,8 @@ export default function TabPager() {
   const activeIdx = useSharedValue(startIndex);
   const [loadingCount, setLoadingCount] = useState(0);
   const reportLoading = useCallback((delta: 1 | -1) => setLoadingCount((c) => c + delta), []);
+  // Dial collapse state, owned here so a page change can open it back up.
+  const tabBarCollapsed = useSharedValue(0);
 
   useEffect(() => {
     pageWidth.value = width;
@@ -64,10 +67,16 @@ export default function TabPager() {
   // Flip `selected` the moment a swipe crosses into a new page, so the dial
   // icon's draw + colour fire mid-swipe instead of waiting for momentum to
   // settle. The URL param still updates only on settle (onSelected).
-  const markActive = useCallback((index: number) => {
-    selectedRef.current = index;
-    setSelected(index);
-  }, []);
+  // Also un-hides the dial: each page tracks its own scroll direction, so a tab
+  // arrived at from a scrolled-down one would otherwise open with no bar.
+  const markActive = useCallback(
+    (index: number) => {
+      selectedRef.current = index;
+      setSelected(index);
+      expandTabBar(tabBarCollapsed);
+    },
+    [tabBarCollapsed],
+  );
 
   const scrollHandler = useAnimatedScrollHandler(
     {
@@ -126,6 +135,7 @@ export default function TabPager() {
   const onSelected = (index: number) => {
     selectedRef.current = index;
     setSelected(index);
+    expandTabBar(tabBarCollapsed); // tap / rail drag lands on a page: bar comes back
     if (ORDER[index] !== tab) router.setParams({ tab: ORDER[index] });
   };
 
@@ -137,56 +147,58 @@ export default function TabPager() {
 
   return (
     <TabBarLoadingContext.Provider value={reportLoading}>
-      <SharedScreenBackgroundContext.Provider value={true}>
-        <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-          {/* One wash for every client tab — same canvas as home, continuous while scrubbing. */}
-          <ScreenBackground />
-          {/* LTR page strip so dial index ↔ offset stay 1:1 even when the app is RTL. */}
-          <Animated.ScrollView
-            ref={scrollRef}
-            horizontal
-            snapToInterval={width}
-            snapToAlignment="start"
-            decelerationRate="fast"
-            disableIntervalMomentum
-            bounces={false}
-            showsHorizontalScrollIndicator={false}
-            scrollEventThrottle={16}
-            onScroll={scrollHandler}
-            onMomentumScrollEnd={(e) => settleFromOffset(e.nativeEvent.contentOffset.x)}
-            onScrollEndDrag={(e) => {
-              if (e.nativeEvent.velocity && Math.abs(e.nativeEvent.velocity.x) > 0.05) return;
-              settleFromOffset(e.nativeEvent.contentOffset.x);
-            }}
-            style={{ flex: 1, direction: 'ltr', backgroundColor: 'transparent' }}
-            contentOffset={{ x: initialOffsetX, y: 0 }}
-          >
-            {SCREENS.map((PageScreen, i) => (
-              <View key={ORDER[i]} style={{ width, flex: 1, backgroundColor: 'transparent' }} collapsable={false}>
-                <PageActiveContext.Provider value={i === selected}>
-                  <PageScreen />
-                </PageActiveContext.Provider>
-              </View>
-            ))}
-          </Animated.ScrollView>
-          {/* Overlay: bar floats over the pages; content pads via useTabBarSpace.
+      <TabBarVisibilityProvider value={tabBarCollapsed}>
+        <SharedScreenBackgroundContext.Provider value={true}>
+          <View style={{ flex: 1, backgroundColor: 'transparent' }}>
+            {/* One wash for every client tab — same canvas as home, continuous while scrubbing. */}
+            <ScreenBackground />
+            {/* LTR page strip so dial index ↔ offset stay 1:1 even when the app is RTL. */}
+            <Animated.ScrollView
+              ref={scrollRef}
+              horizontal
+              snapToInterval={width}
+              snapToAlignment="start"
+              decelerationRate="fast"
+              disableIntervalMomentum
+              bounces={false}
+              showsHorizontalScrollIndicator={false}
+              scrollEventThrottle={16}
+              onScroll={scrollHandler}
+              onMomentumScrollEnd={(e) => settleFromOffset(e.nativeEvent.contentOffset.x)}
+              onScrollEndDrag={(e) => {
+                if (e.nativeEvent.velocity && Math.abs(e.nativeEvent.velocity.x) > 0.05) return;
+                settleFromOffset(e.nativeEvent.contentOffset.x);
+              }}
+              style={{ flex: 1, direction: 'ltr', backgroundColor: 'transparent' }}
+              contentOffset={{ x: initialOffsetX, y: 0 }}
+            >
+              {SCREENS.map((PageScreen, i) => (
+                <View key={ORDER[i]} style={{ width, flex: 1, backgroundColor: 'transparent' }} collapsable={false}>
+                  <PageActiveContext.Provider value={i === selected}>
+                    <PageScreen />
+                  </PageActiveContext.Provider>
+                </View>
+              ))}
+            </Animated.ScrollView>
+            {/* Overlay: bar floats over the pages; content pads via useTabBarSpace.
             Hidden while the visible page still shows its full-screen loader. */}
-          {loadingCount === 0 && (
-            <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-              <PagerTabBar
-                progress={progress}
-                scrollRef={scrollRef}
-                pageWidth={pageWidth}
-                onTabPress={(i) => {
-                  goToPage(i, true);
-                  onSelected(i);
-                }}
-                onDragSettle={onSelected}
-              />
-            </View>
-          )}
-        </View>
-      </SharedScreenBackgroundContext.Provider>
+            {loadingCount === 0 && (
+              <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+                <PagerTabBar
+                  progress={progress}
+                  scrollRef={scrollRef}
+                  pageWidth={pageWidth}
+                  onTabPress={(i) => {
+                    goToPage(i, true);
+                    onSelected(i);
+                  }}
+                  onDragSettle={onSelected}
+                />
+              </View>
+            )}
+          </View>
+        </SharedScreenBackgroundContext.Provider>
+      </TabBarVisibilityProvider>
     </TabBarLoadingContext.Provider>
   );
 }

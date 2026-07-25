@@ -69,6 +69,7 @@ export const he: Record<TKey, string> = {
   'home.greetingAfternoon': 'צהריים טובים',
   'home.greetingEvening': 'ערב טוב',
   'home.greetingFallbackName': 'אורח',
+  'home.helloName': 'שלום, {name}',
   'home.nameAndPet': '{name} ו{pet}',
   'home.greetingSubtitle': 'אנחנו כאן לצד חיית המחמד שלכם בכל שלב.',
   'home.addPetTitle': 'הוספת חיית מחמד',
@@ -118,6 +119,8 @@ export const he: Record<TKey, string> = {
   'petsTab.title': 'חיות המחמד שלי',
   'petsTab.addFirstTitle': 'הוספת חיית המחמד הראשונה',
   'petsTab.addFirstSubtitle': 'גזע, גיל, משקל, אלרגיות ותמונה.',
+  'petsTab.viewReels': 'הצגת חיה אחת בכל פעם',
+  'petsTab.viewCards': 'הצגת כל החיות ככרטיסים',
 
   'vet.clientsTitle': 'לקוחות',
   'vet.noClientsTitle': 'אין עדיין לקוחות',
@@ -174,6 +177,7 @@ export const he: Record<TKey, string> = {
   'petCard.weightLabel': 'משקל',
   'petCard.weightLbs': '{weight} ליבראות',
   'petCard.allergiesLabel': 'אלרגיות',
+  'petCard.allergiesValue': 'אלרגיות: {list}',
   'petCard.none': 'אין',
   'petCard.sexLabel': 'מין',
   'petCard.lastVisitLabel': 'ביקור אחרון',
@@ -185,6 +189,7 @@ export const he: Record<TKey, string> = {
   'ui.tabPets': 'החיות שלי',
   'ui.tabAppointments': 'תורים',
   'ui.tabMessages': 'הודעות',
+  'ui.tabBarExpand': 'הצגת הלשוניות',
   'ui.tabSchedule': 'יומן',
   'ui.tabClients': 'לקוחות',
 

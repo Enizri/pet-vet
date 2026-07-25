@@ -1,9 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { I18nManager, Pressable, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
   scrollTo,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   type AnimatedRef,
@@ -12,6 +14,9 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
+import { expandTabBar, useTabBarCollapsed } from '@/components/ui/TabBarVisibility';
+import { t } from '@/lib/i18n';
+import { Plus } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 
 // Orb dial tab bar: five solid colored orbs at fixed, even X positions — all
@@ -26,6 +31,7 @@ import { colors, fonts } from '@/lib/theme';
 // bar index ↔ LTR page strip offset stay 1:1.
 
 const CIRCLE = 64; // orb diameter — sized so all 5 + captions fit ~360px wide
+const FOLDED = 56; // the plus that stands in for the whole dial when collapsed
 const ICON = 26;
 const GLOW = Math.round(CIRCLE * 2.4); // bloom disc diameter (aura spread)
 const ARC_RISE = 30; // how far the apex (focused) orb lifts above the baseline
@@ -111,20 +117,36 @@ function TabButton({
   tab,
   index,
   progress,
+  collapsed,
+  collapseDx,
   onPress,
 }: {
   tab: Tab;
   index: number;
   progress: SharedValue<number>;
+  // 0 = dial open, 1 = folded into the plus. See PagerTabBar.
+  collapsed: SharedValue<number> | null;
+  // Distance this orb travels to reach the plus's column.
+  collapseDx: number;
   onPress: () => void;
 }) {
   const tint = TAB_COLORS[tab.name] ?? TAB_COLORS.home;
   const Icon = tab.Icon;
 
-  // Orb height on the tent — apex at the focused tab, easing down with distance.
-  const rise = useAnimatedStyle(() => ({
-    transform: [{ translateY: -ARC_RISE * arcRise(Math.abs(index - progress.value)) }],
-  }));
+  // Orb height on the tent — apex at the focused tab, easing down with
+  // distance — plus the fold: every orb slides to the plus's column and
+  // shrinks out as it collapses.
+  const rise = useAnimatedStyle(() => {
+    const c = collapsed?.value ?? 0;
+    return {
+      opacity: 1 - c,
+      transform: [
+        { translateY: -ARC_RISE * arcRise(Math.abs(index - progress.value)) },
+        { translateX: collapseDx * c },
+        { scale: 1 - 0.45 * c },
+      ],
+    };
+  });
   // Bloom fades in on focus — a gradient disc, not an animated shadow, so only
   // opacity animates (GPU-cheap, identical iOS/Android).
   const halo = useAnimatedStyle(() => ({
@@ -140,7 +162,7 @@ function TabButton({
   // Caption under the orb rides opposite the word: it names unfocused tabs and
   // fades out as the word takes over inside the focused orb.
   const caption = useAnimatedStyle(() => ({
-    opacity: 1 - focusBoost(Math.abs(index - progress.value)),
+    opacity: (1 - focusBoost(Math.abs(index - progress.value))) * (1 - (collapsed?.value ?? 0)),
   }));
 
   return (
@@ -240,9 +262,44 @@ export function PagerTabBar({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bottomGap = Math.max(insets.bottom, 10) + BOTTOM_LIFT;
+  const barSpace = useTabBarSpace();
+  // Scrolling down folds the five orbs into a single plus on the leading edge;
+  // scrolling up — or tapping the plus — opens them back out.
+  const collapsed = useTabBarCollapsed();
+  // Mirrored to JS purely to hand touches to whichever of the two is showing:
+  // pointerEvents isn't animatable, so it needs a render, not a worklet.
+  const [folded, setFolded] = useState(false);
+  useAnimatedReaction(
+    () => (collapsed?.value ?? 0) > 0.5,
+    (isFolded, was) => {
+      if (isFolded !== was) runOnJS(setFolded)(isFolded);
+    },
+    [collapsed],
+  );
   // Finger travel that advances one tab = one orb column. Drag tracks the pager
   // ~1:1 instead of skipping ahead.
   const colW = (width - 2 * MARGIN) / CLIENT_TABS_ORDERED.length;
+  // The plus rests on the row's leading edge: physical left in English, right
+  // in Hebrew. The row is drawn LTR whatever the language (RTL mirrors the tab
+  // *order*), so the leading column is the last one when the app is RTL.
+  const foldIndex = I18nManager.isRTL ? MAX : 0;
+  const foldCenterX = MARGIN + colW * (foldIndex + 0.5);
+  // Wear the colour of the orb whose column it lands in, so the fold reads as
+  // the row collecting into that spot rather than a colour arriving from the
+  // far end of the bar.
+  const foldTint = TAB_COLORS[CLIENT_TABS_ORDERED[foldIndex].name] ?? TAB_COLORS.home;
+
+  // Plus fades and spins in as the orbs fold away. It's placed by translateX
+  // off a centred box — NOT by `left`, which RTL mirrors while the orbs'
+  // translateX stays physical; the two disagreed and the fold ran away from the
+  // plus in Hebrew. Same primitive for both, so they always meet.
+  const plusFx = useAnimatedStyle(() => {
+    const c = collapsed?.value ?? 0;
+    return {
+      opacity: c,
+      transform: [{ translateX: foldCenterX - width / 2 }, { scale: 0.4 + 0.6 * c }, { rotate: `${(1 - c) * 135}deg` }],
+    };
+  });
 
   const dragBase = useSharedValue(0);
   const dragging = useSharedValue(0); // gates onFinalize so taps don't settle
@@ -273,10 +330,11 @@ export function PagerTabBar({
   // ~60fps). If the ~1-frame scroll round-trip ever shows as lag, drive them off
   // a dedicated dragPos shared value updated in onUpdate.
   return (
-    <View pointerEvents="box-none" style={{ height: useTabBarSpace() }}>
+    <View pointerEvents="box-none" style={{ height: barSpace }}>
       <GestureDetector gesture={pan}>
         {/* Physical LTR row — RTL mirrors the tab order, not the layout. */}
         <View
+          pointerEvents={folded ? 'none' : 'auto'}
           style={{
             position: 'absolute',
             left: MARGIN,
@@ -288,10 +346,49 @@ export function PagerTabBar({
           }}
         >
           {CLIENT_TABS_ORDERED.map((tab, i) => (
-            <TabButton key={tab.name} tab={tab} index={i} progress={progress} onPress={() => onTabPress(i)} />
+            <TabButton
+              key={tab.name}
+              tab={tab}
+              index={i}
+              progress={progress}
+              collapsed={collapsed}
+              collapseDx={colW * (foldIndex - i)}
+              onPress={() => onTabPress(i)}
+            />
           ))}
         </View>
       </GestureDetector>
+
+      {/* The folded state: one plus where the orbs went. Tapping it opens the
+          dial back up so the tabs stay reachable without scrolling up. The box
+          spans the bar and centres its child; plusFx slides it to the column. */}
+      <Animated.View
+        pointerEvents="box-none"
+        style={[{ position: 'absolute', bottom: bottomGap, left: 0, right: 0, alignItems: 'center' }, plusFx]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('ui.tabBarExpand')}
+          disabled={!folded}
+          pointerEvents={folded ? 'auto' : 'none'}
+          onPress={() => collapsed && expandTabBar(collapsed)}
+          style={{
+            width: FOLDED,
+            height: FOLDED,
+            borderRadius: FOLDED / 2,
+            backgroundColor: foldTint.base,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: foldTint.glow,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.35,
+            shadowRadius: 10,
+            elevation: 8,
+          }}
+        >
+          <Plus size={26} color="#FFFFFF" strokeWidth={2.2} />
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }

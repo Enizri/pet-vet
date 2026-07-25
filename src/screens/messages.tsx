@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { useTabBarSpace } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { useSharedScreenBackground } from '@/components/ui/SharedScreenBackground';
+import { applyHideOnScroll, useTabBarAutoHide } from '@/components/ui/TabBarVisibility';
 import { ChatBubble } from '@/components/messages/ChatBubble';
 import { ChatComposer } from '@/components/messages/ChatComposer';
 import { ChatHeader } from '@/components/messages/ChatHeader';
@@ -17,6 +19,10 @@ export default function Messages() {
   const tabBarSpace = useTabBarSpace();
   const scrollRef = useRef<ScrollView>(null);
   const sharedBg = useSharedScreenBackground();
+  const autoHide = useTabBarAutoHide();
+  const scrollHandler = useAnimatedScrollHandler({ onScroll: (e) => applyHideOnScroll(autoHide, e.contentOffset.y) }, [
+    autoHide,
+  ]);
 
   const scrollToEnd = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
   const { messages, draft, setDraft, send, loading, error, reload, refresh, refreshing } = useChat(scrollToEnd);
@@ -59,11 +65,13 @@ export default function Messages() {
         {/* offset 0: with the tab-bar padding dropped while typing, this view's
             bottom is the window bottom, so the keyboard overlap is exact. */}
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={0}>
-          <ScrollView
+          <Animated.ScrollView
             ref={scrollRef}
             style={{ flex: 1 }}
             contentContainerStyle={{ padding: 18, gap: 12 }}
             onContentSizeChange={scrollToEnd}
+            onScroll={scrollHandler}
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
           >
@@ -82,7 +90,7 @@ export default function Messages() {
             ) : (
               messages.map((m) => <ChatBubble key={m.id} message={m} />)
             )}
-          </ScrollView>
+          </Animated.ScrollView>
 
           <ChatComposer draft={draft} onChangeDraft={setDraft} onSend={send} />
         </KeyboardAvoidingView>

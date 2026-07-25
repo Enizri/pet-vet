@@ -1,231 +1,294 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useContext, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeInUp,
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, FadeInUp, useAnimatedScrollHandler } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarSpace } from '@/components/ui/PagerTabBar';
+import { applyHideOnScroll, useTabBarAutoHide } from '@/components/ui/TabBarVisibility';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
-import { ChevronDown, ChevronUp, Paw } from '@/lib/icons';
+import { t } from '@/lib/i18n';
+import { ChevronRight, Paw } from '@/lib/icons';
 import { sexLabel } from '@/lib/petLabels';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
-import { PageActiveContext } from '@/lib/useLoad';
 
-const SLIDE_MS = 5000;
-const FADE_MS = 900;
-// Screen-transition curve (Reveal.tsx) — all mode switches use it, no bounce.
+// Short crossfade. A long one reads as "the photo is still loading" while you
+// swipe a gallery — the hero on Home can afford 900ms, a browsable feed can't.
+const FADE_MS = 160;
+// Screen-transition curve (Reveal.tsx) — mode switches use it, no bounce.
 const EASE = Easing.out(Easing.cubic);
 
-// Pet browser, two modes:
-// - carousel (default): vertical picker wheel — rows snap like the iOS date
-//   picker, centered card sits flat and runs its photo slideshow while
-//   neighbors tilt away in 3D; chip below expands to the queue.
-// - list ("queue"): vertical column, rows cascade in with the screen-reveal
-//   curve; chip collapses back to the wheel.
-// Taps + native scroll only — no pan gesture, tab pager keeps its swipe.
-export type PetDeckMode = 'carousel' | 'list';
+// Pet browser, two modes (toggled from the screen header):
+// - reels (default): one pet per screen, edge to edge, vertical snap like a
+//   TikTok feed. Photo fills the window, details sit on the bottom scrim,
+//   multi-photo pets swipe sideways through their gallery.
+// - cards: compact rows, the whole pack at a glance.
+export type PetDeckMode = 'reels' | 'cards';
 
-export function PetDeck({ pets, onModeChange }: { pets: Pet[]; onModeChange?: (mode: PetDeckMode) => void }) {
+export function PetDeck({ pets, mode }: { pets: Pet[]; mode: PetDeckMode }) {
   const router = useRouter();
-  const n = pets.length;
-  const [mode, setMode] = useState<PetDeckMode>('carousel');
-  useEffect(() => {
-    onModeChange?.(mode);
-  }, [mode, onModeChange]);
+  const openPet = (pet: Pet) => router.push(`/pet/${pet.id}`);
 
-  const openPet = (i: number) => router.push(`/pet/${pets[i].id}`);
-
-  if (mode === 'list') {
+  if (mode === 'cards') {
     return (
       <View style={{ paddingTop: 4 }}>
-        <Animated.View entering={FadeIn.duration(300)} style={{ alignItems: 'center', marginBottom: 12 }}>
-          <Chip onPress={() => setMode('carousel')}>
-            <ChevronUp size={16} color={colors.gold} strokeWidth={2} />
-          </Chip>
-        </Animated.View>
         {pets.map((pet, i) => (
           <Animated.View
             key={pet.id}
-            entering={FadeInUp.delay(80 + i * 90)
+            entering={FadeInUp.delay(60 + i * 80)
               .duration(420)
               .easing(EASE)}
+            style={{ height: 110, marginBottom: 12 }}
           >
-            <View style={{ height: 110, marginBottom: 12, marginHorizontal: 16 }}>
-              <PetPhotoCard pet={pet} slideshow={false} onPress={() => openPet(i)} nameSize={19} />
-            </View>
+            <PetCardFace pet={pet} onPress={() => openPet(pet)} />
           </Animated.View>
         ))}
       </View>
     );
   }
 
-  // wheel (default). No entering animation here: the pager mounts this page
-  // while it's offscreen, and a mount animation that runs hidden can leave the
-  // view stuck at opacity 0.
+  return <Reels pets={pets} onOpen={openPet} />;
+}
+
+// --- reels -----------------------------------------------------------------
+
+function Reels({ pets, onOpen }: { pets: Pet[]; onOpen: (pet: Pet) => void }) {
+  // Page height is measured, not computed — it's the window minus whatever the
+  // device's safe areas take. 0 on first paint: rows wait for it, or
+  // snapToInterval would land on 0 and the feed wouldn't snap.
+  const [pageH, setPageH] = useState(0);
+  const autoHide = useTabBarAutoHide();
+  const scrollHandler = useAnimatedScrollHandler({ onScroll: (e) => applyHideOnScroll(autoHide, e.contentOffset.y) }, [
+    autoHide,
+  ]);
+  // Which page the scroll offset is on. Only the neighbours mount their full
+  // gallery — every pet decoding every photo at card size stutters the swipe.
+  const [current, setCurrent] = useState(0);
+
   return (
-    <View style={{ flex: 1, justifyContent: 'center' }}>
-      <Wheel pets={pets} onPick={openPet} />
-      {n > 1 ? (
-        <View style={{ alignItems: 'center', marginTop: 22 }}>
-          <Chip onPress={() => setMode('list')}>
-            <ChevronDown size={16} color={colors.gold} strokeWidth={2} />
-          </Chip>
-        </View>
+    <View
+      style={{ flex: 1 }}
+      // Ignore sub-pixel churn: re-setting pageH resizes every page, which is a
+      // layout pass, which fires onLayout again. Only a real size change passes.
+      onLayout={(e) => {
+        const h = Math.round(e.nativeEvent.layout.height);
+        if (Math.abs(h - pageH) > 1) setPageH(h);
+      }}
+    >
+      {pageH > 0 ? (
+        <Animated.ScrollView
+          showsVerticalScrollIndicator={false}
+          snapToInterval={pageH}
+          snapToAlignment="start"
+          decelerationRate="fast"
+          disableIntervalMomentum
+          onScroll={scrollHandler}
+          scrollEventThrottle={16}
+          // On settle, not mid-scroll: this remounts the neighbours' galleries,
+          // and doing that at the snap point is what stutters the swipe.
+          onMomentumScrollEnd={(e) => setCurrent(Math.round(e.nativeEvent.contentOffset.y / pageH))}
+        >
+          {pets.map((pet, i) => (
+            <View key={pet.id} style={{ height: pageH }}>
+              <PetReel pet={pet} gallery={Math.abs(i - current) <= 1} onOpen={() => onOpen(pet)} />
+            </View>
+          ))}
+        </Animated.ScrollView>
       ) : null}
     </View>
   );
 }
 
-// Vertical wheel, like the iOS date picker: rows snap vertically, the
-// centered card sits flat while neighbors tilt away in 3D (perspective +
-// rotateX) and compress toward the center of the drum.
-const ITEM_H = 164;
-const ROW_H = 150;
-
-function Wheel({ pets, onPick }: { pets: Pet[]; onPick: (i: number) => void }) {
-  const [centered, setCentered] = useState(0);
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => {
-    scrollY.value = e.contentOffset.y;
-  });
+function PetReel({ pet, gallery, onOpen }: { pet: Pet; gallery: boolean; onOpen: () => void }) {
+  const photos = petPhotos(pet);
+  const meta = [ageString(pet.birthdate), sexLabel(pet.sex), spayedLabel(pet)].filter(Boolean) as string[];
+  // Details clear the dial's resting position. It auto-hides on scroll, so this
+  // is the worst case, not a permanent gap.
+  const tabBarSpace = useTabBarSpace();
 
   return (
-    // ponytail: fixed drum height. Deriving it from onLayout inside the outer
-    // ScrollView created a measure→pad→measure feedback loop that pushed the
-    // rows offscreen (and content-sized the drum so it couldn't scroll).
-    <Animated.ScrollView
-      nestedScrollEnabled
-      showsVerticalScrollIndicator={false}
-      snapToInterval={ITEM_H}
-      decelerationRate="fast"
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      onMomentumScrollEnd={(e) => setCentered(Math.round(e.nativeEvent.contentOffset.y / ITEM_H))}
-      style={{ height: ITEM_H * 3, flexGrow: 0 }}
-      // (drumH - itemH) / 2 so first/last rows can rest centered.
-      contentContainerStyle={{ paddingVertical: ITEM_H }}
-    >
-      {pets.map((pet, i) => (
-        <WheelCard
-          key={pet.id}
-          pet={pet}
-          index={i}
-          scrollY={scrollY}
-          slideshow={i === centered}
-          onPress={() => onPick(i)}
-        />
-      ))}
-    </Animated.ScrollView>
+    <View style={{ flex: 1, overflow: 'hidden', backgroundColor: colors.cardAlt }}>
+      {/* key: dropping the gallery remounts the pager at photo 0, so the dot
+          state has to reset with it. */}
+      <PetPhotos key={gallery ? 'gallery' : 'cover'} pet={pet} photos={gallery ? photos : photos.slice(0, 1)} />
+
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.78)']}
+        locations={[0, 0.5, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '48%' }}
+        pointerEvents="none"
+      />
+
+      {/* Details sit on the scrim and own the taps — the photo above is swipe
+          territory, so a card-wide press target would fight the gallery. */}
+      <Pressable
+        onPress={onOpen}
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          paddingHorizontal: 20,
+          paddingTop: 18,
+          paddingBottom: tabBarSpace,
+          gap: 8,
+        }}
+      >
+        <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: '#fff' }} numberOfLines={1}>
+          {pet.name}
+        </Text>
+        {pet.breed ? (
+          <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: 'rgba(255,255,255,0.9)' }} numberOfLines={1}>
+            {pet.breed}
+          </Text>
+        ) : null}
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 2 }}>
+          {meta.map((label) => (
+            <Chip key={label} label={label} />
+          ))}
+          {pet.weight_lbs ? <Chip label={t('petCard.weightLbs', { weight: pet.weight_lbs })} /> : null}
+          {pet.allergies.length ? (
+            <Chip label={t('petCard.allergiesValue', { list: pet.allergies.join(', ') })} />
+          ) : null}
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 }}>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1, color: '#fff' }}>
+            {t('petCard.viewFullProfile')}
+          </Text>
+          <ChevronRight size={15} color="#fff" strokeWidth={2} />
+        </View>
+      </Pressable>
+    </View>
   );
 }
 
-function WheelCard({
-  pet,
-  index,
-  scrollY,
-  slideshow,
-  onPress,
-}: {
-  pet: Pet;
-  index: number;
-  scrollY: SharedValue<number>;
-  slideshow: boolean;
-  onPress: () => void;
-}) {
-  const style = useAnimatedStyle(() => {
-    // Distance from drum center in rows: negative = above, positive = below.
-    const d = (index * ITEM_H - scrollY.value) / ITEM_H;
-    return {
-      opacity: interpolate(d, [-2.2, -1.6, -1, 0, 1, 1.6, 2.2], [0, 0.15, 0.55, 1, 0.55, 0.15, 0], 'clamp'),
-      transform: [
-        { perspective: 900 },
-        // Rows squeeze toward the center like drum rows wrapping the cylinder.
-        { translateY: interpolate(d, [-1.6, 0, 1.6], [ITEM_H * 0.3, 0, -ITEM_H * 0.3], 'clamp') },
-        { rotateX: `${interpolate(d, [-1.6, -1, 0, 1, 1.6], [62, 44, 0, -44, -62], 'clamp')}deg` },
-        { scale: interpolate(d, [-1.6, 0, 1.6], [0.84, 1, 0.84], 'clamp') },
-      ],
-    };
-  });
+// Gallery swipe. Rendered only for multi-photo pets: a single-photo pager still
+// swallows horizontal drags, and the tab pager needs them.
+// ponytail: at the first/last photo the inner pager keeps the drag, so a swipe
+// there won't change tabs until the finger lifts. If that grates, switch to
+// tap-the-halves (Stories-style) and give the tab pager every drag back.
+function PetPhotos({ pet, photos }: { pet: Pet; photos: string[] }) {
+  // Reels run edge to edge, so a page is the full window width.
+  const { width: cardW } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [index, setIndex] = useState(0);
+
+  if (photos.length < 2) {
+    return <PetImage uri={photos[0]} species={pet.species} />;
+  }
+
   return (
-    <Animated.View style={[{ height: ROW_H, marginBottom: ITEM_H - ROW_H, marginHorizontal: 16 }, style]}>
-      <PetPhotoCard pet={pet} slideshow={slideshow} onPress={onPress} nameSize={21} />
-    </Animated.View>
+    <>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / cardW))}
+        // LTR strip (same trick as the tab pager) so photo order ↔ offset stay
+        // 1:1 when the app runs RTL; the dot row below is pinned to match.
+        style={[StyleSheet.absoluteFill, { direction: 'ltr' }]}
+      >
+        {photos.map((uri) => (
+          // Explicit height: the pages hold an absolutely-filled image, so
+          // stretching them is the container's job — don't leave it to chance.
+          <View key={uri} style={{ width: cardW, height: '100%' }}>
+            <PetImage uri={uri} species={pet.species} />
+          </View>
+        ))}
+      </ScrollView>
+
+      {/* Progress bars, one per photo — under the floating header, out of both
+          the status bar and the details' way. 52 = ScreenHeader's height
+          (4 + 34 + 14); it grows, these collide. */}
+      <View
+        style={{
+          position: 'absolute',
+          top: insets.top + 52,
+          left: 20,
+          right: 20,
+          flexDirection: 'row',
+          gap: 4,
+          direction: 'ltr',
+        }}
+      >
+        {photos.map((uri, i) => (
+          <View
+            key={uri}
+            style={{
+              flex: 1,
+              height: 3,
+              borderRadius: 2,
+              backgroundColor: i === index ? '#fff' : 'rgba(255,255,255,0.4)',
+            }}
+          />
+        ))}
+      </View>
+    </>
   );
 }
 
-function Chip({ children, onPress }: { children: React.ReactNode; onPress: () => void }) {
+function PetImage({ uri, species }: { uri?: string; species: string }) {
+  const source = uri ? { uri } : petPlaceholderImage[species];
+  if (!source) {
+    return (
+      <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+        <Paw size={56} color={colors.sand} />
+      </View>
+    );
+  }
   return (
-    <Pressable
-      onPress={onPress}
-      hitSlop={10}
+    <Image
+      source={source}
+      // recyclingKey: the reel pages are reused as the feed scrolls — without it
+      // a recycled view keeps showing the previous pet until the new decode lands.
+      recyclingKey={uri}
+      cachePolicy="memory-disk"
+      style={StyleSheet.absoluteFill}
+      contentFit="cover"
+      transition={FADE_MS}
+    />
+  );
+}
+
+function Chip({ label }: { label: string }) {
+  return (
+    <View
       style={{
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: colors.card,
+        backgroundColor: 'rgba(255,255,255,0.18)',
         borderWidth: 1,
-        borderColor: colors.borderAlt,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 4,
+        borderColor: 'rgba(255,255,255,0.28)',
+        borderRadius: radius.pill,
+        paddingVertical: 5,
+        paddingHorizontal: 11,
       }}
     >
-      {children}
-    </Pressable>
+      <Text style={{ fontFamily: fonts.sansMed, fontSize: 11.5, color: '#fff' }} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
   );
 }
 
-// Shared card face: photo (with optional slideshow), scrim, name/breed/meta.
-function PetPhotoCard({
-  pet,
-  slideshow,
-  onPress,
-  nameSize,
-}: {
-  pet: Pet;
-  slideshow: boolean;
-  onPress: () => void;
-  nameSize: number;
-}) {
-  // Gallery slideshow — same pattern as PetHeroPhoto, paused off-page.
-  const photos = pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
-  const [photoIndex, setPhotoIndex] = useState(0);
-  const pageActive = useContext(PageActiveContext);
-  useEffect(() => {
-    if (!pageActive || !slideshow || photos.length < 2) return;
-    const timer = setInterval(() => setPhotoIndex((i) => (i + 1) % photos.length), SLIDE_MS);
-    return () => clearInterval(timer);
-  }, [photos.length, pageActive, slideshow]);
-  const source = photos.length ? { uri: photos[photoIndex % photos.length] } : petPlaceholderImage[pet.species];
+// --- cards -----------------------------------------------------------------
 
-  const meta = [ageString(pet.birthdate), sexLabel(pet.sex)].filter(Boolean).join(' • ');
+function PetCardFace({ pet, onPress }: { pet: Pet; onPress: () => void }) {
+  const photos = petPhotos(pet);
+  const meta = [ageString(pet.birthdate), sexLabel(pet.sex), pet.weight_lbs ? `${pet.weight_lbs} lb` : null]
+    .filter(Boolean)
+    .join(' • ');
 
   return (
     <Pressable
       onPress={onPress}
       style={{ flex: 1, borderRadius: radius.xxl, overflow: 'hidden', backgroundColor: colors.cardAlt }}
     >
-      {source ? (
-        <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" transition={FADE_MS} />
-      ) : (
-        <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-          <Paw size={40} color={colors.sand} />
-        </View>
-      )}
+      <PetImage uri={photos[0]} species={pet.species} />
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.3)', 'rgba(0,0,0,0.7)']}
         locations={[0, 0.55, 1]}
@@ -233,7 +296,7 @@ function PetPhotoCard({
         pointerEvents="none"
       />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 14 }}>
-        <Text style={{ fontFamily: fonts.serif, fontSize: nameSize, color: '#fff' }} numberOfLines={1}>
+        <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: '#fff' }} numberOfLines={1}>
           {pet.name}
         </Text>
         {pet.breed ? (
@@ -252,4 +315,14 @@ function PetPhotoCard({
       </View>
     </Pressable>
   );
+}
+
+// photo_urls in order, legacy single photo_url as fallback.
+function petPhotos(pet: Pet): string[] {
+  return pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
+}
+
+function spayedLabel(pet: Pet): string | null {
+  if (!pet.spayed) return null;
+  return pet.sex === 'Male' ? t('petCard.neutered') : t('petCard.spayed');
 }

@@ -78,6 +78,7 @@ export const en = {
   'home.greetingAfternoon': 'Good afternoon',
   'home.greetingEvening': 'Good evening',
   'home.greetingFallbackName': 'there',
+  'home.helloName': 'Hello, {name}',
   'home.nameAndPet': '{name} & {pet}',
   'home.greetingSubtitle': "We're here for every step of your pet's wellness.",
   'home.addPetTitle': 'Add your pet',
@@ -130,6 +131,8 @@ export const en = {
   'petsTab.title': 'My Pets',
   'petsTab.addFirstTitle': 'Add your first pet',
   'petsTab.addFirstSubtitle': 'Breed, age, weight, allergies, and a photo.',
+  'petsTab.viewReels': 'Show one pet at a time',
+  'petsTab.viewCards': 'Show all pets as cards',
 
   // Vet — clients + schedule
   'vet.clientsTitle': 'Clients',
@@ -190,6 +193,7 @@ export const en = {
   'petCard.weightLabel': 'Weight',
   'petCard.weightLbs': '{weight} lbs',
   'petCard.allergiesLabel': 'Allergies',
+  'petCard.allergiesValue': 'Allergies: {list}',
   'petCard.none': 'None',
   'petCard.sexLabel': 'Sex',
   'petCard.lastVisitLabel': 'Last Visit',
@@ -202,6 +206,7 @@ export const en = {
   'ui.tabPets': 'My Pets',
   'ui.tabAppointments': 'Appointments',
   'ui.tabMessages': 'Messages',
+  'ui.tabBarExpand': 'Show tabs',
   'ui.tabSchedule': 'Schedule',
   'ui.tabClients': 'Clients',
 
