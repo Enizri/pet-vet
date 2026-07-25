@@ -14,16 +14,20 @@ export function AccountSettings({
   savingName,
   onSaveName,
   onSignOut,
+  autoEdit = false,
 }: {
   profileName: string;
   email?: string;
   savingName: boolean;
   onSaveName: (name: string) => Promise<boolean>;
   onSignOut: () => void;
+  // Open straight into the name editor ("update my details" entry points).
+  // Read once, at mount — remount with a fresh `key` to re-open it.
+  autoEdit?: boolean;
 }) {
   const { colors } = useTheme();
   useLang(); // ensure account labels refresh even if a parent skips re-render
-  const [editingName, setEditingName] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState<string | null>(autoEdit ? profileName : null);
 
   async function save() {
     if (editingName === null) return;

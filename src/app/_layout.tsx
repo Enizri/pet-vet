@@ -59,7 +59,11 @@ function RootNavigator() {
       <JsStack.Screen name="(auth)" />
       <JsStack.Screen name="(tabs)" />
       <JsStack.Screen name="(vet)" />
-      <JsStack.Screen name="pet/[id]" />
+      <JsStack.Screen name="pet/new" />
+      <JsStack.Screen name="pet/[id]/index" />
+      <JsStack.Screen name="pet/[id]/edit" />
+      <JsStack.Screen name="records/[petId]" />
+      <JsStack.Screen name="account/[panel]" />
       <JsStack.Screen name="book/vet" />
       <JsStack.Screen name="book/service" />
       <JsStack.Screen name="book/date" />

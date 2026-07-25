@@ -1,21 +1,13 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { PageActiveContext } from '@/lib/useLoad';
+import { usePageVisible } from '@/lib/useLoad';
 
 // Staggered entrance: the block fades in and slides up in `order` sequence.
 // Replays every time the screen takes focus — pager page becoming active
 // (PageActiveContext) or the navigator returning to this screen (isFocused,
 // so popping back cascades again). Opacity+transform only — no layout shift.
 export function Reveal({ order, children }: { order: number; children: ReactNode }) {
-  const [focused, setFocused] = useState(true);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
-  const active = useContext(PageActiveContext) && focused;
+  const active = usePageVisible();
   const v = useSharedValue(0);
   useEffect(() => {
     if (!active) {

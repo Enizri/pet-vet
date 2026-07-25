@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, RefreshControl, Text, View } from 'react-native';
+import { Alert, RefreshControl, View } from 'react-native';
+import { CatEmptyState } from '@/components/ui/CatEmptyState';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
@@ -13,7 +14,7 @@ import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { Bell, House, Phone, Stethoscope } from '@/lib/icons';
-import { colors, fonts } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 import { Reveal } from '@/components/ui/Reveal';
@@ -102,9 +103,9 @@ export default function Appointments() {
         </View>
         <View style={{ gap: 10, marginTop: 12 }}>
           {upcoming.length === 0 ? (
-            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
-              {t('appts.nothingBooked')}
-            </Text>
+            // Nothing booked is good news — the cat says so (it used to sit on
+            // the More tab's reminders, which is not where you look for this).
+            <CatEmptyState caption={t('appts.nothingBooked')} />
           ) : (
             upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => onCancel(a)} />)
           )}

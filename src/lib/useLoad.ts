@@ -7,6 +7,22 @@ import { errorMessage } from '@/lib/errors';
 // this screen". Defaults true so non-pager screens (vet, pet/*) are unaffected.
 export const PageActiveContext = createContext(true);
 
+// "The user is actually looking at this" — the pager page is the visible one AND
+// no stack screen has been pushed over it. PageActiveContext alone isn't enough:
+// `selected` doesn't change when a screen pushes, so a page-scoped effect (a
+// light StatusBar, an entrance animation) would keep running underneath it.
+export function usePageVisible(): boolean {
+  const active = useContext(PageActiveContext);
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+  return active && focused;
+}
+
 // The full-screen Loading view reports through this so the pager can hide the
 // tab bar while the visible page is still loading. Counter deltas, not a
 // boolean: pages overlap during transitions and last-write-wins would flicker.

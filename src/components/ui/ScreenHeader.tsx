@@ -1,6 +1,11 @@
 import { type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { I18nManager, Pressable, Text, View } from 'react-native';
+import { ChevronLeft, ChevronRight } from '@/lib/icons';
 import { fonts, useTheme } from '@/lib/theme';
+
+// RN flips `flexDirection: 'row'` under RTL, so a back arrow lands on the right
+// — flip the glyph with it, or it points forward.
+const Back = I18nManager.isRTL ? ChevronRight : ChevronLeft;
 
 // A 34px round outlined icon button (header actions: bell, plus, …).
 // `light` is the on-photo variant: white rim over a tinted disc, for headers
@@ -35,6 +40,43 @@ export function CircleButton({
     >
       {children}
     </Pressable>
+  );
+}
+
+// Header for pushed stack screens: back chevron, centered title, optional
+// subtitle under it. The stack's own animation + full-width back swipe (see
+// app/_layout.tsx) do the transition; this is just the visible way out.
+export function StackHeader({
+  title,
+  subtitle,
+  right,
+  onBack,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+  onBack: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 8 }}>
+      <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button">
+        <Back size={24} color={colors.ink} strokeWidth={1.8} />
+      </Pressable>
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }} numberOfLines={1}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 1 }} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {/* Fixed width both sides so the title stays optically centered whether or
+          not there's an action. */}
+      <View style={{ width: 24, alignItems: 'flex-end' }}>{right}</View>
+    </View>
   );
 }
 

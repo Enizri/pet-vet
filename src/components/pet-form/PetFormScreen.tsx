@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
 // ScrollView from gesture-handler (not react-native): the root stack's back
 // swipe uses gestureResponseDistance: full width, so its pan handler spans the
@@ -11,19 +11,19 @@ import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Loading } from '@/components/ui/Loading';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
+import { StackHeader } from '@/components/ui/ScreenHeader';
 import { PetPhotoPicker } from '@/components/pet-form/PetPhotoPicker';
 import { PillRow } from '@/components/pet-form/PillRow';
 import { usePetForm } from '@/hooks/usePetForm';
 import { t, useLang } from '@/lib/i18n';
 import { SEX_OPTIONS, SPECIES_OPTIONS } from '@/lib/petLabels';
-import { ChevronLeft } from '@/lib/icons';
 import { colors, fonts, radius } from '@/lib/theme';
 
-export default function PetForm() {
+// The add/edit form. Two routes render it: pet/new (create) and
+// pet/[id]/edit (update). The read-only profile lives at pet/[id].
+export function PetFormScreen({ id, isNew }: { id: string; isNew: boolean }) {
   useLang(); // stack screen — outside the tab pager's lang subscription
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const isNew = id === 'new';
   const {
     loading,
     saving,
@@ -44,30 +44,10 @@ export default function PetForm() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScreenBackground />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingHorizontal: 16,
-            paddingBottom: 8,
-          }}
-        >
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <ChevronLeft size={24} color={colors.ink} strokeWidth={1.8} />
-          </Pressable>
-          <Text
-            style={{
-              flex: 1,
-              textAlign: 'center',
-              fontFamily: fonts.serif,
-              fontSize: 20,
-              color: colors.ink,
-            }}
-          >
-            {isNew ? t('petDetail.newPetTitle') : form.name || t('petDetail.petFallback')}
-          </Text>
-          <View style={{ width: 24 }} />
-        </View>
+        <StackHeader
+          title={isNew ? t('petDetail.newPetTitle') : form.name || t('petDetail.petFallback')}
+          onBack={() => router.back()}
+        />
 
         {/* Android edge-to-edge never resizes the window, so 'padding' on both. */}
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">

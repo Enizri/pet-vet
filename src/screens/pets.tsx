@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
@@ -14,7 +14,7 @@ import { listPets } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { GalleryHorizontalEnd, LayoutGrid, Plus } from '@/lib/icons';
 import { colors } from '@/lib/theme';
-import { PageActiveContext, useLoad } from '@/lib/useLoad';
+import { usePageVisible, useLoad } from '@/lib/useLoad';
 
 export default function Pets() {
   const router = useRouter();
@@ -22,7 +22,10 @@ export default function Pets() {
   const [deckMode, setDeckMode] = useState<PetDeckMode>('reels');
   const reels = deckMode === 'reels';
   const insets = useSafeAreaInsets();
-  const pageActive = useContext(PageActiveContext);
+  // Not just "this is the visible page" — also "nothing is pushed over it".
+  // Opening a pet profile must drop the light status bar, or its dark glyphs
+  // never come back on that screen's light background.
+  const pageVisible = usePageVisible();
 
   if (loading && !pets) return <Loading />;
   if (error && !pets) return <ErrorView message={error} onRetry={reload} />;
@@ -70,7 +73,7 @@ export default function Pets() {
         {/* Photos run under the status bar — its default dark glyphs vanish on
             them. Only while this page is the focused one: the pager keeps every
             tab mounted, and the last StatusBar mounted wins app-wide. */}
-        {pageActive ? <StatusBar style="light" /> : null}
+        {pageVisible ? <StatusBar style="light" /> : null}
         <PetDeck pets={pets} mode="reels" />
 
         {/* Header rides over the photo — scrim first so white controls hold up

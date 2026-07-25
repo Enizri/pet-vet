@@ -33,13 +33,34 @@ const mockDb: {
 
 jest.mock('@/lib/supabase', () => {
   // Minimal chainable PostgREST stub: every filter/order call returns the
-  // builder; awaiting it yields an empty list; maybeSingle yields the profile
-  // row with whatever role the fixture currently holds.
-  const builder = () => {
+  // builder; awaiting it yields an empty list; maybeSingle yields either the
+  // profile row or the pet row, depending on which table was asked for.
+  const builder = (table?: string) => {
     const b: any = {
       maybeSingle: () =>
         Promise.resolve({
-          data: mockDb.session ? { id: mockDb.session.user.id, full_name: 'Test User', role: mockDb.role } : null,
+          data:
+            table === 'pets'
+              ? {
+                  id: 'p1',
+                  owner_id: 'client-1',
+                  name: 'Rex',
+                  species: 'Dog',
+                  breed: 'Beagle',
+                  sex: 'Male',
+                  spayed: true,
+                  birthdate: null,
+                  weight_lbs: 24,
+                  allergies: [],
+                  medical_notes: null,
+                  photo_url: null,
+                  photo_urls: [],
+                  is_primary: true,
+                  created_at: new Date().toISOString(),
+                }
+              : mockDb.session
+                ? { id: mockDb.session.user.id, full_name: 'Test User', role: mockDb.role }
+                : null,
           error: null,
         }),
       then: (resolve: any, reject: any) => Promise.resolve({ data: [], error: null }).then(resolve, reject),
@@ -54,7 +75,7 @@ jest.mock('@/lib/supabase', () => {
         getSession: () => Promise.resolve({ data: { session: mockDb.session } }),
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe: jest.fn() } } }),
       },
-      from: () => builder(),
+      from: (table: string) => builder(table),
       rpc: (...args: unknown[]) => mockDb.rpc(...args),
       channel: jest.fn(() => ({ on: jest.fn().mockReturnThis(), subscribe: jest.fn() })),
       removeChannel: jest.fn(),
@@ -121,6 +142,134 @@ describe('booking wizard', () => {
 
     fireEvent.press(result.getByText('In-Clinic Visit'));
     await waitFor(() => expect(result.getPathname()).toBe('/book/vet'));
+  }, 15000);
+});
+
+describe('pet profile', () => {
+  // Pressing a pet used to drop straight into the edit form. The route tree is
+  // now pet/new (create) + pet/[id] (read-only profile) + pet/[id]/edit (form),
+  // and `new` has to keep beating the dynamic segment.
+  it('opens the read-only profile, not the edit form', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
+
+    await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+    // The details grid — the point of the screen. Also catches a field rename
+    // silently blanking a cell (Pet.medical_notes, not .notes).
+    expect(result.getByText('24 lbs')).toBeTruthy();
+    expect(result.getByText('Beagle')).toBeTruthy();
+    // The pet's own medical file, same rows as the More menu.
+    expect(result.getByText('Care timeline')).toBeTruthy();
+    // Form-only controls must not be here.
+    expect(result.queryByText('SAVE CHANGES')).toBeNull();
+  }, 15000);
+
+  it('reaches the edit form from the profile pencil', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
+    await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+
+    fireEvent.press(result.getByLabelText('Edit pet details'));
+
+    await waitFor(() => expect(result.getPathname()).toBe('/pet/p1/edit'));
+    expect(result.getByText('SAVE CHANGES')).toBeTruthy();
+  }, 15000);
+
+  it('opens and closes the quick-action stack', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
+    await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+
+    // The action rows stay mounted (they animate in), so the scrim is the thing
+    // that only exists while open — assert on it, not on the rows.
+    expect(result.queryByTestId('fab-scrim')).toBeNull();
+
+    // A closed row is out of the a11y tree (hence includeHiddenElements) AND
+    // disabled, so reaching it anyway still fires nothing. pointerEvents on the
+    // wrapper alone would not give either guarantee.
+    fireEvent.press(result.getByText('Edit details', { includeHiddenElements: true }));
+    expect(result.getPathname()).toBe('/pet/p1');
+
+    // One button throughout — it morphs width rather than swapping forms.
+    fireEvent.press(result.getByTestId('fab-button'));
+    expect(result.getByTestId('fab-scrim')).toBeTruthy();
+
+    // Tapping the scrim closes without running anything.
+    fireEvent.press(result.getByTestId('fab-scrim'));
+    await waitFor(() => expect(result.queryByTestId('fab-scrim')).toBeNull());
+    expect(result.getPathname()).toBe('/pet/p1');
+  }, 15000);
+
+  it('runs a pet operation from the quick-action stack', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
+    await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+
+    fireEvent.press(result.getByTestId('fab-button'));
+    fireEvent.press(result.getByText('Edit details'));
+
+    await waitFor(() => expect(result.getPathname()).toBe('/pet/p1/edit'));
+    // Picking an action also closes the stack.
+    expect(result.queryByTestId('fab-scrim')).toBeNull();
+  }, 15000);
+
+  it('returns to the tabs rather than stacking one on the profile', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
+    await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+
+    fireEvent.press(result.getByTestId('fab-button'));
+    fireEvent.press(result.getByText('Book a visit'));
+
+    await waitFor(() => expect(result.getPathname()).toBe('/appointments'));
+    // The profile must be gone, not parked under a second tabs instance.
+    expect(result.queryByText('Care timeline')).toBeNull();
+  }, 15000);
+
+  it('keeps /pet/new on the create form', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/pet/new' });
+
+    await waitFor(() => expect(result.getByText('ADD PET')).toBeTruthy());
+  }, 15000);
+});
+
+describe('pet medical records', () => {
+  // records/[petId] is deliberately not a second `[id]` route — that would
+  // collide with pet/[id] in the typed-route union. These assert the route
+  // resolves and that `section` survives the push (an unread section would
+  // silently fall back to the timeline, so only a real render catches it).
+  it('opens the visits section for a pet', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/records/p1?section=visits' });
+
+    await waitFor(() => expect(result.getByText('Visits')).toBeTruthy());
+    // Empty appointment list from the stub → the visits empty state, not the timeline's.
+    expect(result.getByText('No visits for this pet yet.')).toBeTruthy();
+  }, 15000);
+
+  it('defaults to the care timeline when no section is given', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+
+    const result = renderRouter('src/app', { initialUrl: '/records/p1' });
+
+    await waitFor(() => expect(result.getAllByText('Care timeline').length).toBeGreaterThan(0));
+    expect(result.getByText('No care history yet.')).toBeTruthy();
   }, 15000);
 });
 
