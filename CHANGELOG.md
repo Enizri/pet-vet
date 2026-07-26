@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0](https://github.com/Enizri/pet-vet/compare/v0.8.0...v0.9.0) (2026-07-26)
+
+
+### Features
+
+* **client:** full-screen pet reels and a collapsing tab dial ([dc379bf](https://github.com/Enizri/pet-vet/commit/dc379bfff54808d2c04a713bfe98b21d2fa47a93))
+* **client:** pet profile, palette and home rework ([5653332](https://github.com/Enizri/pet-vet/commit/565333261df8c8f1414bd7c9b4aa12ca1ab5b796))
+* **client:** pet profiles, a medical-file menu, and quick actions ([9220aa9](https://github.com/Enizri/pet-vet/commit/9220aa9f49af1594ec87b2720cdd7b38a37545fa))
+* **ui:** pet deck browser, tab bar and button restyle ([33aef96](https://github.com/Enizri/pet-vet/commit/33aef9631f4933a300b85fd860d239dcd510633f))
+
 ## [0.8.0](https://github.com/Enizri/pet-vet/compare/v0.7.0...v0.8.0) (2026-07-23)
 
 
