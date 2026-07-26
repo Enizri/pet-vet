@@ -3,23 +3,14 @@ import { Pressable, Text, View } from 'react-native';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
 import { t } from '@/lib/i18n';
-import { CalendarPlus, FileText, Phone } from '@/lib/icons';
+import { FileText, Phone } from '@/lib/icons';
 import { colors, fonts } from '@/lib/theme';
 
-export function QuickActions({
-  onBook,
-  onCall,
-  onRecords,
-}: {
-  onBook: () => void;
-  onCall: () => void;
-  onRecords: () => void;
-}) {
+// Booking is not here: the black pill in HomeGreeting is the booking control,
+// and two of them a thumb apart is one too many.
+export function QuickActions({ onCall, onRecords }: { onCall: () => void; onRecords: () => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 11, marginTop: 14 }}>
-      <QuickAction label={t('home.quickBook')} onPress={onBook}>
-        <CalendarPlus size={18} color={colors.gold} strokeWidth={1.6} />
-      </QuickAction>
       <QuickAction label={t('home.quickCall')} onPress={onCall}>
         <Phone size={18} color={colors.gold} strokeWidth={1.6} />
       </QuickAction>

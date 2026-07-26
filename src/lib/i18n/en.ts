@@ -16,13 +16,50 @@ export const en = {
 
   // More (pet owner)
   'more.title': 'More',
-  'more.tab.reminders': 'Reminders',
-  'more.tab.recent': 'Recent',
-  'more.tab.plans': 'Treatment Plans',
-  'more.recentVisits': 'Recent Visits',
-  'more.noVisits': 'No past visits yet.',
-  'more.plansTitle': 'Treatment plans',
-  'more.plansSoon': "Coming soon — your vet's care plans will live here.",
+  'more.soon': 'Soon',
+  'more.tileAccess': 'Family access',
+  'more.tileSettings': 'Account settings',
+  'more.tileDetails': 'Update my details',
+  'more.accessTitle': 'Family access',
+  'more.accessSoon': 'Coming soon — invite family members and choose what each of them can see and do.',
+  'more.medicalFile': 'Medical file',
+
+  // Medical file sections (More → records)
+  'records.timeline': 'Care timeline',
+  'records.visits': 'Visits',
+  'records.vaccines': 'Vaccinations',
+  'records.tests': 'Test results',
+  'records.documents': 'Documents',
+  'records.authorizations': 'Authorizations',
+  // Pet profile (pet/[id])
+  'petProfile.edit': 'Edit pet details',
+  'petProfile.notFound': "We couldn't find that pet.",
+  'petProfile.ageLabel': 'Age',
+  'petProfile.quickActions': 'Quick actions',
+  'petProfile.actionBook': 'Book a visit',
+  'petProfile.actionMessage': 'Message the care team',
+  'petProfile.actionCall': 'Call the clinic',
+  'petProfile.actionEdit': 'Edit details',
+
+  'records.noPets': 'Add a pet to start their medical file.',
+  'records.noVisits': 'No visits for this pet yet.',
+  // Visit history tabs. "Didn't happen" covers both a no-show and a booking the
+  // owner cancelled — neither counts as a visit.
+  'records.attended': 'Attended',
+  'records.notAttended': "Didn't happen",
+  'records.noAttended': 'No completed visits yet.',
+  'records.noMissed': 'Nothing missed or cancelled.',
+  // Row detail lines. No plural machinery in this i18n, so singular gets its
+  // own key rather than reading "1 entries".
+  'records.timelineSub': '{count} entries • last {date}',
+  'records.timelineNone': 'Nothing recorded yet',
+  'records.visitsNext': 'Next: {when}',
+  'records.visitsOne': '1 past visit',
+  'records.visitsMany': '{count} past visits',
+  'records.visitsNone': 'No visits yet',
+  'records.vaccinesOne': '1 vaccination on file',
+  'records.vaccinesMany': '{count} vaccinations on file',
+  'records.vaccinesNone': 'None on file yet',
 
   // Account (vet + shared AccountSettings)
   'account.title': 'Account',
@@ -78,6 +115,7 @@ export const en = {
   'home.greetingAfternoon': 'Good afternoon',
   'home.greetingEvening': 'Good evening',
   'home.greetingFallbackName': 'there',
+  'home.helloName': 'Hello, {name}',
   'home.nameAndPet': '{name} & {pet}',
   'home.greetingSubtitle': "We're here for every step of your pet's wellness.",
   'home.addPetTitle': 'Add your pet',
@@ -85,7 +123,6 @@ export const en = {
   'home.callTitle': 'Emergency Call',
   'home.callBody': 'The emergency line is coming soon. For now, message your care team.',
   'home.viewProfile': 'VIEW PROFILE',
-  'home.quickBook': 'Book\nAppointment',
   'home.quickCall': 'Emergency\nCall',
   'home.quickRecords': 'Health\nRecords',
   'home.upcoming': 'Upcoming',
@@ -93,6 +130,8 @@ export const en = {
   'home.scheduled': 'Scheduled',
   'home.noUpcoming': 'No upcoming visits. Book one below.',
   'home.bookVisit': 'Book a visit',
+  'home.choosePet': 'Which pet is this for?',
+  'home.bookForPet': 'Book a visit for {name}',
   'home.careSummary': 'Care Summary',
   'home.vaccinesCurrent': 'Current',
   'home.labelVaccines': 'Vaccines',
@@ -130,6 +169,8 @@ export const en = {
   'petsTab.title': 'My Pets',
   'petsTab.addFirstTitle': 'Add your first pet',
   'petsTab.addFirstSubtitle': 'Breed, age, weight, allergies, and a photo.',
+  'petsTab.viewReels': 'Show one pet at a time',
+  'petsTab.viewCards': 'Show all pets as cards',
 
   // Vet — clients + schedule
   'vet.clientsTitle': 'Clients',
@@ -178,6 +219,8 @@ export const en = {
 
   // Appointment UI (components/appointments)
   'apptUi.completed': 'Completed',
+  'apptUi.missed': 'Missed',
+  'apptUi.cancelled': 'Cancelled',
   'apptUi.noVets': "No vets are available yet. Please get in touch and we'll set up your care team.",
   'apptUi.veterinarian': 'Veterinarian',
 
@@ -190,6 +233,7 @@ export const en = {
   'petCard.weightLabel': 'Weight',
   'petCard.weightLbs': '{weight} lbs',
   'petCard.allergiesLabel': 'Allergies',
+  'petCard.allergiesValue': 'Allergies: {list}',
   'petCard.none': 'None',
   'petCard.sexLabel': 'Sex',
   'petCard.lastVisitLabel': 'Last Visit',
@@ -202,6 +246,9 @@ export const en = {
   'ui.tabPets': 'My Pets',
   'ui.tabAppointments': 'Appointments',
   'ui.tabMessages': 'Messages',
+  'ui.back': 'Back',
+  'ui.closeQuickActions': 'Close quick actions',
+  'ui.tabBarExpand': 'Show tabs',
   'ui.tabSchedule': 'Schedule',
   'ui.tabClients': 'Clients',
 

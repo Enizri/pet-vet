@@ -2,44 +2,50 @@
 import { createContext, useContext } from 'react';
 import { I18nManager } from 'react-native';
 
-// CLIENT palette: dusty coral over gray-plum on warm-gray glass surfaces.
+// CLIENT palette: Airbnb. White page, white cards separated by hairlines rather
+// than tone, near-black ink, gray secondary surfaces, Rausch pink as the one
+// accent. Sampled off Airbnb iOS screens (page #FFFFFF, secondary #F7F7F7,
+// hairline #EBEBEB/#DDDDDD, Reserve button #E61E4D→#FF385C).
 // Key names kept from the original cream/forest design (forest = primary,
 // gold = accent) so the ~260 existing references don't churn; the vet side
 // keeps the old values via vetTheme below.
-// Neutral iOS-style light surfaces (systemGroupedBackground grays + white cards)
-// with the coral/peach accents kept — clean/professional, not warm/luxury.
 export const colors = {
-  bg: '#F2F2F7', // app background (iOS grouped gray)
-  card: '#FFFFFF', // card surface (white)
-  cardAlt: '#E9E9EF', // icon chip background (neutral fill)
-  field: '#F2F2F7', // inset field
+  bg: '#FFFFFF', // app background
+  card: '#FFFFFF', // card surface — separated by hairline + shadow, not tone
+  cardAlt: '#F7F7F7', // icon chip background
+  field: '#F7F7F7', // inset field
 
-  promoBg: '#ECECF1', // callout card (light neutral)
-  promoInk: '#55555A', // text on the promo card
+  promoBg: '#F7F7F7', // callout card
+  promoInk: '#5E5E5E', // text on the promo card
 
-  forest: '#0A84FF', // primary: Apple system blue (nav + primary CTAs)
-  ink: '#1C1C1E', // headings / dark text (iOS label near-black)
+  forest: '#222222', // primary: near-black (nav + selected chips)
+  cta: '#222222', // bar button fill
+  ink: '#222222', // headings / dark text
   cream: '#FFFFFF', // text on primary
 
-  gold: '#5E5CE6', // accent: Apple indigo
-  goldDeep: '#4B49C8',
-  tan: '#8DA8E8',
-  sand: '#C4D5F2',
+  // Icon strokes and eyebrow labels inside cards. Airbnb draws these
+  // near-black and keeps Rausch for the few brand moments (below), so this slot
+  // is neutral even though the key is called gold.
+  gold: '#222222',
+  goldDeep: '#717171',
+  accent: '#FF385C', // Rausch — the focused tab, and nothing else so far
+  tan: '#B0B0B0',
+  sand: '#DDDDDD',
 
-  border: '#E3E3E8',
-  borderAlt: '#DEDEE3',
-  borderSoft: '#D2D2D9',
+  border: '#EBEBEB',
+  borderAlt: '#E4E4E4',
+  borderSoft: '#DDDDDD',
 
-  muted: '#8A8A8E', // iOS secondary label gray
-  muted2: '#9C9CA2',
-  placeholder: '#B4B4BA',
+  muted: '#717171', // secondary label
+  muted2: '#8A8A8A',
+  placeholder: '#B0B0B0',
 
-  pillScheduledBg: '#E4F0FF',
-  pillScheduledFg: '#0A6DD8',
-  pillDoneBg: '#EAEAF0',
-  pillDoneFg: '#5C5C64',
+  pillScheduledBg: '#F7F7F7',
+  pillScheduledFg: '#222222',
+  pillDoneBg: '#F2F2F2',
+  pillDoneFg: '#5E5E5E',
 
-  danger: '#FF3B30', // Apple system red
+  danger: '#C13515', // Airbnb's error red
 } as const;
 
 // Loaded by useFonts in the root layout (see _layout.tsx).
@@ -90,22 +96,26 @@ export const radius = {
 
 // Shared washes — auth + client tabs. Keep stops in sync with AuthScreenLayout.
 export const gradients = {
-  wash: [colors.bg, colors.promoBg, colors.borderSoft] as const,
+  // Flat: the client page is one tone, colors.bg, top to bottom. It used to
+  // darken into promoBg and borderSoft down the screen, which meant the page was
+  // only ever the background colour at its very top edge. Kept as three stops so
+  // the vet wash (which does graduate) shares one shape.
+  wash: [colors.bg, colors.bg, colors.bg] as const,
   washLocations: [0, 0.55, 1] as const,
-  // Soft gray dawn fog at the top of auth screens.
-  skyFog: ['#E9DED9', '#F2ECE9', 'rgba(247,243,242,0)'] as const,
+  // Pale gray fog at the top of auth screens.
+  skyFog: ['#F2F2F2', '#FAFAFA', 'rgba(255,255,255,0)'] as const,
   skyFogLocations: [0, 0.5, 1] as const,
-  // Editorial photo hero: transparent → soft plum-dark for title legibility.
-  scrim: ['transparent', 'rgba(42,30,38,0.55)'] as const,
+  // Editorial photo hero: transparent → black for title legibility.
+  scrim: ['transparent', 'rgba(0,0,0,0.55)'] as const,
   scrimLocations: [0.35, 1] as const,
 } as const;
 
 // Frosted cards over the wash. GlassView uses tint/border on iOS 26+;
 // fallbackBg covers Android / older iOS where liquid glass is unavailable.
 export const glass = {
-  tint: 'rgba(250,251,255,0.6)',
-  border: 'rgba(255,255,255,0.6)',
-  fallbackBg: 'rgba(255,255,255,0.7)',
+  tint: 'rgba(255,255,255,0.72)',
+  border: 'rgba(0,0,0,0.06)',
+  fallbackBg: 'rgba(255,255,255,0.9)',
 } as const;
 
 // 4pt spacing scale
@@ -133,8 +143,6 @@ export type Theme = {
   colors: ThemeColors;
   gradients: ThemeGradients;
   glass: ThemeGlass;
-  // Coral→peach fill for primary CTAs. Absent on vetTheme → flat colors.forest.
-  ctaGradient?: readonly [string, string];
   // Ambient corner glows in ScreenBackground. Off for the flat iOS client look;
   // undefined (vet) keeps them.
   ambientGlow?: boolean;
@@ -150,11 +158,13 @@ const vetColors: ThemeColors = {
   promoInk: '#5E5645',
 
   forest: '#2F3A2A',
+  cta: '#2F3A2A',
   ink: '#2B2D26',
   cream: '#F1ECDE',
 
   gold: '#A98F5F',
   goldDeep: '#9A7C4A',
+  accent: '#A98F5F',
   tan: '#B79A66',
   sand: '#CBB78C',
 
@@ -193,7 +203,6 @@ export const clientTheme: Theme = {
   colors,
   gradients,
   glass,
-  ctaGradient: ['#0A84FF', '#4AA3FF'],
   ambientGlow: false,
 };
 export const vetTheme: Theme = { colors: vetColors, gradients: vetGradients, glass: vetGlass };

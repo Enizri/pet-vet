@@ -1,7 +1,11 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { fonts, radius, useTheme } from '@/lib/theme';
 
+// The bar button: one flat near-black pill, edge to edge under the content it
+// commits. Measured off Ten Percent Happier's CTA bar — #1F1F1F fill, no rim
+// and no gradient, corner radius at half its ~48pt height, white sentence-case
+// label. The old 2.5D bottom lip and drop shadow are gone with it: that bar
+// reads as printed on the page, not raised off it.
 export function Button({
   label,
   onPress,
@@ -17,55 +21,43 @@ export function Button({
   variant?: 'primary' | 'secondary';
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors, ctaGradient } = useTheme();
+  const { colors } = useTheme();
   const primary = variant === 'primary';
   const isOff = disabled || loading;
+
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={isOff}
-      style={({ pressed }) => [
-        {
-          backgroundColor: primary ? colors.forest : colors.card,
-          borderColor: colors.border,
-          borderWidth: primary ? 0 : 1,
-          borderRadius: radius.lg,
-          paddingVertical: 16,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: isOff ? 0.55 : 1,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
-          shadowColor: colors.forest,
-          shadowOpacity: primary ? 0.25 : 0,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 10 },
-        },
-        style,
-      ]}
-    >
-      {primary && ctaGradient ? (
-        <LinearGradient
-          colors={[...ctaGradient]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          // Rounded on the gradient (not overflow:hidden on the Pressable) so
-          // the iOS layer shadow survives.
-          style={[StyleSheet.absoluteFill, { borderRadius: radius.lg }]}
-        />
-      ) : null}
-      {loading ? (
-        <ActivityIndicator color={primary ? colors.cream : colors.forest} />
-      ) : (
-        <Text
+    <Pressable onPress={onPress} disabled={isOff} style={style}>
+      {({ pressed }) => (
+        <View
           style={{
-            fontFamily: fonts.sansBold,
-            fontSize: 12,
-            letterSpacing: 1.4,
-            color: primary ? colors.cream : colors.ink,
+            // Clamped to half the height by RN — the pill is the shape, the
+            // number only has to be bigger than that.
+            borderRadius: radius.pill,
+            paddingVertical: 14,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: primary ? colors.cta : colors.card,
+            borderWidth: primary ? 0 : 1,
+            borderColor: colors.border,
+            // Flat fill, so the press has to read as a dim.
+            opacity: isOff ? 0.55 : pressed ? 0.86 : 1,
           }}
         >
-          {label.toUpperCase()}
-        </Text>
+          {loading ? (
+            <ActivityIndicator color={primary ? colors.cream : colors.ink} />
+          ) : (
+            <Text
+              style={{
+                fontFamily: fonts.sansBold,
+                fontSize: 15,
+                letterSpacing: 0.2,
+                color: primary ? colors.cream : colors.ink,
+              }}
+            >
+              {label}
+            </Text>
+          )}
+        </View>
       )}
     </Pressable>
   );

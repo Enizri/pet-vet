@@ -10,7 +10,9 @@ import { useLoad } from '@/lib/useLoad';
 
 // Wizard step 2: pick the veterinarian for the chosen visit type.
 export default function BookVet() {
-  const { visitType } = useLocalSearchParams<{ visitType: string }>();
+  // petId is set when the booking started from home's pet picker; it rides
+  // through to the last step, which books for that pet instead of the primary.
+  const { visitType, petId } = useLocalSearchParams<{ visitType: string; petId?: string }>();
   const { user } = useAuth();
   const { data, loading, error, reload } = useLoad<{ vets: VetOption[]; boundVetId: string | null }>(async () => {
     const [vets, profile] = await Promise.all([listVets(), user ? getProfile(user.id) : Promise.resolve(null)]);
@@ -36,7 +38,7 @@ export default function BookVet() {
         onSelect={(i) =>
           router.push({
             pathname: '/book/service',
-            params: { visitType, vetId: vets[i].id, vetName: vets[i].full_name ?? '' },
+            params: { visitType, petId, vetId: vets[i].id, vetName: vets[i].full_name ?? '' },
           })
         }
       />

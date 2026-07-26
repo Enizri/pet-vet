@@ -17,7 +17,7 @@ export function Loading() {
   }, [active, report]);
   return (
     <LinearGradient
-      colors={['#3a3a3f', '#232327', '#161618']}
+      colors={['#3A3A3A', '#242424', '#161616']}
       locations={[0, 0.55, 1]}
       style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
     >

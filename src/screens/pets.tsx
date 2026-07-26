@@ -1,96 +1,113 @@
-import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { Pressable, RefreshControl, Text, View } from 'react-native';
-import { GlassCard } from '@/components/ui/GlassCard';
+import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
+import { RefreshControl, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
-import { CareTimeline } from '@/components/pets/CareTimeline';
 import { EmptyPetState } from '@/components/pets/EmptyPetState';
-import { PrimaryPetCard } from '@/components/pets/PrimaryPetCard';
-import { listCareEvents, listPets } from '@/lib/api';
+import { PetDeck, type PetDeckMode } from '@/components/pets/PetDeck';
+import { listPets } from '@/lib/api';
 import { t } from '@/lib/i18n';
-import { ChevronRight, Paw, Plus } from '@/lib/icons';
-import { colors, fonts } from '@/lib/theme';
-import type { CareEvent, Pet } from '@/lib/types';
-import { useLoad } from '@/lib/useLoad';
-
-type PetsData = { pets: Pet[]; primary: Pet | null; events: CareEvent[] };
+import { GalleryHorizontalEnd, LayoutGrid, Plus } from '@/lib/icons';
+import { colors } from '@/lib/theme';
+import { usePageVisible, useLoad } from '@/lib/useLoad';
 
 export default function Pets() {
   const router = useRouter();
-  const { data, loading, refreshing, error, reload, refresh } = useLoad<PetsData>(async () => {
-    const pets = await listPets();
-    const primary = pets[0] ?? null;
-    const events = primary ? await listCareEvents(primary.id) : [];
-    return { pets, primary, events };
-  });
+  const { data: pets, loading, refreshing, error, reload, refresh } = useLoad(() => listPets());
+  const [deckMode, setDeckMode] = useState<PetDeckMode>('reels');
+  const reels = deckMode === 'reels';
+  const insets = useSafeAreaInsets();
+  // Not just "this is the visible page" — also "nothing is pushed over it".
+  // Opening a pet profile must drop the light status bar, or its dark glyphs
+  // never come back on that screen's light background.
+  const pageVisible = usePageVisible();
 
-  if (loading && !data) return <Loading />;
-  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
+  // Title, then the full-bleed pet card the deck opens on.
+  if (loading && !pets) return <SkeletonScreen shapes={[40, 460]} />;
+  if (error && !pets) return <ErrorView message={error} onRetry={reload} />;
 
-  const pets = data?.pets ?? [];
-  const primary = data?.primary ?? null;
-  const events = data?.events ?? [];
-  const lastVisit = events[0]?.occurred_at ?? null;
+  // Reels puts the header on top of a photo — swap the whole set to the light
+  // treatment rather than hoping gold-on-photo happens to read.
+  const tint = reels ? '#fff' : colors.gold;
+  const header = (
+    <ScreenHeader
+      title={t('petsTab.title')}
+      light={reels}
+      // Toggle shows the mode it switches *to*. Hidden with one pet: a feed
+      // of one and a list of one look the same.
+      left={
+        (pets?.length ?? 0) > 1 ? (
+          <CircleButton
+            light={reels}
+            onPress={() => setDeckMode(reels ? 'cards' : 'reels')}
+            accessibilityLabel={t(reels ? 'petsTab.viewCards' : 'petsTab.viewReels')}
+          >
+            {reels ? (
+              <LayoutGrid size={16} color={tint} strokeWidth={1.8} />
+            ) : (
+              <GalleryHorizontalEnd size={16} color={tint} strokeWidth={1.8} />
+            )}
+          </CircleButton>
+        ) : null
+      }
+      right={
+        <CircleButton light={reels} onPress={() => router.push('/pet/new')}>
+          <Plus size={17} color={tint} strokeWidth={1.8} />
+        </CircleButton>
+      }
+    />
+  );
+
+  // Reels is full-bleed: photos run under the status bar and behind the dial,
+  // with the header floating on top. It also lays itself out from a measured
+  // page height, so it must NOT sit inside Screen's ScrollView — pages sized off
+  // the measurement grow the scroll content, which regrows the container, which
+  // remeasures, and the card shakes until the feed stops scrolling.
+  if (reels && pets?.length) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.ink }}>
+        {/* Photos run under the status bar — its default dark glyphs vanish on
+            them. Only while this page is the focused one: the pager keeps every
+            tab mounted, and the last StatusBar mounted wins app-wide. */}
+        {pageVisible ? <StatusBar style="light" /> : null}
+        <PetDeck pets={pets} mode="reels" />
+
+        {/* Header rides over the photo — scrim first so white controls hold up
+            against a bright one. Non-blocking except on the buttons themselves. */}
+        <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+          <LinearGradient
+            colors={['rgba(0,0,0,0.5)', 'transparent']}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 74 }}
+            pointerEvents="none"
+          />
+          <SafeAreaView edges={['top']} style={{ paddingHorizontal: 20 }}>
+            {header}
+          </SafeAreaView>
+        </View>
+      </View>
+    );
+  }
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
-      <ScreenHeader
-        title={t('petsTab.title')}
-        right={
-          <CircleButton onPress={() => router.push('/pet/new')}>
-            <Plus size={17} color={colors.gold} strokeWidth={1.8} />
-          </CircleButton>
-        }
-      />
+    <Screen
+      stagger={false}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
+    >
+      {header}
 
-      {!primary ? (
+      {!pets?.length ? (
         <EmptyPetState
           title={t('petsTab.addFirstTitle')}
           subtitle={t('petsTab.addFirstSubtitle')}
           onPress={() => router.push('/pet/new')}
         />
       ) : (
-        <>
-          <PrimaryPetCard pet={primary} lastVisit={lastVisit} onViewProfile={() => router.push(`/pet/${primary.id}`)} />
-
-          {/* secondary pets */}
-          {pets.slice(1).map((p) => (
-            <Pressable key={p.id} onPress={() => router.push(`/pet/${p.id}`)} style={{ marginTop: 12 }}>
-              <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13 }}>
-                {p.photo_url ? (
-                  <Image
-                    source={{ uri: p.photo_url }}
-                    style={{ width: 54, height: 54, borderRadius: 27 }}
-                    contentFit="cover"
-                  />
-                ) : (
-                  <View
-                    style={{
-                      width: 54,
-                      height: 54,
-                      borderRadius: 27,
-                      backgroundColor: colors.cardAlt,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Paw size={22} color={colors.sand} />
-                  </View>
-                )}
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.ink }}>{p.name}</Text>
-                  <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted }}>{p.breed}</Text>
-                </View>
-                <ChevronRight size={17} color={colors.muted2} strokeWidth={1.9} />
-              </GlassCard>
-            </Pressable>
-          ))}
-
-          <CareTimeline events={events} />
-        </>
+        <PetDeck pets={pets} mode="cards" />
       )}
     </Screen>
   );

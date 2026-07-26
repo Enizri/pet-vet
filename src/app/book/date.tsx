@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Loading } from '@/components/ui/Loading';
-import { getBookedSlots, getPrimaryPet } from '@/lib/api';
+import { getBookedSlots, getPet, getPrimaryPet } from '@/lib/api';
 import { CTA_LABEL, isSlotPast, nextDays, slotDate, TIMES } from '@/lib/booking';
 import { t } from '@/lib/i18n';
 import { asVisitType, SERVICES } from '@/lib/services';
@@ -27,6 +27,7 @@ export default function BookDate() {
     vetId: string;
     vetName: string;
     serviceIdx: string;
+    petId?: string;
   }>();
   const visitType = asVisitType(params.visitType);
   const vetId = params.vetId ?? '';
@@ -43,7 +44,8 @@ export default function BookDate() {
     // Best-effort hint: a failed fetch just leaves nothing extra grayed out —
     // the DB unique index is the real double-book guard.
     const [pet, taken] = await Promise.all([
-      getPrimaryPet(),
+      // The pet home's picker chose, if the booking started there.
+      params.petId ? getPet(params.petId) : getPrimaryPet(),
       getBookedSlots(vetId, days[0], to).catch(() => new Set<number>()),
     ]);
     return { pet, taken };
@@ -65,12 +67,12 @@ export default function BookDate() {
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const allGone = TIMES.every((slot) => isSlotPast(day, slot) || taken.has(slotDate(day, slot).getTime()));
+  // Which pet this is for, when it isn't simply the primary one.
+  const withVet = t('home.withVet', { name: vetName || t('apptUi.veterinarian') });
+  const subtitle = params.petId && data?.pet ? `${data.pet.name} • ${withVet}` : withVet;
 
   return (
-    <BookScreen
-      title={t('appts.selectDateTime')}
-      subtitle={t('home.withVet', { name: vetName || t('apptUi.veterinarian') })}
-    >
+    <BookScreen title={t('appts.selectDateTime')} subtitle={subtitle}>
       <Reveal order={0}>
         <DayPicker days={days} selectedIdx={dayIdx} onSelect={setDayIdx} />
       </Reveal>

@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
-import { isApptDone } from '@/lib/booking';
+import { missedAppointments } from '@/lib/booking';
 import { formatApptDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { House, Phone } from '@/lib/icons';
@@ -16,7 +16,12 @@ import type { Appointment } from '@/lib/types';
 export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress?: () => void; caption?: string }) {
   const { colors } = useTheme();
   const Icon = appt.visit_type === 'Virtual' ? Phone : House;
-  const done = isApptDone(appt);
+  // Three honest outcomes: attended, never happened (cancelled or no-show), or
+  // still ahead — a past-but-still-scheduled visit used to badge "Completed".
+  // ponytail: reuse the list predicate on a one-item array so the badge can
+  // never disagree with which tab the row is filed under.
+  const missed = missedAppointments([appt]).length > 0;
+  const done = appt.status === 'completed';
   const suffix = caption ?? appt.vet_name;
   const row = (
     <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 }}>
@@ -30,7 +35,11 @@ export function ApptRow({ appt, onPress, caption }: { appt: Appointment; onPress
           {suffix ? ` • ${suffix}` : ''}
         </Text>
       </View>
-      <Badge label={done ? t('apptUi.completed') : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
+      {missed ? (
+        <Badge label={appt.status === 'cancelled' ? t('apptUi.cancelled') : t('apptUi.missed')} tone="missed" />
+      ) : (
+        <Badge label={done ? t('apptUi.completed') : appt.visit_type} tone={done ? 'done' : 'scheduled'} />
+      )}
     </GlassCard>
   );
   return onPress ? <Pressable onPress={onPress}>{row}</Pressable> : row;

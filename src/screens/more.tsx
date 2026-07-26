@@ -1,47 +1,56 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, RefreshControl, Text, View } from 'react-native';
-import { GlassCard } from '@/components/ui/GlassCard';
+import { RefreshControl, View } from 'react-native';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { IconChip } from '@/components/ui/IconChip';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
-import { LanguageToggle } from '@/components/ui/LanguageToggle';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { ApptRow } from '@/components/appointments/ApptRow';
-import { AccountSettings } from '@/components/more/AccountSettings';
+import { SectionTitle } from '@/components/ui/SectionTitle';
+import { MedicalFile, type RecordSection } from '@/components/more/MedicalFile';
+import { ProfileTiles, type MorePanel } from '@/components/more/ProfileTiles';
 import { RemindersList } from '@/components/more/RemindersList';
-import { getProfile, listAppointments, listReminders, updateProfile } from '@/lib/api';
+import { getProfile, listAppointments, listCareEvents, listPets, listReminders } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { recentAppointments, upcomingAppointments } from '@/lib/booking';
-import { errorMessage } from '@/lib/errors';
+import { upcomingAppointments } from '@/lib/booking';
 import { t } from '@/lib/i18n';
-import { Bell, FileText } from '@/lib/icons';
-import { colors, fonts } from '@/lib/theme';
-import type { Appointment, Profile, Reminder } from '@/lib/types';
+import { Bell } from '@/lib/icons';
+import { colors } from '@/lib/theme';
+import type { Appointment, CareEvent, Pet, Profile, Reminder } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
-// Stable ids — never store translated labels in state, or a language switch
-// leaves `view` pointing at the old language's string and nothing matches.
-type MoreView = 'reminders' | 'recent' | 'plans';
-const MORE_VIEWS: MoreView[] = ['reminders', 'recent', 'plans'];
-
+// The account menu, laid out like a health-fund app: who you are, three account
+// tiles, then "information from the medical file" — the per-pet record sections,
+// each stating what's in it. The tiles push their own screens (account/[panel]);
+// the record rows push records/[petId]. Reminders keep their place at the
+// bottom; the old Reminders/Recent/Plans segmented control is gone (Recent
+// duplicated the Appointments tab, and Plans is now a SOON row).
 export default function More() {
-  const { user, signOut } = useAuth();
+  const router = useRouter();
+  const { user } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<{
     reminders: Reminder[];
     profile: Profile | null;
     appts: Appointment[];
+    pets: Pet[];
+    events: CareEvent[];
   }>(async () => {
-    const [reminders, profile, appts] = await Promise.all([listReminders(), getProfile(user!.id), listAppointments()]);
-    return { reminders, profile, appts };
+    // listCareEvents with no pet id = every pet's events in one round trip, so
+    // the switcher can move without a refetch (RLS scopes it to the owner).
+    const [reminders, profile, appts, pets, events] = await Promise.all([
+      listReminders(),
+      getProfile(user!.id),
+      listAppointments(),
+      listPets(),
+      listCareEvents(),
+    ]);
+    return { reminders, profile, appts, pets, events };
   });
-  const [view, setView] = useState<MoreView>('reminders');
-  const [savingName, setSavingName] = useState(false);
-  const tabs = MORE_VIEWS.map((id) => t(`more.tab.${id}`));
-  const activeLabel = t(`more.tab.${view}`);
+  // ponytail: which pet's file is showing is per-mount — null falls back to the
+  // primary pet. Persist it (AsyncStorage, alongside `lang`) if users ask.
+  const [petId, setPetId] = useState<string | null>(null);
 
-  if (loading && !data) return <Loading />;
+  // Title, the profile card, then the reminder and menu rows.
+  if (loading && !data) return <SkeletonScreen shapes={[40, 104, 76, 76, 62, 62]} />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   // Booked visits belong in Reminders too — map upcoming appointments into
@@ -61,33 +70,14 @@ export default function More() {
   const reminders = [...(data?.reminders ?? []).filter((r) => r.status === 'upcoming'), ...apptReminders].sort(
     (a, b) => new Date(a.due_at ?? 0).getTime() - new Date(b.due_at ?? 0).getTime(),
   );
-  const profile = data?.profile ?? null;
-  const recent = recentAppointments(data?.appts ?? []);
+  const name = data?.profile?.full_name?.trim() || t('settings.yourProfile');
 
-  async function saveName(name: string): Promise<boolean> {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      Alert.alert(t('account.nameRequiredTitle'), t('account.nameRequiredBody'));
-      return false;
-    }
-    setSavingName(true);
-    try {
-      await updateProfile(user!.id, { full_name: trimmed });
-      await reload();
-      return true;
-    } catch (e) {
-      Alert.alert(t('account.saveFailTitle'), errorMessage(e));
-      return false;
-    } finally {
-      setSavingName(false);
-    }
+  function openPanel(panel: MorePanel) {
+    router.push({ pathname: '/account/[panel]', params: { panel } });
   }
 
-  function confirmSignOut() {
-    Alert.alert(t('common.signOut'), t('common.signOutConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.signOut'), style: 'destructive', onPress: () => signOut() },
-    ]);
+  function openSection(pet: string, section: RecordSection) {
+    router.push({ pathname: '/records/[petId]', params: { petId: pet, section } });
   }
 
   return (
@@ -101,62 +91,21 @@ export default function More() {
         }
       />
 
-      <View style={{ marginBottom: 12 }}>
-        <LanguageToggle dark={false} />
-      </View>
+      <ProfileTiles name={name} email={user?.email ?? undefined} onSelect={openPanel} />
 
-      <SegmentedControl
-        segments={tabs}
-        value={activeLabel}
-        onChange={(label) => {
-          const idx = tabs.indexOf(label);
-          if (idx >= 0) setView(MORE_VIEWS[idx]);
-        }}
-        dark={false}
+      <View style={{ marginTop: 28 }}>
+        <SectionTitle title={t('more.medicalFile')} />
+      </View>
+      <MedicalFile
+        pets={data?.pets ?? []}
+        events={data?.events ?? []}
+        appts={data?.appts ?? []}
+        selectedId={petId}
+        onSelectPet={setPetId}
+        onOpenSection={openSection}
       />
 
-      {view === 'reminders' ? (
-        <RemindersList reminders={reminders} />
-      ) : view === 'recent' ? (
-        <View style={{ marginTop: 18 }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('more.recentVisits')}</Text>
-          <View style={{ gap: 10, marginTop: 12 }}>
-            {recent.length === 0 ? (
-              <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>{t('more.noVisits')}</Text>
-            ) : (
-              recent.map((a) => <ApptRow key={a.id} appt={a} />)
-            )}
-          </View>
-        </View>
-      ) : (
-        <GlassCard style={{ marginTop: 18, alignItems: 'center', paddingVertical: 34, gap: 10 }}>
-          <IconChip size={52} rounded={16}>
-            <FileText size={24} color={colors.gold} strokeWidth={1.5} />
-          </IconChip>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: colors.ink }}>{t('more.plansTitle')}</Text>
-          <Text
-            style={{
-              fontFamily: fonts.sans,
-              fontSize: 12.5,
-              color: colors.muted,
-              textAlign: 'center',
-            }}
-          >
-            {t('more.plansSoon')}
-          </Text>
-        </GlassCard>
-      )}
-
-      {/* account / settings — only under Treatment Plans, not Reminders/Recent */}
-      {view === 'plans' ? (
-        <AccountSettings
-          profileName={profile?.full_name ?? ''}
-          email={user?.email ?? undefined}
-          savingName={savingName}
-          onSaveName={saveName}
-          onSignOut={confirmSignOut}
-        />
-      ) : null}
+      <RemindersList reminders={reminders} />
     </Screen>
   );
 }

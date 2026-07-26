@@ -1,19 +1,20 @@
 import { router } from 'expo-router';
-import { Alert, RefreshControl, Text, View } from 'react-native';
+import { Alert, RefreshControl, View } from 'react-native';
+import { CatEmptyState } from '@/components/ui/CatEmptyState';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { ApptRow } from '@/components/appointments/ApptRow';
 import { CategoryCard } from '@/components/appointments/CategoryCard';
 import { listAppointments, setAppointmentStatus } from '@/lib/api';
-import { recentAppointments, upcomingAppointments } from '@/lib/booking';
+import { recentAppointments, takePendingPet, upcomingAppointments } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { Bell, House, Phone, Stethoscope } from '@/lib/icons';
-import { colors, fonts } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 import { Reveal } from '@/components/ui/Reveal';
@@ -48,7 +49,15 @@ export default function Appointments() {
     );
   }
 
-  if (loading && !data) return <Loading />;
+  // Starts the wizard. A pet picked on home's booking pill rides along as a
+  // param from here on; without one the wizard books for the primary pet.
+  function startBooking(visitType: string) {
+    const petId = takePendingPet();
+    router.push({ pathname: '/book/vet', params: petId ? { visitType, petId } : { visitType } });
+  }
+
+  // Title, the three visit-category cards, then the visit rows.
+  if (loading && !data) return <SkeletonScreen shapes={[40, 92, 92, 92, 76, 76]} />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const appts = data?.appts ?? [];
@@ -75,7 +84,7 @@ export default function Appointments() {
             Icon={Stethoscope}
             title={t('appts.catInClinic')}
             desc={t('appts.catInClinicDesc')}
-            onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'In-Clinic' } })}
+            onPress={() => startBooking('In-Clinic')}
           />
         </Reveal>
         <Reveal order={1}>
@@ -83,7 +92,7 @@ export default function Appointments() {
             Icon={House}
             title={t('appts.catHomeVisit')}
             desc={t('appts.catHomeVisitDesc')}
-            onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'Home Visit' } })}
+            onPress={() => startBooking('Home Visit')}
           />
         </Reveal>
         <Reveal order={2}>
@@ -91,20 +100,17 @@ export default function Appointments() {
             Icon={Phone}
             title={t('appts.catVirtual')}
             desc={t('appts.catVirtualDesc')}
-            onPress={() => router.push({ pathname: '/book/vet', params: { visitType: 'Virtual' } })}
+            onPress={() => startBooking('Virtual')}
           />
         </Reveal>
       </View>
 
       <Reveal order={3}>
-        <View style={{ marginTop: 24 }}>
-          <SectionTitle title={t('appts.upcoming')} />
-        </View>
         <View style={{ gap: 10, marginTop: 12 }}>
           {upcoming.length === 0 ? (
-            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
-              {t('appts.nothingBooked')}
-            </Text>
+            // Nothing booked is good news — the cat says so (it used to sit on
+            // the More tab's reminders, which is not where you look for this).
+            <CatEmptyState caption={t('appts.nothingBooked')} />
           ) : (
             upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => onCancel(a)} />)
           )}

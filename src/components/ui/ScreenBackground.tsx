@@ -28,7 +28,11 @@ export function ScreenBackground() {
   const forestR = Math.max(w, h) * 0.5;
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
+    // Only measured when the glow needs it: on the client theme the size is
+    // never read, and the setState it caused was an extra render on every
+    // screen's first commit — right where a screen transition can least afford
+    // one.
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={ambientGlow !== false ? onLayout : undefined}>
       <LinearGradient
         colors={[...gradients.wash]}
         locations={[...gradients.washLocations]}
