@@ -7,9 +7,9 @@ import { Alert, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { LanguageToggle } from '@/components/ui/LanguageToggle';
-import { Loading } from '@/components/ui/Loading';
 import { Reveal } from '@/components/ui/Reveal';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { StackHeader } from '@/components/ui/ScreenHeader';
@@ -76,7 +76,10 @@ export default function AccountPanel() {
         <StackHeader title={t(TITLES[view])} onBack={() => router.back()} />
 
         {loading && !data ? (
-          <Loading />
+          // Not SkeletonScreen: the header above already ate the top inset.
+          <View style={{ padding: 20, gap: 12 }}>
+            <SkeletonBlocks shapes={[104, 76, 76, 62]} />
+          </View>
         ) : error && !data ? (
           <ErrorView message={error} onRetry={reload} />
         ) : (

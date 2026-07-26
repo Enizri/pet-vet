@@ -34,7 +34,7 @@ export function ServicePicker({
                 borderColor: selected ? colors.gold : colors.border,
               }}
             >
-              <IconChip bg={selected ? colors.forest : colors.cardAlt}>
+              <IconChip bg={selected ? colors.forest : undefined}>
                 <Icon size={20} color={selected ? colors.cream : colors.gold} strokeWidth={1.6} />
               </IconChip>
               <View style={{ flex: 1 }}>

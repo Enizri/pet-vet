@@ -1,6 +1,10 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
-import { useTheme } from '@/lib/theme';
+
+// Square slot around an icon. No fill of its own by default: a tinted tile on a
+// card is a second surface tone inside a surface, which reads as a stray block
+// rather than an icon. Pass `bg` where the chip *is* the object (a chat avatar,
+// a selected service).
 
 export function IconChip({
   children,
@@ -13,14 +17,13 @@ export function IconChip({
   rounded?: number;
   bg?: string;
 }) {
-  const { colors } = useTheme();
   return (
     <View
       style={{
         width: size,
         height: size,
         borderRadius: rounded,
-        backgroundColor: bg ?? colors.cardAlt,
+        backgroundColor: bg,
         alignItems: 'center',
         justifyContent: 'center',
       }}

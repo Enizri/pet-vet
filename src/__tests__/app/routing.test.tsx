@@ -156,6 +156,7 @@ describe('pet profile', () => {
     const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
 
     await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.getByTestId('fab-button')).toBeTruthy());
     // The details grid — the point of the screen. Also catches a field rename
     // silently blanking a cell (Pet.medical_notes, not .notes).
     expect(result.getByText('24 lbs')).toBeTruthy();
@@ -163,7 +164,7 @@ describe('pet profile', () => {
     // The pet's own medical file, same rows as the More menu.
     expect(result.getByText('Care timeline')).toBeTruthy();
     // Form-only controls must not be here.
-    expect(result.queryByText('SAVE CHANGES')).toBeNull();
+    expect(result.queryByText('Save Changes')).toBeNull();
   }, 15000);
 
   it('reaches the edit form from the profile pencil', async () => {
@@ -172,11 +173,12 @@ describe('pet profile', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
     await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.getByTestId('fab-button')).toBeTruthy());
 
     fireEvent.press(result.getByLabelText('Edit pet details'));
 
     await waitFor(() => expect(result.getPathname()).toBe('/pet/p1/edit'));
-    expect(result.getByText('SAVE CHANGES')).toBeTruthy();
+    expect(result.getByText('Save Changes')).toBeTruthy();
   }, 15000);
 
   it('opens and closes the quick-action stack', async () => {
@@ -185,6 +187,7 @@ describe('pet profile', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
     await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.getByTestId('fab-button')).toBeTruthy());
 
     // The action rows stay mounted (they animate in), so the scrim is the thing
     // that only exists while open — assert on it, not on the rows.
@@ -212,6 +215,7 @@ describe('pet profile', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
     await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.getByTestId('fab-button')).toBeTruthy());
 
     fireEvent.press(result.getByTestId('fab-button'));
     fireEvent.press(result.getByText('Edit details'));
@@ -227,6 +231,7 @@ describe('pet profile', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/pet/p1' });
     await waitFor(() => expect(result.getAllByText('Rex').length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.getByTestId('fab-button')).toBeTruthy());
 
     fireEvent.press(result.getByTestId('fab-button'));
     fireEvent.press(result.getByText('Book a visit'));
@@ -242,7 +247,7 @@ describe('pet profile', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/pet/new' });
 
-    await waitFor(() => expect(result.getByText('ADD PET')).toBeTruthy());
+    await waitFor(() => expect(result.getByText('Add Pet')).toBeTruthy());
   }, 15000);
 });
 

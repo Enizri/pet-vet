@@ -43,6 +43,12 @@ export const en = {
 
   'records.noPets': 'Add a pet to start their medical file.',
   'records.noVisits': 'No visits for this pet yet.',
+  // Visit history tabs. "Didn't happen" covers both a no-show and a booking the
+  // owner cancelled — neither counts as a visit.
+  'records.attended': 'Attended',
+  'records.notAttended': "Didn't happen",
+  'records.noAttended': 'No completed visits yet.',
+  'records.noMissed': 'Nothing missed or cancelled.',
   // Row detail lines. No plural machinery in this i18n, so singular gets its
   // own key rather than reading "1 entries".
   'records.timelineSub': '{count} entries • last {date}',
@@ -117,7 +123,6 @@ export const en = {
   'home.callTitle': 'Emergency Call',
   'home.callBody': 'The emergency line is coming soon. For now, message your care team.',
   'home.viewProfile': 'VIEW PROFILE',
-  'home.quickBook': 'Book\nAppointment',
   'home.quickCall': 'Emergency\nCall',
   'home.quickRecords': 'Health\nRecords',
   'home.upcoming': 'Upcoming',
@@ -125,6 +130,8 @@ export const en = {
   'home.scheduled': 'Scheduled',
   'home.noUpcoming': 'No upcoming visits. Book one below.',
   'home.bookVisit': 'Book a visit',
+  'home.choosePet': 'Which pet is this for?',
+  'home.bookForPet': 'Book a visit for {name}',
   'home.careSummary': 'Care Summary',
   'home.vaccinesCurrent': 'Current',
   'home.labelVaccines': 'Vaccines',
@@ -212,6 +219,8 @@ export const en = {
 
   // Appointment UI (components/appointments)
   'apptUi.completed': 'Completed',
+  'apptUi.missed': 'Missed',
+  'apptUi.cancelled': 'Cancelled',
   'apptUi.noVets': "No vets are available yet. Please get in touch and we'll set up your care team.",
   'apptUi.veterinarian': 'Veterinarian',
 
@@ -237,6 +246,7 @@ export const en = {
   'ui.tabPets': 'My Pets',
   'ui.tabAppointments': 'Appointments',
   'ui.tabMessages': 'Messages',
+  'ui.back': 'Back',
   'ui.closeQuickActions': 'Close quick actions',
   'ui.tabBarExpand': 'Show tabs',
   'ui.tabSchedule': 'Schedule',

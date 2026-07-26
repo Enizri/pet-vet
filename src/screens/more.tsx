@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -49,7 +49,8 @@ export default function More() {
   // primary pet. Persist it (AsyncStorage, alongside `lang`) if users ask.
   const [petId, setPetId] = useState<string | null>(null);
 
-  if (loading && !data) return <Loading />;
+  // Title, the profile card, then the reminder and menu rows.
+  if (loading && !data) return <SkeletonScreen shapes={[40, 104, 76, 76, 62, 62]} />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   // Booked visits belong in Reminders too — map upcoming appointments into

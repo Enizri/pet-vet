@@ -4,7 +4,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Divider, SettingRow } from '@/components/more/SettingRow';
-import { upcomingAppointments } from '@/lib/booking';
+import { attendedAppointments, upcomingAppointments } from '@/lib/booking';
 import { formatApptDateTime, formatLongDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import type { TKey } from '@/lib/i18n/en';
@@ -46,6 +46,7 @@ export function MedicalFile({
   pets,
   events,
   appts,
+  loading,
   selectedId,
   onSelectPet,
   onOpenSection,
@@ -55,6 +56,10 @@ export function MedicalFile({
   // switching pets costs no refetch.
   events: CareEvent[];
   appts: Appointment[];
+  // The rows are up but their counts aren't in yet — hosts that paint from a
+  // cached pet ahead of the fetch (pet/[id]) pass this so the detail lines
+  // shimmer instead of reading "nothing yet" and then correcting themselves.
+  loading?: boolean;
   selectedId: string | null;
   onSelectPet: (id: string) => void;
   onOpenSection: (petId: string, section: RecordSection) => void;
@@ -87,7 +92,13 @@ export function MedicalFile({
       : t('records.timelineNone'),
     visits: nextVisit
       ? t('records.visitsNext', { when: formatApptDateTime(nextVisit.scheduled_at) })
-      : countLabel(petAppts.length, 'records.visitsOne', 'records.visitsMany', 'records.visitsNone'),
+      : // Only visits that happened — a cancelled or missed booking is not a visit.
+        countLabel(
+          attendedAppointments(petAppts).length,
+          'records.visitsOne',
+          'records.visitsMany',
+          'records.visitsNone',
+        ),
     vaccines: countLabel(vaccines.length, 'records.vaccinesOne', 'records.vaccinesMany', 'records.vaccinesNone'),
   };
 
@@ -103,6 +114,7 @@ export function MedicalFile({
               icon={<row.Icon size={18} color={colors.gold} strokeWidth={1.7} />}
               label={t(row.label)}
               sub={SUBS[row.key]}
+              subLoading={loading && !!row.section}
               chevron={!!row.section}
               right={row.section ? undefined : <Badge label={t('more.soon')} />}
               onPress={row.section ? () => onOpenSection(petId, row.section!) : undefined}

@@ -35,6 +35,13 @@ const SCREENS = ORDER.map((name) => SCREEN_BY_TAB[name]);
 const HOME_INDEX = ORDER.indexOf('home');
 const LAST_INDEX = SCREENS.length - 1;
 
+// A page and the two a single swipe can reach.
+function neighbourhood(index: number): number[] {
+  const pages: number[] = [];
+  for (let i = Math.max(0, index - 1); i <= Math.min(LAST_INDEX, index + 1); i++) pages.push(i);
+  return pages;
+}
+
 export default function TabPager() {
   // Subscribe so dial labels + every page re-render on language switch.
   // RootNavigator's useLang alone doesn't reach these screens — expo-router
@@ -57,6 +64,28 @@ export default function TabPager() {
   const activeIdx = useSharedValue(startIndex);
   const [loadingCount, setLoadingCount] = useState(0);
   const reportLoading = useCallback((delta: 1 | -1) => setLoadingCount((c) => c + delta), []);
+  // Which pages have been built. The strip is five full screens side by side and
+  // nothing here ever unmounts them, so opening on Home used to leave the pet
+  // reels decoding window-sized photos and every other tab's frosted cards
+  // compositing behind whatever you were actually looking at — which is the
+  // frame budget the pet-photo morph then has to animate inside of.
+  //
+  // Build the current page and its two neighbours, and keep whatever has been
+  // built: a page one swipe away is always ready, so the strip still scrubs
+  // without mounting mid-gesture, and a tab you return to is exactly as you left
+  // it (scroll position, chat draft, fetched data) rather than remounting.
+  const [built, setBuilt] = useState(() => new Set(neighbourhood(startIndex)));
+  // Widen before the scroll starts, not after it lands — a page added once the
+  // offset has already crossed into it mounts inside the running animation.
+  const build = useCallback((index: number) => {
+    setBuilt((prev) => {
+      const next = neighbourhood(index);
+      if (next.every((i) => prev.has(i))) return prev;
+      const merged = new Set(prev);
+      for (const i of next) merged.add(i);
+      return merged;
+    });
+  }, []);
   // Dial collapse state, owned here so a page change can open it back up.
   const tabBarCollapsed = useSharedValue(0);
 
@@ -73,9 +102,10 @@ export default function TabPager() {
     (index: number) => {
       selectedRef.current = index;
       setSelected(index);
+      build(index);
       expandTabBar(tabBarCollapsed);
     },
-    [tabBarCollapsed],
+    [build, tabBarCollapsed],
   );
 
   const scrollHandler = useAnimatedScrollHandler(
@@ -106,9 +136,15 @@ export default function TabPager() {
 
   // External navigation (router.navigate('/appointments') from home's quick
   // actions) updates the param on this mounted screen; animate to match.
+  // Build the destination first: this jumps whole pages at a time (Home's quick
+  // actions land on Appointments), so the target isn't a neighbour and would
+  // otherwise mount part-way through the scroll it's the destination of.
   useEffect(() => {
-    if (paramIndex >= 0 && paramIndex !== selectedRef.current) goToPage(paramIndex, true);
-  }, [paramIndex, goToPage]);
+    if (paramIndex >= 0 && paramIndex !== selectedRef.current) {
+      build(paramIndex);
+      goToPage(paramIndex, true);
+    }
+  }, [paramIndex, build, goToPage]);
 
   // Sync initial page after layout (contentOffset alone is flaky on first paint).
   useEffect(() => {
@@ -135,20 +171,19 @@ export default function TabPager() {
   const onSelected = (index: number) => {
     selectedRef.current = index;
     setSelected(index);
-    expandTabBar(tabBarCollapsed); // tap / rail drag lands on a page: bar comes back
+    build(index);
+    expandTabBar(tabBarCollapsed); // a tap lands on a page: bar comes back
     if (ORDER[index] !== tab) router.setParams({ tab: ORDER[index] });
-  };
-
-  const settleFromOffset = (x: number) => {
-    const w = width || 1;
-    const index = Math.min(SCREENS.length - 1, Math.max(0, Math.round(x / w)));
-    onSelected(index);
   };
 
   return (
     <TabBarLoadingContext.Provider value={reportLoading}>
       <TabBarVisibilityProvider value={tabBarCollapsed}>
         <SharedScreenBackgroundContext.Provider value={true}>
+          {/* ponytail: a plain view. It used to shrink and dim while a pet photo
+              grew out of it into the profile — the prototype's receding feed —
+              which is one more thing moving during a transition that is meant to
+              read as a single sheet growing. Home simply stays put behind it. */}
           <View style={{ flex: 1, backgroundColor: 'transparent' }}>
             {/* One wash for every client tab — same canvas as home, continuous while scrubbing. */}
             <ScreenBackground />
@@ -156,27 +191,30 @@ export default function TabPager() {
             <Animated.ScrollView
               ref={scrollRef}
               horizontal
-              snapToInterval={width}
-              snapToAlignment="start"
-              decelerationRate="fast"
-              disableIntervalMomentum
+              // Tabs change by tapping the bar only. The strip stays a
+              // ScrollView because scrollTo is still what animates between
+              // pages — it just doesn't take a finger.
+              scrollEnabled={false}
               bounces={false}
               showsHorizontalScrollIndicator={false}
               scrollEventThrottle={16}
               onScroll={scrollHandler}
-              onMomentumScrollEnd={(e) => settleFromOffset(e.nativeEvent.contentOffset.x)}
-              onScrollEndDrag={(e) => {
-                if (e.nativeEvent.velocity && Math.abs(e.nativeEvent.velocity.x) > 0.05) return;
-                settleFromOffset(e.nativeEvent.contentOffset.x);
+              style={{
+                flex: 1,
+                direction: 'ltr',
+                backgroundColor: 'transparent',
               }}
-              style={{ flex: 1, direction: 'ltr', backgroundColor: 'transparent' }}
               contentOffset={{ x: initialOffsetX, y: 0 }}
             >
               {SCREENS.map((PageScreen, i) => (
                 <View key={ORDER[i]} style={{ width, flex: 1, backgroundColor: 'transparent' }} collapsable={false}>
-                  <PageActiveContext.Provider value={i === selected}>
-                    <PageScreen />
-                  </PageActiveContext.Provider>
+                  {/* Empty slot keeps the strip's geometry — page i must stay at
+                      i * width for the dial and snapToInterval to line up. */}
+                  {built.has(i) ? (
+                    <PageActiveContext.Provider value={i === selected}>
+                      <PageScreen />
+                    </PageActiveContext.Provider>
+                  ) : null}
                 </View>
               ))}
             </Animated.ScrollView>
@@ -185,14 +223,13 @@ export default function TabPager() {
             {loadingCount === 0 && (
               <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
                 <PagerTabBar
-                  progress={progress}
-                  scrollRef={scrollRef}
-                  pageWidth={pageWidth}
+                  selected={selected}
                   onTabPress={(i) => {
+                    // Built before the scroll, not by onSelected after it.
+                    build(i);
                     goToPage(i, true);
                     onSelected(i);
                   }}
-                  onDragSettle={onSelected}
                 />
               </View>
             )}

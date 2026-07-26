@@ -24,7 +24,7 @@ const CAT_SPEED = 1;
 const BLINK_SPEED = 0.38; // slow the authored peek blink (~1.2s per close/open)
 const BLINK_INITIAL_GAP_MS = 900; // settle after ducking before the first blink
 const BLINK_GAP_MS = 3000; // regular eyes-open pause between blinks
-export const CAT_SIZE = 380;
+export const CAT_SIZE = 320;
 
 // Frame map of cat-nothing-to-see.json:
 //   0 ≡ 89 -> fully UP (looks around; eyes dart + tail sway across ~0–18)
@@ -161,7 +161,8 @@ function Cat({ caption }: { caption: string }) {
   const bobStyle = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }] }));
 
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+    // ponytail: negative top margin instead of threading an offset prop; bump if it needs to sit higher still
+    <View style={{ alignItems: 'center', paddingVertical: 8, marginTop: -12 }}>
       <View style={{ width: CAT_SIZE, height: CAT_SIZE, alignItems: 'center', justifyContent: 'center' }}>
         {/* Soft ground shadow under the box so the cat isn't floating.
             ponytail: crisp-ish ellipse (no blur lib); nudge bottom/opacity to taste. */}

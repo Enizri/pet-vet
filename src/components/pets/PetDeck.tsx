@@ -12,6 +12,7 @@ import { ageString } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { ChevronRight, Paw } from '@/lib/icons';
 import { sexLabel } from '@/lib/petLabels';
+import { prefetchPetProfile } from '@/lib/petProfileData';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
 
@@ -30,7 +31,13 @@ export type PetDeckMode = 'reels' | 'cards';
 
 export function PetDeck({ pets, mode }: { pets: Pet[]; mode: PetDeckMode }) {
   const router = useRouter();
-  const openPet = (pet: Pet) => router.push(`/pet/${pet.id}`);
+  // ponytail: prefetch with no morph to hide behind, so the deck still lands on
+  // skeletons — the push is immediate, only the route's fade covers it. Worth the
+  // one line anyway; giving the deck a real morph is its own job.
+  const openPet = (pet: Pet) => {
+    prefetchPetProfile(pet.id);
+    router.push(`/pet/${pet.id}`);
+  };
 
   if (mode === 'cards') {
     return (

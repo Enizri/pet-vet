@@ -2,15 +2,15 @@ import { useRouter } from 'expo-router';
 import { Alert, RefreshControl } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { HomeGreeting } from '@/components/home/HomeGreeting';
 import { HERO_H, PetHeroPhoto } from '@/components/home/PetHeroPhoto';
-import { PetCircleRow } from '@/components/home/PetCircleRow';
 import { QuickActions } from '@/components/home/QuickActions';
 import { UpcomingApptCard } from '@/components/home/UpcomingApptCard';
 import { EmptyPetState } from '@/components/pets/EmptyPetState';
 import { useHomeData } from '@/hooks/useHomeData';
+import { setPendingPet } from '@/lib/booking';
 import { t } from '@/lib/i18n';
 import { colors } from '@/lib/theme';
 
@@ -28,7 +28,8 @@ export default function Home() {
     opacity: interpolate(scrollY.value, [120, HERO_H + 20], [1, 0], Extrapolation.CLAMP),
   }));
 
-  if (loading && !data) return <Loading />;
+  // Hero, greeting, the pet circles, the action grid, then the cards.
+  if (loading && !data) return <SkeletonScreen shapes={[300, 44, 72, 92, 76, 76]} />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const pet = data?.pet ?? null;
@@ -57,12 +58,18 @@ export default function Home() {
         />
       )}
 
-      <HomeGreeting name={name} onBook={() => router.navigate('/appointments')} />
-
-      <PetCircleRow pets={pets} onPress={(p) => router.push(`/pet/${p.id}`)} />
+      <HomeGreeting
+        name={name}
+        pets={pets}
+        // With one pet the pill books straight away; with several it unfurls the
+        // picker and hands the chosen pet to the wizard (lib/booking).
+        onBook={(chosen) => {
+          if (chosen) setPendingPet(chosen.id);
+          router.navigate('/appointments');
+        }}
+      />
 
       <QuickActions
-        onBook={() => router.navigate('/appointments')}
         onCall={() => Alert.alert(t('home.callTitle'), t('home.callBody'))}
         onRecords={() => router.navigate('/pets')}
       />

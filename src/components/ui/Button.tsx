@@ -1,13 +1,11 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { fonts, radius, useTheme } from '@/lib/theme';
 
-// 2.5D depth: a crisp translucent-black bottom lip (hue-agnostic, works on any
-// fill) plus a press-sink. Subtle, not the thick saturated edge of a game button.
-const LIP = 3;
-const EDGE_PRIMARY = 'rgba(0,0,0,0.24)';
-const EDGE_SECONDARY = 'rgba(0,0,0,0.10)';
-
+// The bar button: one flat near-black pill, edge to edge under the content it
+// commits. Measured off Ten Percent Happier's CTA bar — #1F1F1F fill, no rim
+// and no gradient, corner radius at half its ~48pt height, white sentence-case
+// label. The old 2.5D bottom lip and drop shadow are gone with it: that bar
+// reads as printed on the page, not raised off it.
 export function Button({
   label,
   onPress,
@@ -23,69 +21,44 @@ export function Button({
   variant?: 'primary' | 'secondary';
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors, ctaGradient } = useTheme();
+  const { colors } = useTheme();
   const primary = variant === 'primary';
   const isOff = disabled || loading;
 
-  const text = loading ? (
-    <ActivityIndicator color={primary ? colors.cream : colors.forest} />
-  ) : (
-    <Text
-      style={{
-        fontFamily: fonts.sansBold,
-        fontSize: 12,
-        letterSpacing: 1.4,
-        color: primary ? colors.cream : colors.ink,
-      }}
-    >
-      {label.toUpperCase()}
-    </Text>
-  );
-
   return (
     <Pressable onPress={onPress} disabled={isOff} style={style}>
-      {({ pressed }) => {
-        // Face sinks onto the lip when pressed: shrink the lip, nudge down.
-        const lip = pressed ? 1 : LIP;
-        const face: ViewStyle = {
-          borderRadius: radius.lg,
-          borderBottomWidth: lip,
-          borderBottomColor: primary ? EDGE_PRIMARY : EDGE_SECONDARY,
-          paddingVertical: 16,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: isOff ? 0.55 : 1,
-          transform: [{ translateY: LIP - lip }],
-          // Tight ambient shadow to ground it — no wide glow.
-          shadowColor: '#000',
-          shadowOpacity: primary ? 0.16 : 0.08,
-          shadowRadius: 5,
-          shadowOffset: { width: 0, height: 3 },
-        };
-        if (primary && ctaGradient) {
-          return (
-            <LinearGradient colors={[...ctaGradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={face}>
-              {text}
-            </LinearGradient>
-          );
-        }
-        return (
-          <View
-            style={[
-              face,
-              {
-                backgroundColor: primary ? colors.forest : colors.card,
-                borderWidth: primary ? 0 : 1,
-                borderColor: colors.border,
-                borderBottomWidth: lip,
-                borderBottomColor: primary ? EDGE_PRIMARY : EDGE_SECONDARY,
-              },
-            ]}
-          >
-            {text}
-          </View>
-        );
-      }}
+      {({ pressed }) => (
+        <View
+          style={{
+            // Clamped to half the height by RN — the pill is the shape, the
+            // number only has to be bigger than that.
+            borderRadius: radius.pill,
+            paddingVertical: 14,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: primary ? colors.cta : colors.card,
+            borderWidth: primary ? 0 : 1,
+            borderColor: colors.border,
+            // Flat fill, so the press has to read as a dim.
+            opacity: isOff ? 0.55 : pressed ? 0.86 : 1,
+          }}
+        >
+          {loading ? (
+            <ActivityIndicator color={primary ? colors.cream : colors.ink} />
+          ) : (
+            <Text
+              style={{
+                fontFamily: fonts.sansBold,
+                fontSize: 15,
+                letterSpacing: 0.2,
+                color: primary ? colors.cream : colors.ink,
+              }}
+            >
+              {label}
+            </Text>
+          )}
+        </View>
+      )}
     </Pressable>
   );
 }

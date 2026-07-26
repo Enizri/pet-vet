@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
 import { EmptyPetState } from '@/components/pets/EmptyPetState';
@@ -27,7 +27,8 @@ export default function Pets() {
   // never come back on that screen's light background.
   const pageVisible = usePageVisible();
 
-  if (loading && !pets) return <Loading />;
+  // Title, then the full-bleed pet card the deck opens on.
+  if (loading && !pets) return <SkeletonScreen shapes={[40, 460]} />;
   if (error && !pets) return <ErrorView message={error} onRetry={reload} />;
 
   // Reels puts the header on top of a photo — swap the whole set to the light

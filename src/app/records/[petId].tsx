@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 // ScrollView from gesture-handler (not react-native) — same reason as
 // pet/[id].tsx: the root stack's full-width back-swipe pan otherwise wins every
@@ -6,14 +7,15 @@ import { Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { StackHeader } from '@/components/ui/ScreenHeader';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { ApptRow } from '@/components/appointments/ApptRow';
 import { CareTimeline } from '@/components/pets/CareTimeline';
 import type { RecordSection } from '@/components/more/MedicalFile';
 import { getPet, listAppointments, listCareEvents } from '@/lib/api';
-import { recentAppointments, upcomingAppointments } from '@/lib/booking';
+import { attendedAppointments, missedAppointments, upcomingAppointments } from '@/lib/booking';
 import { t, useLang } from '@/lib/i18n';
 import type { TKey } from '@/lib/i18n/en';
 import { colors, fonts } from '@/lib/theme';
@@ -54,7 +56,11 @@ export default function PetRecords() {
         <StackHeader title={t(TITLES[view])} subtitle={data?.pet?.name} onBack={() => router.back()} />
 
         {loading && !data ? (
-          <Loading />
+          // Card-shaped placeholders where the record rows will land — the real
+          // header is already up, so the page reads as loading in place.
+          <View style={{ padding: 20, gap: 10 }}>
+            <SkeletonBlocks shapes={[72, 72, 72, 72, 72]} />
+          </View>
         ) : error && !data ? (
           <ErrorView message={error} onRetry={reload} />
         ) : (
@@ -74,11 +80,18 @@ export default function PetRecords() {
 
 function VisitList({ appts }: { appts: Appointment[] }) {
   const upcoming = upcomingAppointments(appts);
-  const recent = recentAppointments(appts);
+  const attended = attendedAppointments(appts);
+  const missed = missedAppointments(appts);
+  // Index, not the label: this screen re-renders on a language switch and a
+  // stored translated string would stop matching any segment.
+  const [tab, setTab] = useState(0);
 
-  if (!upcoming.length && !recent.length) {
+  if (!upcoming.length && !attended.length && !missed.length) {
     return <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>{t('records.noVisits')}</Text>;
   }
+
+  const labels = [t('records.attended'), t('records.notAttended')];
+  const history = tab === 0 ? attended : missed;
 
   return (
     <View style={{ gap: 22 }}>
@@ -90,14 +103,25 @@ function VisitList({ appts }: { appts: Appointment[] }) {
           ))}
         </View>
       ) : null}
-      {recent.length ? (
-        <View style={{ gap: 10 }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>{t('appts.recentVisits')}</Text>
-          {recent.map((a) => (
-            <ApptRow key={a.id} appt={a} />
-          ))}
-        </View>
-      ) : null}
+      <View style={{ gap: 12 }}>
+        <SegmentedControl
+          segments={labels}
+          value={labels[tab]}
+          onChange={(s) => setTab(labels.indexOf(s))}
+          dark={false}
+        />
+        {history.length ? (
+          <View style={{ gap: 10 }}>
+            {history.map((a) => (
+              <ApptRow key={a.id} appt={a} />
+            ))}
+          </View>
+        ) : (
+          <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted }}>
+            {t(tab === 0 ? 'records.noAttended' : 'records.noMissed')}
+          </Text>
+        )}
+      </View>
     </View>
   );
 }

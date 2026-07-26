@@ -1,15 +1,22 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { Easing, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
-// Collapsing tab bar: 0 = the full five-orb dial, 1 = every orb folded into one
-// plus button at the `more` position. Scrolling down collapses it, scrolling up
-// or tapping the plus opens it back out. Every scrollable client screen feeds
-// its offset to applyHideOnScroll; PagerTabBar reads the same shared value.
+// Auto-hiding tab bar: 0 = bar resting at the bottom edge, 1 = slid fully off
+// screen. Scrolling down hides it, scrolling up brings it back. Every
+// scrollable client screen feeds its offset to applyHideOnScroll; PagerTabBar
+// reads the same shared value.
 // Kept on the UI thread — a JS round-trip per scroll frame would stutter the
 // very gesture driving it.
 const TabBarCollapsedContext = createContext<SharedValue<number> | null>(null);
 
-const EASE = { duration: 260, easing: Easing.out(Easing.cubic) };
+// Eased *start* as well as end: out-cubic leaves at full speed on frame one,
+// which on the hide (fired mid-scroll, while the content is already moving)
+// reads as the bar being yanked off rather than travelling.
+// Same curve both ways, but coming back is a touch quicker than leaving — the
+// bar is what you're reaching for when you scroll up, and waiting on it is worse
+// than watching it go.
+const HIDE_EASE = { duration: 440, easing: Easing.inOut(Easing.cubic) };
+const SHOW_EASE = { duration: 360, easing: Easing.inOut(Easing.cubic) };
 
 // The value is created by the caller so the pager can also reset it — see
 // expandTabBar, called when the page changes.
@@ -17,20 +24,20 @@ export function TabBarVisibilityProvider({ value, children }: { value: SharedVal
   return <TabBarCollapsedContext.Provider value={value}>{children}</TabBarCollapsedContext.Provider>;
 }
 
-// Open the dial regardless of scroll state. Each page tracks its own direction,
-// so without this a tab switched to from a scrolled-down page would open still
-// collapsed, with no scroll of its own to restore it.
+// Show the bar regardless of scroll state. Each page tracks its own direction,
+// so without this a tab switched to from a scrolled-down page would open with
+// the bar still hidden, and no scroll of its own to restore it.
 export function expandTabBar(collapsed: SharedValue<number>) {
-  collapsed.value = withTiming(0, EASE);
+  collapsed.value = withTiming(0, SHOW_EASE);
 }
 
-// null outside the client tabs (the vet stack has no dial) — consumers no-op.
+// null outside the client tabs (the vet stack has no auto-hide) — consumers no-op.
 export const useTabBarCollapsed = () => useContext(TabBarCollapsedContext);
-// Scroll noise below this doesn't count as a direction — otherwise the dial
+// Scroll noise below this doesn't count as a direction — otherwise the bar
 // flickers on the tiny jitter a finger makes while holding still. Low, because
 // collapsing is cheap to undo: a flick up opens it again.
 const DELTA = 3;
-// Within this much of the top the dial always opens — the page has barely
+// Within this much of the top the bar always shows — the page has barely
 // moved, so there's no content worth the extra room yet.
 const TOP_ZONE = 8;
 
@@ -62,6 +69,6 @@ export function applyHideOnScroll(s: TabBarAutoHide, y: number) {
   // the dial never arrives.
   if (next !== s.target.value) {
     s.target.value = next;
-    s.collapsed.value = withTiming(next, EASE);
+    s.collapsed.value = withTiming(next, next ? HIDE_EASE : SHOW_EASE);
   }
 }

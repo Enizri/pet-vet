@@ -1,9 +1,13 @@
 import {
+  attendedAppointments,
   isApptDone,
   isSlotPast,
+  missedAppointments,
   nextDays,
   recentAppointments,
+  setPendingPet,
   slotDate,
+  takePendingPet,
   TIMES,
   upcomingAppointments,
 } from '@/lib/booking';
@@ -122,5 +126,45 @@ describe('recentAppointments', () => {
     const result = recentAppointments([cancelled, futureScheduled, older, newer, pastScheduled], NOW);
 
     expect(result.map((a) => a.id)).toEqual(['past-scheduled', 'newer', 'older']);
+  });
+});
+
+// A booking the owner cancelled, or one whose slot passed while still merely
+// scheduled, must not read as a visit the pet attended.
+describe('attendedAppointments / missedAppointments', () => {
+  const cancelled = makeAppt({ id: 'cancelled', status: 'cancelled', scheduled_at: '2026-07-10T00:00:00' });
+  const cancelledFuture = makeAppt({
+    id: 'cancelled-future',
+    status: 'cancelled',
+    scheduled_at: '2026-07-25T00:00:00',
+  });
+  const futureScheduled = makeAppt({ id: 'future', status: 'scheduled', scheduled_at: '2026-07-20T00:00:00' });
+  const pastScheduled = makeAppt({ id: 'no-show', status: 'scheduled', scheduled_at: '2026-07-16T00:00:00' });
+  const older = makeAppt({ id: 'older', status: 'completed', scheduled_at: '2026-07-01T00:00:00' });
+  const newer = makeAppt({ id: 'newer', status: 'completed', scheduled_at: '2026-07-15T00:00:00' });
+  const all = [cancelled, cancelledFuture, futureScheduled, pastScheduled, older, newer];
+
+  it('counts only completed visits as attended, newest first', () => {
+    expect(attendedAppointments(all).map((a) => a.id)).toEqual(['newer', 'older']);
+  });
+
+  it('files cancellations and no-shows as missed, and never a future booking', () => {
+    expect(missedAppointments(all, NOW).map((a) => a.id)).toEqual(['cancelled-future', 'no-show', 'cancelled']);
+  });
+
+  it('puts every past appointment in exactly one bucket', () => {
+    const attended = attendedAppointments(all).map((a) => a.id);
+    const missed = missedAppointments(all, NOW).map((a) => a.id);
+    expect(attended.filter((id) => missed.includes(id))).toEqual([]);
+    expect([...attended, ...missed].sort()).toEqual(['cancelled', 'cancelled-future', 'newer', 'no-show', 'older']);
+  });
+});
+
+describe('pending pet handoff', () => {
+  it('hands the picked pet over once, then falls back to the primary pet', () => {
+    setPendingPet('pet-2');
+    expect(takePendingPet()).toBe('pet-2');
+    // A second booking started from the Appointments tab must not inherit it.
+    expect(takePendingPet()).toBeNull();
   });
 });

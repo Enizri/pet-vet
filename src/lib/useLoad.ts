@@ -29,15 +29,27 @@ export function usePageVisible(): boolean {
 // Default no-op so Loading outside the pager (vet, auth) is unaffected.
 export const TabBarLoadingContext = createContext<(delta: 1 | -1) => void>(() => {});
 
+// Clear of a typical screen transition with room to spare. Only the seeded
+// path waits this long, and only to avoid re-rendering a screen mid-transition
+// — being a beat late to correct data the user is already looking at costs
+// nothing.
+const SEEDED_REFETCH_MS = 600;
+
 // Loads data when the screen gains focus, so writes on other tabs (a new
 // appointment, a sent message) are reflected when you return. (No realtime —
 // see the plan; refetch-on-focus is the MVP stand-in.)
-export function useLoad<T>(loader: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
+// `initial` is for screens that can answer themselves synchronously (a prefetch
+// that already landed) — without it the first commit is always the empty one and
+// the real content arrives a render later, which on a screen being transitioned
+// onto is a swap in the middle of the animation. Only read on mount; the focus
+// effect below still refetches, so a stale seed is corrected, not trusted.
+export function useLoad<T>(loader: () => Promise<T>, initial: T | null = null) {
+  const [data, setData] = useState<T | null>(initial);
+  const [loading, setLoading] = useState(initial === null);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loaderRef = useRef(loader);
+  const seeded = useRef(initial !== null);
   // Keep the latest loader without re-running the focus effect (its deps are []).
   useEffect(() => {
     loaderRef.current = loader;
@@ -70,6 +82,18 @@ export function useLoad<T>(loader: () => Promise<T>) {
 
   useFocusEffect(
     useCallback(() => {
+      // A seeded screen already has the answer on screen, so the refetch is a
+      // correction, not a load — landing a setData mid-arrival costs a commit
+      // where there's no frame to spare, to redraw values that are almost always
+      // identical. Wait it out.
+      if (seeded.current) {
+        seeded.current = false;
+        const id = setTimeout(reload, SEEDED_REFETCH_MS);
+        // Cleanup is on blur as well as unmount: pushing onward inside the
+        // window drops the refetch, and coming back re-runs this effect with
+        // the seed already spent, so it reloads then.
+        return () => clearTimeout(id);
+      }
       reload();
     }, [reload]),
   );

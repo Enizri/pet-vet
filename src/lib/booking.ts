@@ -6,6 +6,23 @@ export function isApptDone(appt: Appointment, now = Date.now()): boolean {
   return appt.status === 'completed' || new Date(appt.scheduled_at).getTime() < now;
 }
 
+// Which pet home's booking pill was pressed for, handed to the wizard's first
+// step. ponytail: a module var and not a route param — home lands on the
+// Appointments *tab*, whose params merge on every tab switch, so a param would
+// outlive the booking it was picked for. Read once and cleared, so a booking
+// started later from the tab itself falls back to the primary pet.
+let pendingPetId: string | null = null;
+
+export function setPendingPet(id: string): void {
+  pendingPetId = id;
+}
+
+export function takePendingPet(): string | null {
+  const id = pendingPetId;
+  pendingPetId = null;
+  return id;
+}
+
 export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const TIMES = [
@@ -65,4 +82,24 @@ export function recentAppointments(appts: Appointment[], now = Date.now()): Appo
   return appts
     .filter((a) => a.status !== 'cancelled' && (a.status === 'completed' || new Date(a.scheduled_at).getTime() < now))
     .sort((a, b) => new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime());
+}
+
+const newestFirst = (a: Appointment, b: Appointment) =>
+  new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime();
+
+// Visits the pet actually turned up for — the only ones that count as history.
+export function attendedAppointments(appts: Appointment[]): Appointment[] {
+  return appts.filter((a) => a.status === 'completed').sort(newestFirst);
+}
+
+// Booked but never happened: cancelled, or the slot passed while still merely
+// scheduled (a no-show).
+// ponytail: derived from the three existing statuses instead of a 'no-show'
+// migration. Ceiling: a visit the vet forgot to mark completed reads as missed,
+// and a cancellation for a future date lands here right away. Add the status if
+// that ambiguity starts mattering.
+export function missedAppointments(appts: Appointment[], now = Date.now()): Appointment[] {
+  return appts
+    .filter((a) => a.status === 'cancelled' || (a.status === 'scheduled' && new Date(a.scheduled_at).getTime() < now))
+    .sort(newestFirst);
 }

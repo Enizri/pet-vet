@@ -3,7 +3,7 @@ import { Keyboard, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, T
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { useTabBarSpace } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { useSharedScreenBackground } from '@/components/ui/SharedScreenBackground';
@@ -46,7 +46,8 @@ export default function Messages() {
     };
   }, []);
 
-  if (loading && !messages.length) return <Loading />;
+  // Title, then the message bubbles.
+  if (loading && !messages.length) return <SkeletonScreen shapes={[40, 64, 88, 64, 88]} />;
   if (error && !messages.length) return <ErrorView message={error} onRetry={reload} />;
 
   return (

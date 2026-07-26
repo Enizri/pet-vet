@@ -6,6 +6,23 @@ function locale(): string {
   return getLang() === 'he' ? 'he-IL' : 'en-US';
 }
 
+// Constructing an Intl formatter is a native ICU call, not a JS one, and these
+// are called from render — the pet profile built four of them in the commit the
+// morph transition lands on. Cached per locale+shape; two locales and a handful
+// of shapes, so no eviction.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function fmt(opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const loc = locale();
+  const key = loc + JSON.stringify(opts);
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(loc, opts);
+    formatters.set(key, f);
+  }
+  return f;
+}
+
 // Time-of-day greeting for the home hero.
 export function greeting(): string {
   const h = new Date().getHours();
@@ -29,21 +46,18 @@ export function ageString(birthdate: string | null): string {
 }
 
 export function formatTime(iso: string): string {
-  const d = new Date(iso);
-  return new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(d);
+  return fmt({ hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 }
 
 // "Wed, May 22 • 10:00 AM" (locale-aware)
 export function formatApptDateTime(iso: string): string {
-  const d = new Date(iso);
-  const day = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric' }).format(d);
+  const day = fmt({ weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
   return `${day} • ${formatTime(iso)}`;
 }
 
 // "May 22, 2024" (locale-aware)
 export function formatLongDate(iso: string): string {
-  const d = new Date(iso);
-  return new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+  return fmt({ month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso));
 }
 
 // Chat timestamp: time today, otherwise weekday + time
@@ -52,7 +66,7 @@ export function formatChatTime(iso: string): string {
   const today = new Date();
   const sameDay = d.toDateString() === today.toDateString();
   if (sameDay) return formatTime(iso);
-  const dow = new Intl.DateTimeFormat(locale(), { weekday: 'short' }).format(d);
+  const dow = fmt({ weekday: 'short' }).format(d);
   return `${dow} ${formatTime(iso)}`;
 }
 

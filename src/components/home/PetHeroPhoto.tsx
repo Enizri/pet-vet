@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useContext, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { petPlaceholderImage } from '@/lib/assets';
 import { Paw } from '@/lib/icons';
+import { prefetchPetProfile } from '@/lib/petProfileData';
 import { colors } from '@/lib/theme';
 import type { Pet } from '@/lib/types';
-import { PageActiveContext } from '@/lib/useLoad';
+import { usePageVisible } from '@/lib/useLoad';
 
 // Photo hero. Full-bleed under the status bar, ending in a wide rounded sweep —
 // the screen wash shows through the corner cutouts, so the "sheet" below needs
@@ -24,12 +25,10 @@ const IMG_SHIFT = 14;
 // starts 2px above the shell and the square top edge hides in status-bar chrome.
 const SWEEP = 38;
 
-// Linear mix of two #RRGGBB colors → [r, g, b].
-function mixRgb(a: string, b: string, t: number): [number, number, number] {
-  const pa = parseInt(a.slice(1), 16);
-  const pb = parseInt(b.slice(1), 16);
-  const ch = (s: number) => Math.round(((pa >> s) & 255) + (((pb >> s) & 255) - ((pa >> s) & 255)) * t);
-  return [ch(16), ch(8), ch(0)];
+// #RRGGBB → [r, g, b].
+function hexRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: () => void }) {
@@ -37,24 +36,33 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
   const photos = pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
   const [index, setIndex] = useState(0);
   // Pager keeps every page mounted — pause the slideshow (interval + image
-  // crossfades) while home isn't the focused page.
-  const active = useContext(PageActiveContext);
+  // crossfades) whenever the user isn't looking at this.
+  const visible = usePageVisible();
+
   useEffect(() => {
-    if (!active || photos.length < 2) return;
+    if (!visible || photos.length < 2) return;
     const timer = setInterval(() => setIndex((i) => (i + 1) % photos.length), SLIDE_MS);
     return () => clearInterval(timer);
-  }, [photos.length, active]);
-  const source = photos.length ? { uri: photos[index % photos.length] } : petPlaceholderImage[pet.species];
+  }, [photos.length, visible]);
+  const uri = photos.length ? photos[index % photos.length] : undefined;
+  const source = uri ? { uri } : petPlaceholderImage[pet.species];
 
-  // Sample the ScreenBackground wash ([bg → promoBg] over the first 55% of the
-  // screen) at the hero's bottom edge, so the photo dissolves into the exact
-  // tone painted behind the content there — no seam, on any screen height.
-  const { height: winH } = useWindowDimensions();
-  const [wr, wg, wb] = mixRgb(colors.bg, colors.promoBg, Math.min(1, HERO_H / winH / 0.55));
+  // Start the profile fetch and the photo decode on press-in, so the pushed
+  // screen has its data by the time it arrives.
+  function warm() {
+    prefetchPetProfile(pet.id);
+    if (uri) Image.prefetch(uri);
+  }
+
+  // The photo dissolves into the page behind it. ScreenBackground paints one
+  // flat tone now (gradients.wash), so that tone is simply colors.bg — no need
+  // to sample where the hero's bottom edge lands.
+  const [wr, wg, wb] = hexRgb(colors.bg);
   const washTone = (a: number) => `rgba(${wr},${wg},${wb},${a})`;
 
   return (
     <Pressable
+      onPressIn={warm}
       onPress={onViewProfile}
       style={{
         // bleed across Screen's 20px horizontal padding; sits flush under the status bar

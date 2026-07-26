@@ -158,7 +158,17 @@ export function QuickActionFab({
             const w = Math.round(e.nativeEvent.layout.width);
             if (!naturalW && w > FAB) setNaturalW(w);
           }}
-          style={[fabBase, { height: FAB, borderRadius: FAB / 2, overflow: 'hidden' }, naturalW ? widthFx : null]}
+          style={[
+            fabBase,
+            { height: FAB, borderRadius: FAB / 2, overflow: 'hidden' },
+            // Static resting width first, then the animated one on top. Once
+            // naturalW is known the Pressable is absolutely positioned, so this
+            // view has nothing left to measure — without a plain width it lays
+            // out 0 wide until Reanimated applies widthFx on the UI thread, and
+            // the button pops in a beat after the screen it arrived with.
+            naturalW ? { width: naturalW } : null,
+            naturalW ? widthFx : null,
+          ]}
         >
           <Pressable
             onPress={toggle}
@@ -225,7 +235,10 @@ function ActionRow({
   });
 
   return (
-    <Animated.View style={fx}>
+    // Closed is the resting state, so it's the static style too — a row whose
+    // only opacity comes from the worklet is briefly visible on mount, which is
+    // the same frame the button is trying to arrive on.
+    <Animated.View style={[{ opacity: 0 }, fx]}>
       <Pressable
         onPress={onPress}
         disabled={!enabled}
@@ -272,7 +285,9 @@ function ActionRow({
 }
 
 const fabBase = {
-  backgroundColor: colors.forest,
+  // Same near-black as the bar button (Button / colors.cta), so the floating
+  // control and the committed-action bar read as one family.
+  backgroundColor: colors.cta,
   alignItems: 'center',
   justifyContent: 'center',
   shadowColor: '#000',

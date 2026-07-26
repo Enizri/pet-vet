@@ -54,3 +54,4 @@ tmp-assets/
 .gstack/
 noProd/
 
+.tmp-design/

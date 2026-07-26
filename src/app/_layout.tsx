@@ -24,6 +24,11 @@ SplashScreen.preventAutoHideAsync();
 // RN 0.82) for its swipe-back card — upstream fix pending, warning is noise.
 LogBox.ignoreLogs(['InteractionManager has been deprecated']);
 
+// `presentation: 'modal'` brings the vertical dismiss gesture and the parent's
+// scale-back with it; the animation name has to be set too, or the stack-wide
+// slide_from_right below wins and the sheet arrives sideways.
+const SHEET = { presentation: 'modal', animation: 'slide_from_bottom' } as const;
+
 function RootNavigator() {
   // Subscribe so the whole Stack re-renders when language changes — every t()
   // call (tab labels, headers, body copy) picks up the new catalog without
@@ -49,7 +54,8 @@ function RootNavigator() {
         // banned since SDK 56): its back swipe follows the finger on Android
         // too, so pushed screens drag back interactively instead of snapping.
         // Response distance = full width → swipe from anywhere, not just the
-        // edge. Landing on the previous screen replays its Reveal cascade.
+        // edge. The screen you land back on is left exactly as it was — see
+        // Reveal, which no longer replays on stack focus.
         gestureEnabled: true,
         gestureResponseDistance: width,
         animation: 'slide_from_right',
@@ -60,10 +66,17 @@ function RootNavigator() {
       <JsStack.Screen name="(tabs)" />
       <JsStack.Screen name="(vet)" />
       <JsStack.Screen name="pet/new" />
+      {/* Every route into the profile — Home's hero and circles, the Pets tab,
+          deep links — is a plain push onto this card. */}
       <JsStack.Screen name="pet/[id]/index" />
       <JsStack.Screen name="pet/[id]/edit" />
-      <JsStack.Screen name="records/[petId]" />
-      <JsStack.Screen name="account/[panel]" />
+      {/* Secondary panels, not destinations: they rise as a sheet over the
+          screen that opened it, which stays visible scaled back behind a dim,
+          and drag down to dismiss. Airbnb's "Price details" / "About this
+          space" (Mobbin: Airbnb — Listing detail) present exactly this way,
+          while a listing itself pushes sideways like the screens above. */}
+      <JsStack.Screen name="records/[petId]" options={SHEET} />
+      <JsStack.Screen name="account/[panel]" options={SHEET} />
       <JsStack.Screen name="book/vet" />
       <JsStack.Screen name="book/service" />
       <JsStack.Screen name="book/date" />
