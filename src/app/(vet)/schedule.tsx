@@ -1,9 +1,9 @@
 import { Alert, RefreshControl, Text, View } from 'react-native';
 import { ApptRow } from '@/components/appointments/ApptRow';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { listVetClients, setAppointmentStatus, type VetClient } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -20,7 +20,16 @@ export default function VetSchedule() {
   const { user } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<VetClient[]>(() => listVetClients(user!.id));
 
-  if (loading && !data) return <Loading />;
+  // Real header, skeleton rows in place of the appointment lists.
+  if (loading && !data)
+    return (
+      <Screen stagger={false} scrollEnabled={false}>
+        <ScreenHeader title={t('vet.scheduleTitle')} />
+        <View style={{ gap: 12 }}>
+          <SkeletonBlocks shapes={[74, 74, 74, 74, 74]} />
+        </View>
+      </Screen>
+    );
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const clients = data ?? [];

@@ -9,8 +9,8 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { Loading } from '@/components/ui/Loading';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { StackHeader } from '@/components/ui/ScreenHeader';
 import { PetPhotoPicker } from '@/components/pet-form/PetPhotoPicker';
 import { PillRow } from '@/components/pet-form/PillRow';
@@ -38,7 +38,22 @@ export function PetFormScreen({ id, isNew }: { id: string; isNew: boolean }) {
     makePrimary,
   } = usePetForm(id, isNew);
 
-  if (loading) return <Loading />;
+  // Real chrome, skeleton fields — photo strip, then the form rows.
+  if (loading)
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <ScreenBackground />
+        <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+          <StackHeader
+            title={isNew ? t('petDetail.newPetTitle') : form.name || t('petDetail.petFallback')}
+            onBack={() => router.back()}
+          />
+          <View style={{ padding: 20, gap: 12 }}>
+            <SkeletonBlocks shapes={[110, 56, 56, 56, 56]} />
+          </View>
+        </SafeAreaView>
+      </View>
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

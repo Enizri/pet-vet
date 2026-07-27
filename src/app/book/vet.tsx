@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
 import { BookScreen } from '@/components/appointments/BookScreen';
 import { VetPicker } from '@/components/appointments/VetPicker';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { getProfile, listVets, type VetOption } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
@@ -23,7 +24,15 @@ export default function BookVet() {
     return { vets, boundVetId: profile?.selected_vet_id ?? null };
   });
 
-  if (loading && !data) return <Loading />;
+  // Full chrome up immediately; vet cards arrive as skeleton shapes.
+  if (loading && !data)
+    return (
+      <BookScreen title={t('appts.chooseVet')} subtitle={petName ? t('appts.forPet', { name: petName }) : undefined}>
+        <View style={{ gap: 12 }}>
+          <SkeletonBlocks shapes={[96, 96, 96]} />
+        </View>
+      </BookScreen>
+    );
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   // A client bound to a vet (arrived via that vet's invite) may only book with

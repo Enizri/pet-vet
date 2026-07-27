@@ -1,13 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { BookScreen } from '@/components/appointments/BookScreen';
 import { DayPicker } from '@/components/appointments/DayPicker';
 import { TimeSlotPicker } from '@/components/appointments/TimeSlotPicker';
 import { Button } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { getBookedSlots, getPet, getPrimaryPet } from '@/lib/api';
 import { CTA_LABEL, isSlotPast, nextDays, slotDate, TIMES } from '@/lib/booking';
 import { t } from '@/lib/i18n';
@@ -64,15 +64,25 @@ export default function BookDate() {
     refetchTaken: reload,
   });
 
-  if (loading && !data) return <Loading />;
-  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
-
-  const allGone = TIMES.every((slot) => isSlotPast(day, slot) || taken.has(slotDate(day, slot).getTime()));
   // Which pet this is for, when it isn't simply the primary one. The name comes
   // with the params (the step that picked the pet already had it) — data.pet is
   // fetched for the booking itself, not to be read back here.
   const withVet = t('home.withVet', { name: vetName || t('apptUi.veterinarian') });
   const subtitle = params.petName ? `${params.petName} • ${withVet}` : withVet;
+
+  // Full chrome up immediately; the pickers arrive as skeleton shapes in their
+  // own footprint — day strip, hour grid, CTA.
+  if (loading && !data)
+    return (
+      <BookScreen title={t('appts.selectDateTime')} subtitle={subtitle}>
+        <View style={{ gap: 12 }}>
+          <SkeletonBlocks shapes={[76, 250, 54]} />
+        </View>
+      </BookScreen>
+    );
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
+
+  const allGone = TIMES.every((slot) => isSlotPast(day, slot) || taken.has(slotDate(day, slot).getTime()));
 
   return (
     <BookScreen title={t('appts.selectDateTime')} subtitle={subtitle}>

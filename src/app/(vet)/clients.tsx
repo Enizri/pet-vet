@@ -2,9 +2,9 @@ import { RefreshControl, Text, View } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { listVetClients, type VetClient } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { upcomingAppointments } from '@/lib/booking';
@@ -26,7 +26,17 @@ export default function VetClients() {
   const { user } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<VetClient[]>(() => listVetClients(user!.id));
 
-  if (loading && !data) return <Loading />;
+  // Real header, skeleton content — the screen is already here and filling in,
+  // not a detour through a loader.
+  if (loading && !data)
+    return (
+      <Screen stagger={false} scrollEnabled={false}>
+        <ScreenHeader title={t('vet.clientsTitle')} />
+        <View style={{ gap: 12 }}>
+          <SkeletonBlocks shapes={[150, 150, 150]} />
+        </View>
+      </Screen>
+    );
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const clients = data ?? [];
