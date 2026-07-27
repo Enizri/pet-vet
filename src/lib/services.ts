@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { VisitType } from '@/lib/types';
 
 // The curated service menu is a static constant — it never changes at runtime,
@@ -20,86 +21,42 @@ export type Service = {
   icon: ServiceIcon;
 };
 
+// name/desc resolve through t() at property read, not module load — same getter
+// trick as CTA_LABEL in lib/booking, so the menu follows the active language.
+// Bookings persist service_name as the text the client saw when booking.
+function svc(name: Parameters<typeof t>[0], desc: Parameters<typeof t>[0], price: string, icon: ServiceIcon): Service {
+  return {
+    get name() {
+      return t(name);
+    },
+    get desc() {
+      return t(desc);
+    },
+    price,
+    icon,
+  };
+}
+
 // Exact menu from the petVet prototype (In-Clinic & Home Visit share the
 // same services; only the description wording for "Wellness Check" differs by venue).
 export const SERVICES: Record<VisitType, Service[]> = {
   'In-Clinic': [
-    {
-      name: 'Wellness Check',
-      desc: 'Routine exam and wellness review in the comfort of our clinic.',
-      price: '$250',
-      icon: 'heart',
-    },
-    {
-      name: 'Vaccine & Prevention',
-      desc: 'Core vaccines and parasite prevention.',
-      price: '$275',
-      icon: 'shield',
-    },
-    {
-      name: 'Sick Visit',
-      desc: 'For new or existing health concerns.',
-      price: '$300',
-      icon: 'cross',
-    },
-    {
-      name: 'Senior Pet Care',
-      desc: 'Comprehensive senior wellness and diagnostics.',
-      price: '$350',
-      icon: 'paw',
-    },
+    svc('svc.wellness', 'svc.wellnessClinicDesc', '$250', 'heart'),
+    svc('svc.vaccine', 'svc.vaccineDesc', '$275', 'shield'),
+    svc('svc.sick', 'svc.sickDesc', '$300', 'cross'),
+    svc('svc.senior', 'svc.seniorDesc', '$350', 'paw'),
   ],
   'Home Visit': [
-    {
-      name: 'Wellness Check',
-      desc: 'Routine exam and wellness review in the comfort of your home.',
-      price: '$250',
-      icon: 'heart',
-    },
-    {
-      name: 'Vaccine & Prevention',
-      desc: 'Core vaccines and parasite prevention.',
-      price: '$275',
-      icon: 'shield',
-    },
-    {
-      name: 'Sick Visit',
-      desc: 'For new or existing health concerns.',
-      price: '$300',
-      icon: 'cross',
-    },
-    {
-      name: 'Senior Pet Care',
-      desc: 'Comprehensive senior wellness and diagnostics.',
-      price: '$350',
-      icon: 'paw',
-    },
+    svc('svc.wellness', 'svc.wellnessHomeDesc', '$250', 'heart'),
+    svc('svc.vaccine', 'svc.vaccineDesc', '$275', 'shield'),
+    svc('svc.sick', 'svc.sickDesc', '$300', 'cross'),
+    svc('svc.senior', 'svc.seniorDesc', '$350', 'paw'),
   ],
   Virtual: [
-    {
-      name: 'Behavior Consultation',
-      desc: 'Anxiety, behavior changes, or training support.',
-      price: '$200',
-      icon: 'brain',
-    },
-    {
-      name: 'Skin & Allergy Support',
-      desc: 'Itching, rashes, or skin irritations.',
-      price: '$175',
-      icon: 'shield',
-    },
-    {
-      name: 'Nutrition Guidance',
-      desc: 'Diet, weight management, or feeding questions.',
-      price: '$150',
-      icon: 'bowl',
-    },
-    {
-      name: 'General Wellness Check',
-      desc: 'General questions & wellness advice.',
-      price: '$150',
-      icon: 'heart',
-    },
+    svc('svc.behavior', 'svc.behaviorDesc', '$200', 'brain'),
+    svc('svc.skin', 'svc.skinDesc', '$175', 'shield'),
+    svc('svc.nutrition', 'svc.nutritionDesc', '$150', 'bowl'),
+    svc('svc.virtualWellness', 'svc.virtualWellnessDesc', '$150', 'heart'),
   ],
 };
 
