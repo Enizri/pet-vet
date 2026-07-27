@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/Enizri/pet-vet/compare/v0.9.0...v0.10.0) (2026-07-27)
+
+
+### Features
+
+* **client:** end-client UX — pet deck, profile morph, skeleton loading, service i18n ([cb015a9](https://github.com/Enizri/pet-vet/commit/cb015a99fd1abe04128c3e8a07f7a847bb9ed760))
+* **client:** gesture-driven cyclic pet deck, booking and appointments UX ([0f9fceb](https://github.com/Enizri/pet-vet/commit/0f9fceb5dec7773895f7eb49db3502e3da814d78))
+* **client:** localize booking service menu ([e4d737f](https://github.com/Enizri/pet-vet/commit/e4d737f08ffea08ffb967f28679e606d9cb7ffd9))
+* **client:** replace paw loader with skeleton screens ([23d299a](https://github.com/Enizri/pet-vet/commit/23d299a4893f9d464753a1d1f946c2cd04c35888))
+* **client:** smooth card-to-page pet profile open ([f47a5d8](https://github.com/Enizri/pet-vet/commit/f47a5d8bbf23fb85963671a9789b6aa0c2361e64))
+
 ## [0.9.0](https://github.com/Enizri/pet-vet/compare/v0.8.0...v0.9.0) (2026-07-26)
 
 
