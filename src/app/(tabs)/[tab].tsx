@@ -1,14 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, useWindowDimensions, View } from 'react-native';
-import Animated, {
-  runOnJS,
-  runOnUI,
-  scrollTo,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
+import Animated, { runOnUI, scrollTo, useAnimatedRef, useSharedValue } from 'react-native-reanimated';
 import { PagerTabBar } from '@/components/ui/PagerTabBar';
 import { ScreenBackground } from '@/components/ui/ScreenBackground';
 import { SharedScreenBackgroundContext } from '@/components/ui/SharedScreenBackground';
@@ -33,14 +26,6 @@ const SCREEN_BY_TAB: Record<string, () => React.JSX.Element> = {
 };
 const SCREENS = ORDER.map((name) => SCREEN_BY_TAB[name]);
 const HOME_INDEX = ORDER.indexOf('home');
-const LAST_INDEX = SCREENS.length - 1;
-
-// A page and the two a single swipe can reach.
-function neighbourhood(index: number): number[] {
-  const pages: number[] = [];
-  for (let i = Math.max(0, index - 1); i <= Math.min(LAST_INDEX, index + 1); i++) pages.push(i);
-  return pages;
-}
 
 export default function TabPager() {
   // Subscribe so dial labels + every page re-render on language switch.
@@ -53,49 +38,28 @@ export default function TabPager() {
   const startIndex = paramIndex === -1 ? HOME_INDEX : paramIndex;
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   // First-paint position only. Frozen: re-applying contentOffset on the
-  // setParams re-render snaps the ScrollView and kills the animated scrollTo.
+  // setParams re-render fights the scrollTo that actually places the page.
   const [initialOffsetX] = useState(() => startIndex * width);
   const selectedRef = useRef(startIndex);
   const [selected, setSelected] = useState(startIndex);
-  const progress = useSharedValue(startIndex);
-  const pageWidth = useSharedValue(width);
-  // Last index the live scroll offset has crossed into — guards markActive so it
-  // fires once per crossing, not every scroll frame.
-  const activeIdx = useSharedValue(startIndex);
   const [loadingCount, setLoadingCount] = useState(0);
   const reportLoading = useCallback((delta: 1 | -1) => setLoadingCount((c) => c + delta), []);
-  // Which pages have been built. The strip is five full screens side by side and
-  // nothing here ever unmounts them, so opening on Home used to leave the pet
-  // reels decoding window-sized photos and every other tab's frosted cards
-  // compositing behind whatever you were actually looking at — which is the
-  // frame budget the pet-photo morph then has to animate inside of.
+  // Which pages have been built. Only the tab you picked: swiping is off, so no
+  // neighbour is ever one gesture away and mounting them just leaves pet reels
+  // decoding window-sized photos and other tabs' frosted cards compositing
+  // behind whatever you're actually looking at.
   //
-  // Build the current page and its two neighbours, and keep whatever has been
-  // built: a page one swipe away is always ready, so the strip still scrubs
-  // without mounting mid-gesture, and a tab you return to is exactly as you left
-  // it (scroll position, chat draft, fetched data) rather than remounting.
-  const [built, setBuilt] = useState(() => new Set(neighbourhood(startIndex)));
-  // Widen before the scroll starts, not after it lands — a page added once the
-  // offset has already crossed into it mounts inside the running animation.
+  // Whatever has been built stays built, so a tab you return to is exactly as
+  // you left it (scroll position, chat draft, fetched data).
+  const [built, setBuilt] = useState(() => new Set([startIndex]));
   const build = useCallback((index: number) => {
-    setBuilt((prev) => {
-      const next = neighbourhood(index);
-      if (next.every((i) => prev.has(i))) return prev;
-      const merged = new Set(prev);
-      for (const i of next) merged.add(i);
-      return merged;
-    });
+    setBuilt((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
   }, []);
   // Dial collapse state, owned here so a page change can open it back up.
   const tabBarCollapsed = useSharedValue(0);
 
-  useEffect(() => {
-    pageWidth.value = width;
-  }, [width, pageWidth]);
-
-  // Flip `selected` the moment a swipe crosses into a new page, so the dial
-  // icon's draw + colour fire mid-swipe instead of waiting for momentum to
-  // settle. The URL param still updates only on settle (onSelected).
+  // Single entry point for a page change: build it, light up its dial icon, and
+  // let the effect below put the strip on it.
   // Also un-hides the dial: each page tracks its own scroll direction, so a tab
   // arrived at from a scrolled-down one would otherwise open with no bar.
   const markActive = useCallback(
@@ -108,71 +72,49 @@ export default function TabPager() {
     [build, tabBarCollapsed],
   );
 
-  const scrollHandler = useAnimatedScrollHandler(
-    {
-      onScroll: (e) => {
-        const w = pageWidth.value || 1;
-        progress.value = e.contentOffset.x / w;
-        const idx = Math.min(LAST_INDEX, Math.max(0, Math.round(progress.value)));
-        if (idx !== activeIdx.value) {
-          activeIdx.value = idx;
-          runOnJS(markActive)(idx);
-        }
-      },
-    },
-    [markActive],
-  );
-
   const goToPage = useCallback(
-    (index: number, animated: boolean) => {
+    (index: number) => {
       const x = index * width;
       runOnUI(() => {
         'worklet';
-        scrollTo(scrollRef, x, 0, animated);
+        scrollTo(scrollRef, x, 0, false);
       })();
     },
     [scrollRef, width],
   );
 
-  // External navigation (router.navigate('/appointments') from home's quick
-  // actions) updates the param on this mounted screen; animate to match.
-  // Build the destination first: this jumps whole pages at a time (Home's quick
-  // actions land on Appointments), so the target isn't a neighbour and would
-  // otherwise mount part-way through the scroll it's the destination of.
+  // Cut, don't scrub: the strip is an implementation detail, so land on the page
+  // that was tapped instead of sliding the three between it and here past the
+  // user. Runs after the render that mounts the page, so the cut never lands on
+  // an empty slot. Re-runs on rotation (goToPage closes over width), which also
+  // covers the flaky first-paint contentOffset.
   useEffect(() => {
-    if (paramIndex >= 0 && paramIndex !== selectedRef.current) {
-      build(paramIndex);
-      goToPage(paramIndex, true);
-    }
-  }, [paramIndex, build, goToPage]);
+    goToPage(selected);
+  }, [selected, goToPage]);
 
-  // Sync initial page after layout (contentOffset alone is flaky on first paint).
+  // External navigation (router.navigate('/appointments') from home's quick
+  // actions) updates the param on this mounted screen; follow it.
   useEffect(() => {
-    goToPage(startIndex, false);
-    // mount / rotation only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width]);
+    if (paramIndex >= 0 && paramIndex !== selectedRef.current) markActive(paramIndex);
+  }, [paramIndex, markActive]);
 
   // Parity with the old tab bar's backBehavior 'firstRoute': back from a
-  // non-home page slides home; back from home exits.
+  // non-home page goes home; back from home exits.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (selectedRef.current !== HOME_INDEX) {
-        goToPage(HOME_INDEX, true);
+        markActive(HOME_INDEX);
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [goToPage]);
+  }, [markActive]);
 
   if (paramIndex === -1) return <Redirect href="/home" />;
 
   const onSelected = (index: number) => {
-    selectedRef.current = index;
-    setSelected(index);
-    build(index);
-    expandTabBar(tabBarCollapsed); // a tap lands on a page: bar comes back
+    markActive(index); // a tap lands on a page: bar comes back
     if (ORDER[index] !== tab) router.setParams({ tab: ORDER[index] });
   };
 
@@ -185,20 +127,18 @@ export default function TabPager() {
               which is one more thing moving during a transition that is meant to
               read as a single sheet growing. Home simply stays put behind it. */}
           <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-            {/* One wash for every client tab — same canvas as home, continuous while scrubbing. */}
+            {/* One wash for every client tab — same canvas as home, unbroken across tab changes. */}
             <ScreenBackground />
             {/* LTR page strip so dial index ↔ offset stay 1:1 even when the app is RTL. */}
             <Animated.ScrollView
               ref={scrollRef}
               horizontal
               // Tabs change by tapping the bar only. The strip stays a
-              // ScrollView because scrollTo is still what animates between
-              // pages — it just doesn't take a finger.
+              // ScrollView because scrollTo is still how a page is put on
+              // screen — it just cuts there instead of taking a finger.
               scrollEnabled={false}
               bounces={false}
               showsHorizontalScrollIndicator={false}
-              scrollEventThrottle={16}
-              onScroll={scrollHandler}
               style={{
                 flex: 1,
                 direction: 'ltr',
@@ -209,7 +149,7 @@ export default function TabPager() {
               {SCREENS.map((PageScreen, i) => (
                 <View key={ORDER[i]} style={{ width, flex: 1, backgroundColor: 'transparent' }} collapsable={false}>
                   {/* Empty slot keeps the strip's geometry — page i must stay at
-                      i * width for the dial and snapToInterval to line up. */}
+                      i * width for the dial and the jump offset to line up. */}
                   {built.has(i) ? (
                     <PageActiveContext.Provider value={i === selected}>
                       <PageScreen />
@@ -222,15 +162,7 @@ export default function TabPager() {
             Hidden while the visible page still shows its full-screen loader. */}
             {loadingCount === 0 && (
               <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-                <PagerTabBar
-                  selected={selected}
-                  onTabPress={(i) => {
-                    // Built before the scroll, not by onSelected after it.
-                    build(i);
-                    goToPage(i, true);
-                    onSelected(i);
-                  }}
-                />
+                <PagerTabBar selected={selected} onTabPress={onSelected} />
               </View>
             )}
           </View>

@@ -37,6 +37,7 @@ import { MedicalFile, type RecordSection } from '@/components/more/MedicalFile';
 import { InfoCell } from '@/components/pets/InfoCell';
 import { cachedPet } from '@/lib/api';
 import { petPlaceholderImage } from '@/lib/assets';
+import { setPendingPet } from '@/lib/booking';
 import { ageString, formatLongDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import {
@@ -142,7 +143,21 @@ function PetPageBackdrop({ pet, photoStyle }: { pet: Pet | null; photoStyle?: St
 
 // The pet profile page: one scroll, a full-bleed photo behind it, and the
 // content card riding up over the photo's bottom edge.
-export function PetProfileView({ id, onBack }: { id: string; onBack: () => void }) {
+export function PetProfileView({
+  id,
+  onBack,
+  leading,
+  bottomSpace = 0,
+}: {
+  id: string;
+  onBack?: () => void;
+  // What sits in the top-leading slot. Defaults to a back button when the page
+  // was pushed; a tab hosting this page has nothing to go back to and puts its
+  // own control there instead.
+  leading?: React.ReactNode;
+  // Extra room under the page for chrome this view doesn't own — a tab bar.
+  bottomSpace?: number;
+}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -187,7 +202,12 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
       key: 'book',
       Icon: CalendarPlus,
       label: t('petProfile.actionBook'),
-      onPress: () => router.navigate('/appointments'),
+      // Booking from a pet's own page already knows whose visit it is — hand the
+      // pet to the Appointments tab so it says so and doesn't ask again.
+      onPress: () => {
+        if (pet) setPendingPet(pet);
+        router.navigate('/appointments');
+      },
     },
     {
       key: 'message',
@@ -226,7 +246,7 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
             minHeight: height - SEAM,
             paddingHorizontal: 20,
             paddingTop: 18,
-            paddingBottom: quickActionSpace,
+            paddingBottom: quickActionSpace + bottomSpace,
             backgroundColor: colors.bg,
             borderTopLeftRadius: radius.xxl,
             borderTopRightRadius: radius.xxl,
@@ -354,9 +374,14 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
           justifyContent: 'space-between',
         }}
       >
-        <PhotoIconButton onPress={onBack} label={t('ui.back')}>
-          <Back size={18} color={colors.ink} strokeWidth={2} />
-        </PhotoIconButton>
+        {leading ??
+          (onBack ? (
+            <PhotoIconButton onPress={onBack} label={t('ui.back')}>
+              <Back size={18} color={colors.ink} strokeWidth={2} />
+            </PhotoIconButton>
+          ) : (
+            <View />
+          ))}
         {pet ? (
           <PhotoIconButton
             onPress={() => router.push({ pathname: '/pet/[id]/edit', params: { id } })}
@@ -372,14 +397,19 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
           it's simply there instead of flying up the page a beat late. Gone only
           when the page has resolved to no pet. */}
       {pet || loading ? (
-        <QuickActionFab label={t('petProfile.quickActions')} actions={quickActions} collapsed={folded} />
+        <QuickActionFab
+          label={t('petProfile.quickActions')}
+          actions={quickActions}
+          collapsed={folded}
+          lift={bottomSpace}
+        />
       ) : null}
     </View>
   );
 }
 
 // Round control that has to stay legible on any photo.
-function PhotoIconButton({
+export function PhotoIconButton({
   onPress,
   label,
   children,

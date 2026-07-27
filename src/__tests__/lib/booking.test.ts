@@ -1,5 +1,6 @@
 import {
   attendedAppointments,
+  bookingPetFor,
   isApptDone,
   isSlotPast,
   missedAppointments,
@@ -161,10 +162,25 @@ describe('attendedAppointments / missedAppointments', () => {
 });
 
 describe('pending pet handoff', () => {
-  it('hands the picked pet over once, then falls back to the primary pet', () => {
-    setPendingPet('pet-2');
-    expect(takePendingPet()).toBe('pet-2');
-    // A second booking started from the Appointments tab must not inherit it.
+  it('hands the picked pet over once, name and all', () => {
+    setPendingPet({ id: 'pet-2', name: 'Luna' });
+    expect(takePendingPet()).toEqual({ id: 'pet-2', name: 'Luna' });
+    // Opening the tab from the bar must not inherit it — that path asks who the
+    // visit is for instead.
     expect(takePendingPet()).toBeNull();
+  });
+
+  const luna = { id: 'pet-2', name: 'Luna' };
+  const rex = { id: 'pet-1', name: 'Rex' };
+
+  it('only asks which pet when there is actually a choice', () => {
+    // One pet: nothing to ask, the tab names it straight away.
+    expect(bookingPetFor(null, [rex])).toEqual(rex);
+    // Several: the tab shows the picker until one is chosen.
+    expect(bookingPetFor(null, [rex, luna])).toBeNull();
+    // A pet handed over by home or a pet profile wins over both.
+    expect(bookingPetFor(luna, [rex, luna])).toEqual(luna);
+    // No pets at all books nobody — the wizard's "add a pet first" catches it.
+    expect(bookingPetFor(null, [])).toBeNull();
   });
 });

@@ -28,6 +28,7 @@ export default function BookDate() {
     vetName: string;
     serviceIdx: string;
     petId?: string;
+    petName?: string;
   }>();
   const visitType = asVisitType(params.visitType);
   const vetId = params.vetId ?? '';
@@ -67,9 +68,11 @@ export default function BookDate() {
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const allGone = TIMES.every((slot) => isSlotPast(day, slot) || taken.has(slotDate(day, slot).getTime()));
-  // Which pet this is for, when it isn't simply the primary one.
+  // Which pet this is for, when it isn't simply the primary one. The name comes
+  // with the params (the step that picked the pet already had it) — data.pet is
+  // fetched for the booking itself, not to be read back here.
   const withVet = t('home.withVet', { name: vetName || t('apptUi.veterinarian') });
-  const subtitle = params.petId && data?.pet ? `${data.pet.name} • ${withVet}` : withVet;
+  const subtitle = params.petName ? `${params.petName} • ${withVet}` : withVet;
 
   return (
     <BookScreen title={t('appts.selectDateTime')} subtitle={subtitle}>

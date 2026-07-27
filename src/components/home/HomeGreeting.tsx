@@ -57,7 +57,10 @@ export function HomeGreeting({ name, pets, onBook }: { name: string; pets: Pet[]
 
   function onPillPress() {
     if (!picker) {
-      onBook();
+      // One pet: nothing to choose, but still say which pet it is — the tab and
+      // the wizard title themselves with it. No pets at all books nobody, and
+      // the wizard's first step offers to add one.
+      onBook(pets[0]);
       return;
     }
     setOpen(!open);

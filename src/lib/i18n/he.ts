@@ -128,6 +128,9 @@ export const he: Record<TKey, string> = {
   'home.labelWellness': 'רווחה',
 
   'appts.title': 'תורים',
+  'appts.forPet': 'עבור {name}',
+  'appts.whoFor': 'עבור מי התור?',
+  'appts.whoForDesc': 'בוחרים חיה וממשיכים משם.',
   'appts.selectService': 'בחירת שירות',
   'appts.chooseVet': 'בחירת וטרינר/ית',
   'appts.selectDateTime': 'בחירת תאריך ושעה',
@@ -153,8 +156,6 @@ export const he: Record<TKey, string> = {
   'petsTab.title': 'חיות המחמד שלי',
   'petsTab.addFirstTitle': 'הוספת חיית המחמד הראשונה',
   'petsTab.addFirstSubtitle': 'גזע, גיל, משקל, אלרגיות ותמונה.',
-  'petsTab.viewReels': 'הצגת חיה אחת בכל פעם',
-  'petsTab.viewCards': 'הצגת כל החיות ככרטיסים',
 
   'vet.clientsTitle': 'לקוחות',
   'vet.noClientsTitle': 'אין עדיין לקוחות',

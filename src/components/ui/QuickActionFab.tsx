@@ -58,12 +58,15 @@ export function QuickActionFab({
   label,
   actions,
   collapsed,
+  lift = 0,
 }: {
   label: string;
   actions: QuickAction[];
   // 0 = extended pill, 1 = folded to the circle. Owned by the screen so its
   // scroll handler can drive it; omit for a pill that never folds.
   collapsed?: SharedValue<number>;
+  // Extra clearance for chrome under the page the host owns — a tab bar.
+  lift?: number;
 }) {
   const insets = useSafeAreaInsets();
   const open = useSharedValue(0);
@@ -124,7 +127,7 @@ export function QuickActionFab({
           is correct (unlike the pager's forced-LTR row). */}
       <View
         pointerEvents="box-none"
-        style={{ position: 'absolute', end: 16, bottom: insets.bottom + BOTTOM_LIFT, alignItems: 'flex-end' }}
+        style={{ position: 'absolute', end: 16, bottom: insets.bottom + BOTTOM_LIFT + lift, alignItems: 'flex-end' }}
       >
         <View
           pointerEvents={isOpen ? 'box-none' : 'none'}

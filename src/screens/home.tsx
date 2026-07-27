@@ -64,7 +64,7 @@ export default function Home() {
         // With one pet the pill books straight away; with several it unfurls the
         // picker and hands the chosen pet to the wizard (lib/booking).
         onBook={(chosen) => {
-          if (chosen) setPendingPet(chosen.id);
+          if (chosen) setPendingPet(chosen);
           router.navigate('/appointments');
         }}
       />

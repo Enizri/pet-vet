@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, renderRouter, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
+import { setPendingPet, takePendingPet } from '@/lib/booking';
 import { getPendingInvite, setPendingInvite, clearPendingInvite } from '@/lib/invite';
 
 // expo-router/testing-library force-mocks reanimated with its stripped-down
@@ -25,10 +26,14 @@ const mockDb: {
   session: { user: { id: string } } | null;
   role: 'client' | 'vet';
   rpc: jest.Mock;
+  pets: Record<string, unknown>[];
 } = {
   session: null,
   role: 'client',
   rpc: jest.fn(),
+  // The owner's pets, for the screens that branch on how many there are.
+  // Empty by default: every other test predates the pets query and expects none.
+  pets: [],
 };
 
 jest.mock('@/lib/supabase', () => {
@@ -63,7 +68,8 @@ jest.mock('@/lib/supabase', () => {
                 : null,
           error: null,
         }),
-      then: (resolve: any, reject: any) => Promise.resolve({ data: [], error: null }).then(resolve, reject),
+      then: (resolve: any, reject: any) =>
+        Promise.resolve({ data: table === 'pets' ? mockDb.pets : [], error: null }).then(resolve, reject),
     };
     for (const m of ['select', 'eq', 'neq', 'in', 'gte', 'lte', 'order', 'limit', 'single', 'update', 'insert'])
       b[m] = () => b;
@@ -87,7 +93,9 @@ beforeEach(async () => {
   mockDb.session = null;
   mockDb.role = 'client';
   mockDb.rpc.mockReset();
+  mockDb.pets = [];
   await clearPendingInvite();
+  takePendingPet(); // module var: drain it so one test's pick can't leak into the next
   await AsyncStorage.setItem('lang', 'en');
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
@@ -143,7 +151,68 @@ describe('booking wizard', () => {
     fireEvent.press(result.getByText('In-Clinic Visit'));
     await waitFor(() => expect(result.getPathname()).toBe('/book/vet'));
   }, 15000);
+
+  it('titles the tab with the pet home picked', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+    setPendingPet({ id: 'p1', name: 'Rex' });
+
+    const result = renderRouter('src/app', { initialUrl: '/appointments' });
+    await waitFor(() => expect(result.getByText('For Rex')).toBeTruthy());
+
+    fireEvent.press(result.getByText('In-Clinic Visit'));
+    await waitFor(() => expect(result.getPathname()).toBe('/book/vet'));
+  }, 15000);
+
+  // Opened from the tab bar, so nobody has said who the visit is for.
+  it('asks which pet when the owner has several, then gets on with it', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+    mockDb.pets = [petRow('p1', 'Rex'), petRow('p2', 'Luna')];
+
+    const result = renderRouter('src/app', { initialUrl: '/appointments' });
+    await waitFor(() => expect(result.getByText("Who's this visit for?")).toBeTruthy());
+    // The visit types wait behind the question.
+    expect(result.queryByText('In-Clinic Visit')).toBeNull();
+
+    fireEvent.press(result.getByText('Luna'));
+    await waitFor(() => expect(result.getByText('For Luna')).toBeTruthy());
+    expect(result.getByText('In-Clinic Visit')).toBeTruthy();
+  }, 15000);
+
+  it('never asks a one-pet owner — the tab just says whose it is', async () => {
+    mockDb.session = { user: { id: 'client-1' } };
+    mockDb.role = 'client';
+    mockDb.pets = [petRow('p1', 'Rex')];
+
+    const result = renderRouter('src/app', { initialUrl: '/appointments' });
+    await waitFor(() => expect(result.getByText('For Rex')).toBeTruthy());
+    expect(result.queryByText("Who's this visit for?")).toBeNull();
+    expect(result.getByText('In-Clinic Visit')).toBeTruthy();
+  }, 15000);
 });
+
+// A whole row, not just the fields the picker reads: listPets fills the shared
+// pet cache, so a half-built row here surfaces as a crash in the pet profile.
+function petRow(id: string, name: string) {
+  return {
+    id,
+    name,
+    owner_id: 'client-1',
+    species: 'Dog',
+    breed: 'Beagle',
+    sex: 'Male',
+    spayed: true,
+    birthdate: null,
+    weight_lbs: 24,
+    allergies: [],
+    medical_notes: null,
+    photo_url: null,
+    photo_urls: [],
+    is_primary: true,
+    created_at: new Date().toISOString(),
+  };
+}
 
 describe('pet profile', () => {
   // Pressing a pet used to drop straight into the edit form. The route tree is

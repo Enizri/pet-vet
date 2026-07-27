@@ -142,6 +142,9 @@ export const en = {
 
   // Appointments tab
   'appts.title': 'Appointments',
+  'appts.forPet': 'For {name}',
+  'appts.whoFor': "Who's this visit for?",
+  'appts.whoForDesc': 'Pick the pet and we’ll take it from there.',
   'appts.selectService': 'Select a Service',
   'appts.chooseVet': 'Choose a Vet',
   'appts.selectDateTime': 'Select Date & Time',
@@ -169,8 +172,6 @@ export const en = {
   'petsTab.title': 'My Pets',
   'petsTab.addFirstTitle': 'Add your first pet',
   'petsTab.addFirstSubtitle': 'Breed, age, weight, allergies, and a photo.',
-  'petsTab.viewReels': 'Show one pet at a time',
-  'petsTab.viewCards': 'Show all pets as cards',
 
   // Vet — clients + schedule
   'vet.clientsTitle': 'Clients',

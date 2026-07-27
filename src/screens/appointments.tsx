@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, RefreshControl, View } from 'react-native';
+import { useContext, useState } from 'react';
+import { Alert, RefreshControl, Text, View } from 'react-native';
 import { CatEmptyState } from '@/components/ui/CatEmptyState';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { SkeletonScreen } from '@/components/ui/Skeleton';
@@ -8,24 +9,51 @@ import { CircleButton, ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { ApptRow } from '@/components/appointments/ApptRow';
 import { CategoryCard } from '@/components/appointments/CategoryCard';
-import { listAppointments, setAppointmentStatus } from '@/lib/api';
-import { recentAppointments, takePendingPet, upcomingAppointments } from '@/lib/booking';
+import { PetPicker } from '@/components/appointments/PetPicker';
+import { listAppointments, listPets, setAppointmentStatus } from '@/lib/api';
+import {
+  bookingPetFor,
+  type PendingPet,
+  recentAppointments,
+  takePendingPet,
+  upcomingAppointments,
+} from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { Bell, House, Phone, Stethoscope } from '@/lib/icons';
-import { colors } from '@/lib/theme';
-import type { Appointment } from '@/lib/types';
-import { useLoad } from '@/lib/useLoad';
+import { colors, fonts } from '@/lib/theme';
+import type { Appointment, Pet } from '@/lib/types';
+import { PageActiveContext, useLoad } from '@/lib/useLoad';
 import { Reveal } from '@/components/ui/Reveal';
 
 // Client Appointments tab: three visit-category cards start the booking wizard
 // (see src/app/book/*), with the Upcoming/Recent lists below. Returning from the
 // wizard refreshes the lists via useLoad's focus refetch — no reload wiring.
+//
+// Everything here is about one pet, so the tab establishes who before it offers
+// anything: named in the header when that's already settled, asked outright when
+// it isn't. The visit lists sit below either way — they're the whole household's.
 export default function Appointments() {
-  const { data, loading, refreshing, error, reload, refresh } = useLoad<{ appts: Appointment[] }>(async () => ({
-    appts: await listAppointments(),
-  }));
+  const { data, loading, refreshing, error, reload, refresh } = useLoad<{ appts: Appointment[]; pets: Pet[] }>(
+    async () => {
+      const [appts, pets] = await Promise.all([listAppointments(), listPets()]);
+      return { appts, pets };
+    },
+  );
+
+  // A pet handed over by home's booking pill or a pet profile, claimed as the
+  // page becomes visible and adjusted during render so the name is in the header
+  // on the first frame rather than a beat after it. Arriving from the tab bar
+  // claims nothing — and then a single-pet owner still needs no asking, while
+  // several pets get the picker below.
+  const active = useContext(PageActiveContext);
+  const [wasActive, setWasActive] = useState(active);
+  const [picked, setPicked] = useState<PendingPet | null>(() => takePendingPet());
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (active) setPicked(takePendingPet());
+  }
 
   function onCancel(a: Appointment) {
     Alert.alert(
@@ -49,11 +77,14 @@ export default function Appointments() {
     );
   }
 
-  // Starts the wizard. A pet picked on home's booking pill rides along as a
-  // param from here on; without one the wizard books for the primary pet.
+  // Starts the wizard. The pet is settled by the time the cards are on screen,
+  // so it rides along as a param from here on. (No pets at all is the one case
+  // that starts without one — the wizard's own "add a pet first" catches it.)
   function startBooking(visitType: string) {
-    const petId = takePendingPet();
-    router.push({ pathname: '/book/vet', params: petId ? { visitType, petId } : { visitType } });
+    router.push({
+      pathname: '/book/vet',
+      params: forPet ? { visitType, petId: forPet.id, petName: forPet.name } : { visitType },
+    });
   }
 
   // Title, the three visit-category cards, then the visit rows.
@@ -61,8 +92,13 @@ export default function Appointments() {
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   const appts = data?.appts ?? [];
+  const pets = data?.pets ?? [];
   const upcoming = upcomingAppointments(appts);
   const recent = recentAppointments(appts);
+  const forPet = bookingPetFor(picked, pets);
+  // Several pets and nobody has said which: ask before offering visit types —
+  // "a home visit" means nothing until it's a home visit for someone.
+  const asking = !forPet && pets.length > 1;
 
   return (
     <Screen
@@ -71,6 +107,7 @@ export default function Appointments() {
     >
       <ScreenHeader
         title={t('appts.title')}
+        eyebrow={forPet ? t('appts.forPet', { name: forPet.name }) : undefined}
         right={
           <CircleButton>
             <Bell size={17} color={colors.gold} strokeWidth={1.6} />
@@ -78,32 +115,46 @@ export default function Appointments() {
         }
       />
 
-      <View style={{ gap: 10, marginTop: 4 }}>
-        <Reveal order={0}>
-          <CategoryCard
-            Icon={Stethoscope}
-            title={t('appts.catInClinic')}
-            desc={t('appts.catInClinicDesc')}
-            onPress={() => startBooking('In-Clinic')}
-          />
-        </Reveal>
-        <Reveal order={1}>
-          <CategoryCard
-            Icon={House}
-            title={t('appts.catHomeVisit')}
-            desc={t('appts.catHomeVisitDesc')}
-            onPress={() => startBooking('Home Visit')}
-          />
-        </Reveal>
-        <Reveal order={2}>
-          <CategoryCard
-            Icon={Phone}
-            title={t('appts.catVirtual')}
-            desc={t('appts.catVirtualDesc')}
-            onPress={() => startBooking('Virtual')}
-          />
-        </Reveal>
-      </View>
+      {asking ? (
+        // PetPicker staggers its own rows, so it sits outside the Reveal rather
+        // than fading twice inside it.
+        <>
+          <Reveal order={0}>
+            <SectionTitle title={t('appts.whoFor')} />
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 4 }}>
+              {t('appts.whoForDesc')}
+            </Text>
+          </Reveal>
+          <PetPicker pets={pets} onSelect={(pet) => setPicked({ id: pet.id, name: pet.name })} />
+        </>
+      ) : (
+        <View style={{ gap: 10, marginTop: 4 }}>
+          <Reveal order={0}>
+            <CategoryCard
+              Icon={Stethoscope}
+              title={t('appts.catInClinic')}
+              desc={t('appts.catInClinicDesc')}
+              onPress={() => startBooking('In-Clinic')}
+            />
+          </Reveal>
+          <Reveal order={1}>
+            <CategoryCard
+              Icon={House}
+              title={t('appts.catHomeVisit')}
+              desc={t('appts.catHomeVisitDesc')}
+              onPress={() => startBooking('Home Visit')}
+            />
+          </Reveal>
+          <Reveal order={2}>
+            <CategoryCard
+              Icon={Phone}
+              title={t('appts.catVirtual')}
+              desc={t('appts.catVirtualDesc')}
+              onPress={() => startBooking('Virtual')}
+            />
+          </Reveal>
+        </View>
+      )}
 
       <Reveal order={3}>
         <View style={{ gap: 10, marginTop: 12 }}>
