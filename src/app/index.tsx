@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { Loading } from '@/components/ui/Loading';
+import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { bindVet, claimVet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
@@ -62,7 +62,8 @@ export default function Index() {
 
   if (!session) return <Redirect href="/(auth)/welcome" />;
   // Wait for the redeem + role fetch, or a freshly-claimed vet flashes the client
-  // tabs before the promotion lands.
-  if (redeeming || !role) return <Loading />;
+  // tabs before the promotion lands. Generic page shapes — the destination
+  // (client home or vet schedule) isn't known yet.
+  if (redeeming || !role) return <SkeletonScreen shapes={[210, 96, 96, 96]} />;
   return <Redirect href={role === 'vet' ? '/(vet)/schedule' : '/(tabs)/home'} />;
 }

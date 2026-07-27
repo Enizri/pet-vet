@@ -3,9 +3,9 @@ import { Alert, RefreshControl, View } from 'react-native';
 import { AccountSettings } from '@/components/more/AccountSettings';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { LanguageToggle } from '@/components/ui/LanguageToggle';
-import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { getProfile, updateProfile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
@@ -23,7 +23,16 @@ export default function VetAccount() {
   const { data, loading, refreshing, error, reload, refresh } = useLoad<Profile | null>(() => getProfile(user!.id));
   const [savingName, setSavingName] = useState(false);
 
-  if (loading && !data) return <Loading />;
+  // Real header, skeleton content — profile card shape, then settings rows.
+  if (loading && !data)
+    return (
+      <Screen stagger={false} scrollEnabled={false}>
+        <ScreenHeader title={t('account.title')} />
+        <View style={{ gap: 12 }}>
+          <SkeletonBlocks shapes={[150, 56, 56, 56]} />
+        </View>
+      </Screen>
+    );
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
   async function saveName(name: string): Promise<boolean> {

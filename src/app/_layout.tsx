@@ -7,12 +7,14 @@ import { Heebo_400Regular, Heebo_500Medium, Heebo_600SemiBold, Heebo_700Bold } f
 import { Mulish_400Regular, Mulish_600SemiBold, Mulish_700Bold } from '@expo-google-fonts/mulish';
 import { useFonts } from 'expo-font';
 import { Stack as JsStack } from 'expo-router/js-stack';
+import type { StackCardInterpolationProps, StackNavigationOptions } from 'expo-router/build/react-navigation/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { LogBox, useWindowDimensions } from 'react-native';
+import { Easing, LogBox, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { PhotoMorphLayer } from '@/components/ui/PhotoMorph';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { LanguageProvider, loadLang, useLang, type Lang } from '@/lib/i18n';
 import { colors } from '@/lib/theme';
@@ -28,6 +30,31 @@ LogBox.ignoreLogs(['InteractionManager has been deprecated']);
 // scale-back with it; the animation name has to be set too, or the stack-wide
 // slide_from_right below wins and the sheet arrives sideways.
 const SHEET = { presentation: 'modal', animation: 'slide_from_bottom' } as const;
+
+// The pet profile opens Airbnb-style: the tapped card's photo morphs up into
+// the profile hero on the PhotoMorphLayer floating above the navigator — the
+// growing image IS the transition. The route itself stays invisible until the
+// sheet has all but covered the screen (fading it in any earlier
+// double-exposes the hero photo around the growing sheet, over the deck),
+// then pops in underneath for the sheet's dissolve to reveal. Linear open
+// progress over the sheet's own 620ms, so the reveal window is
+// wall-clock-aligned with the grow; close is a quick plain fade. Card styles
+// ride the native Animated driver, so only transform/opacity are allowed
+// here. An explicit cardStyleInterpolator beats the stack-wide `animation`
+// shorthand, so this fully replaces slide_from_right for the profile.
+const EXPAND: StackNavigationOptions = {
+  transitionSpec: {
+    open: { animation: 'timing', config: { duration: 620, easing: Easing.linear } },
+    close: { animation: 'timing', config: { duration: 300, easing: Easing.out(Easing.cubic) } },
+  },
+  cardStyleInterpolator: ({ current }: StackCardInterpolationProps) => ({
+    cardStyle: {
+      // By 70% of the open the sheet is ~96% grown — the page fades in behind
+      // slivers, not around a half-grown card.
+      opacity: current.progress.interpolate({ inputRange: [0, 0.7, 0.98, 1], outputRange: [0, 0, 1, 1] }),
+    },
+  }),
+};
 
 function RootNavigator() {
   // Subscribe so the whole Stack re-renders when language changes — every t()
@@ -67,8 +94,8 @@ function RootNavigator() {
       <JsStack.Screen name="(vet)" />
       <JsStack.Screen name="pet/new" />
       {/* Every route into the profile — Home's hero and circles, the Pets tab,
-          deep links — is a plain push onto this card. */}
-      <JsStack.Screen name="pet/[id]/index" />
+          deep links — opens with the centre-bloom above. */}
+      <JsStack.Screen name="pet/[id]/index" options={EXPAND} />
       <JsStack.Screen name="pet/[id]/edit" />
       {/* Secondary panels, not destinations: they rise as a sheet over the
           screen that opened it, which stays visible scaled back behind a dim,
@@ -114,6 +141,8 @@ export default function RootLayout() {
           <AuthProvider>
             <StatusBar style="dark" />
             <RootNavigator />
+            {/* Shared-element stand-in for the pet-card → profile open. */}
+            <PhotoMorphLayer />
           </AuthProvider>
         </LanguageProvider>
       </SafeAreaProvider>

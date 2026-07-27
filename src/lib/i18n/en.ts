@@ -142,6 +142,9 @@ export const en = {
 
   // Appointments tab
   'appts.title': 'Appointments',
+  'appts.forPet': 'For {name}',
+  'appts.whoFor': "Who's this visit for?",
+  'appts.whoForDesc': 'Pick the pet and we’ll take it from there.',
   'appts.selectService': 'Select a Service',
   'appts.chooseVet': 'Choose a Vet',
   'appts.selectDateTime': 'Select Date & Time',
@@ -169,8 +172,6 @@ export const en = {
   'petsTab.title': 'My Pets',
   'petsTab.addFirstTitle': 'Add your first pet',
   'petsTab.addFirstSubtitle': 'Breed, age, weight, allergies, and a photo.',
-  'petsTab.viewReels': 'Show one pet at a time',
-  'petsTab.viewCards': 'Show all pets as cards',
 
   // Vet — clients + schedule
   'vet.clientsTitle': 'Clients',
@@ -303,6 +304,24 @@ export const en = {
   'svc.reply2': "Wonderful to hear. I'll make a note in Luna's chart.",
   'svc.reply3': "Got it. Let's keep monitoring and check back in a few days.",
   'svc.reply4': "Sounds good. Reach out anytime — we're always here for you.",
+
+  'svc.wellness': 'Wellness Check',
+  'svc.wellnessClinicDesc': 'Routine exam and wellness review in the comfort of our clinic.',
+  'svc.wellnessHomeDesc': 'Routine exam and wellness review in the comfort of your home.',
+  'svc.vaccine': 'Vaccine & Prevention',
+  'svc.vaccineDesc': 'Core vaccines and parasite prevention.',
+  'svc.sick': 'Sick Visit',
+  'svc.sickDesc': 'For new or existing health concerns.',
+  'svc.senior': 'Senior Pet Care',
+  'svc.seniorDesc': 'Comprehensive senior wellness and diagnostics.',
+  'svc.behavior': 'Behavior Consultation',
+  'svc.behaviorDesc': 'Anxiety, behavior changes, or training support.',
+  'svc.skin': 'Skin & Allergy Support',
+  'svc.skinDesc': 'Itching, rashes, or skin irritations.',
+  'svc.nutrition': 'Nutrition Guidance',
+  'svc.nutritionDesc': 'Diet, weight management, or feeding questions.',
+  'svc.virtualWellness': 'General Wellness Check',
+  'svc.virtualWellnessDesc': 'General questions & wellness advice.',
 
   // Phrase helpers (lib/format)
   'format.greetingMorning': 'Good morning',

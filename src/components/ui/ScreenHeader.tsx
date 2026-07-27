@@ -81,14 +81,17 @@ export function StackHeader({
 }
 
 // Centered Cormorant title with optional left/right slots (kept equal width so
-// the title stays centered).
+// the title stays centered). `eyebrow` is the small line above the title — who
+// the screen is about ("For Bella") when that isn't obvious from the title.
 export function ScreenHeader({
   title,
+  eyebrow,
   left,
   right,
   light = false,
 }: {
   title: string;
+  eyebrow?: string;
   left?: ReactNode;
   right?: ReactNode;
   light?: boolean;
@@ -105,7 +108,25 @@ export function ScreenHeader({
       }}
     >
       <View style={{ width: 34, alignItems: 'flex-start' }}>{left}</View>
-      <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: light ? '#fff' : colors.ink }}>{title}</Text>
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        {eyebrow ? (
+          <Text
+            style={{
+              fontFamily: fonts.sans,
+              fontSize: 11.5,
+              letterSpacing: 0.4,
+              color: light ? 'rgba(255,255,255,0.8)' : colors.muted,
+              marginBottom: 1,
+            }}
+            numberOfLines={1}
+          >
+            {eyebrow}
+          </Text>
+        ) : null}
+        {/* No numberOfLines: a long Hebrew title wrapped before this column
+            existed, and should keep wrapping rather than start truncating. */}
+        <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: light ? '#fff' : colors.ink }}>{title}</Text>
+      </View>
       <View style={{ width: 34, alignItems: 'flex-end' }}>{right}</View>
     </View>
   );

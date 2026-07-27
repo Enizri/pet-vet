@@ -6,21 +6,31 @@ export function isApptDone(appt: Appointment, now = Date.now()): boolean {
   return appt.status === 'completed' || new Date(appt.scheduled_at).getTime() < now;
 }
 
-// Which pet home's booking pill was pressed for, handed to the wizard's first
-// step. ponytail: a module var and not a route param — home lands on the
+// Which pet home's booking pill was pressed for, handed to the Appointments tab
+// as it opens. ponytail: a module var and not a route param — home lands on the
 // Appointments *tab*, whose params merge on every tab switch, so a param would
-// outlive the booking it was picked for. Read once and cleared, so a booking
-// started later from the tab itself falls back to the primary pet.
-let pendingPetId: string | null = null;
+// outlive the booking it was picked for. Read once and cleared, so arriving from
+// the tab bar later is "no pet chosen" and the wizard asks who it's for.
+// The name rides along so the tab can title itself without a second query.
+export type PendingPet = { id: string; name: string };
+let pendingPet: PendingPet | null = null;
 
-export function setPendingPet(id: string): void {
-  pendingPetId = id;
+export function setPendingPet(pet: PendingPet): void {
+  pendingPet = { id: pet.id, name: pet.name };
 }
 
-export function takePendingPet(): string | null {
-  const id = pendingPetId;
-  pendingPetId = null;
-  return id;
+export function takePendingPet(): PendingPet | null {
+  const pet = pendingPet;
+  pendingPet = null;
+  return pet;
+}
+
+// Who the Appointments tab is for. A pet handed over by home or a pet profile
+// wins; otherwise a single-pet owner needs no asking — it can only be that pet.
+// null means "ask": several pets and nobody has said which.
+export function bookingPetFor(pending: PendingPet | null, pets: { id: string; name: string }[]): PendingPet | null {
+  if (pending) return pending;
+  return pets.length === 1 ? { id: pets[0].id, name: pets[0].name } : null;
 }
 
 export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

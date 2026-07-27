@@ -7,5 +7,7 @@ export default function PetProfile() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  return <PetProfileView id={id} onBack={() => router.back()} />;
+  // warmup: this screen arrives under the open-morph sheet — hold the
+  // skeleton until it lands, then stream the body in.
+  return <PetProfileView id={id} onBack={() => router.back()} warmup />;
 }

@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Dimensions,
@@ -37,6 +38,7 @@ import { MedicalFile, type RecordSection } from '@/components/more/MedicalFile';
 import { InfoCell } from '@/components/pets/InfoCell';
 import { cachedPet } from '@/lib/api';
 import { petPlaceholderImage } from '@/lib/assets';
+import { setPendingPet } from '@/lib/booking';
 import { ageString, formatLongDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import {
@@ -71,12 +73,18 @@ const Back = I18nManager.isRTL ? ChevronRight : ChevronLeft;
 export const PET_HERO_H = Math.round(Math.min(460, Math.max(330, Dimensions.get('window').height * 0.46)));
 // How far the card rides up over the photo.
 const PET_CARD_OVERLAP = 30;
-const SEAM = PET_HERO_H - PET_CARD_OVERLAP;
+// Exported for the open-morph sheet, whose final frame must land exactly on
+// this page's geometry.
+export const PET_SEAM = PET_HERO_H - PET_CARD_OVERLAP;
+const SEAM = PET_SEAM;
 // The photo dissolves into the card's fill on the way down to the seam, so the
 // card's rounded top lands on a fade instead of cutting the pet in half. Long
 // enough that the card's corners are still readable through it (the card starts
 // PET_CARD_OVERLAP up from the photo's bottom, where the wash is ~3/4 in).
-const SEAM_FADE_H = 120;
+// Exported so the open-morph sheet paints the same wash and the dissolve
+// doesn't pop it in.
+export const PET_SEAM_FADE_H = 120;
+const SEAM_FADE_H = PET_SEAM_FADE_H;
 
 const FOLD_EASE = { duration: 420, easing: Easing.inOut(Easing.cubic) };
 const FOLD_DOWN = 56;
@@ -142,7 +150,26 @@ function PetPageBackdrop({ pet, photoStyle }: { pet: Pet | null; photoStyle?: St
 
 // The pet profile page: one scroll, a full-bleed photo behind it, and the
 // content card riding up over the photo's bottom edge.
-export function PetProfileView({ id, onBack }: { id: string; onBack: () => void }) {
+export function PetProfileView({
+  id,
+  onBack,
+  leading,
+  bottomSpace = 0,
+  warmup = false,
+}: {
+  id: string;
+  onBack?: () => void;
+  // What sits in the top-leading slot. Defaults to a back button when the page
+  // was pushed; a tab hosting this page has nothing to go back to and puts its
+  // own control there instead.
+  leading?: React.ReactNode;
+  // Extra room under the page for chrome this view doesn't own — a tab bar.
+  bottomSpace?: number;
+  // True when the page arrives under the open-morph sheet: hold the skeleton
+  // until the sheet has landed, then stream the real body in. Building the
+  // full body mid-morph is what made the expand stutter.
+  warmup?: boolean;
+}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -150,6 +177,28 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
 
   // Usually already in flight — the tap's press-in started it (lib/petProfileData).
   const { data, loading, error, reload } = useLoad(() => loadPetProfile(id), cachedPetProfile(id));
+
+  // Mount the real body while the page is still invisible under the morph
+  // sheet (route opacity is 0 until ~434ms; the sheet covers it until 620ms):
+  // the commit's mount-and-layout cost lands where nobody can see it, so the
+  // dissolve reveals a page with nothing left to build. Swapping at 700ms —
+  // mid-dissolve — was dropping the very frames the float-in plays on. The
+  // blocks' entering delays (floatIn) hold their visible motion until the
+  // sheet starts clearing.
+  const [settled, setSettled] = useState(!warmup);
+  useEffect(() => {
+    if (settled) return;
+    const timer = setTimeout(() => setSettled(true), 400);
+    return () => clearTimeout(timer);
+  }, [settled]);
+
+  // Blocks float in one after another, same curve as the morph. Under warmup
+  // they mount at 400ms but wait until the sheet begins to dissolve (620ms)
+  // before moving; elsewhere (tab-hosted profile) they play immediately.
+  const floatIn = (delay: number) =>
+    FadeInUp.duration(480)
+      .delay((warmup ? 220 : 0) + delay)
+      .easing(FLOAT_IN);
 
   const pet = data ? data.pet : cachedPet(id);
   const pending = !data;
@@ -187,7 +236,12 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
       key: 'book',
       Icon: CalendarPlus,
       label: t('petProfile.actionBook'),
-      onPress: () => router.navigate('/appointments'),
+      // Booking from a pet's own page already knows whose visit it is — hand the
+      // pet to the Appointments tab so it says so and doesn't ask again.
+      onPress: () => {
+        if (pet) setPendingPet(pet);
+        router.navigate('/appointments');
+      },
     },
     {
       key: 'message',
@@ -226,7 +280,7 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
             minHeight: height - SEAM,
             paddingHorizontal: 20,
             paddingTop: 18,
-            paddingBottom: quickActionSpace,
+            paddingBottom: quickActionSpace + bottomSpace,
             backgroundColor: colors.bg,
             borderTopLeftRadius: radius.xxl,
             borderTopRightRadius: radius.xxl,
@@ -235,7 +289,7 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
             overflow: 'hidden',
           }}
         >
-          {loading && !pet ? (
+          {!settled ? null : loading && !pet ? (
             <View style={{ gap: 12 }}>
               <SkeletonBlocks shapes={[150, 56, 56, 56]} />
             </View>
@@ -245,7 +299,7 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
             <ErrorView message={t('petProfile.notFound')} onRetry={reload} />
           ) : (
             <>
-              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+              <Animated.View entering={floatIn(0)} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }} numberOfLines={1}>
                     {pet.name}
@@ -260,9 +314,9 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
                   ) : null}
                 </View>
                 {pet.is_primary ? <Badge label={t('petCard.primaryPet')} /> : null}
-              </View>
+              </Animated.View>
 
-              <View style={{ marginTop: 16 }}>
+              <Animated.View entering={floatIn(50)} style={{ marginTop: 16 }}>
                 <GlassCard>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 }}>
                     <InfoCell
@@ -312,17 +366,17 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
                     </>
                   ) : null}
                 </GlassCard>
-              </View>
+              </Animated.View>
 
-              <View style={{ marginTop: 26 }}>
+              <Animated.View entering={floatIn(100)} style={{ marginTop: 26 }}>
                 <SectionTitle title={t('more.medicalFile')} />
-              </View>
+              </Animated.View>
               {pending ? (
                 <View style={{ marginTop: 12, gap: 10 }}>
                   <SkeletonBlocks shapes={[56, 56, 56]} />
                 </View>
               ) : (
-                <Animated.View entering={FadeInUp.duration(480).easing(FLOAT_IN)}>
+                <Animated.View entering={floatIn(140)}>
                   <MedicalFile
                     pets={[pet]}
                     events={data?.events ?? []}
@@ -354,9 +408,14 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
           justifyContent: 'space-between',
         }}
       >
-        <PhotoIconButton onPress={onBack} label={t('ui.back')}>
-          <Back size={18} color={colors.ink} strokeWidth={2} />
-        </PhotoIconButton>
+        {leading ??
+          (onBack ? (
+            <PhotoIconButton onPress={onBack} label={t('ui.back')}>
+              <Back size={18} color={colors.ink} strokeWidth={2} />
+            </PhotoIconButton>
+          ) : (
+            <View />
+          ))}
         {pet ? (
           <PhotoIconButton
             onPress={() => router.push({ pathname: '/pet/[id]/edit', params: { id } })}
@@ -372,14 +431,19 @@ export function PetProfileView({ id, onBack }: { id: string; onBack: () => void 
           it's simply there instead of flying up the page a beat late. Gone only
           when the page has resolved to no pet. */}
       {pet || loading ? (
-        <QuickActionFab label={t('petProfile.quickActions')} actions={quickActions} collapsed={folded} />
+        <QuickActionFab
+          label={t('petProfile.quickActions')}
+          actions={quickActions}
+          collapsed={folded}
+          lift={bottomSpace}
+        />
       ) : null}
     </View>
   );
 }
 
 // Round control that has to stay legible on any photo.
-function PhotoIconButton({
+export function PhotoIconButton({
   onPress,
   label,
   children,
