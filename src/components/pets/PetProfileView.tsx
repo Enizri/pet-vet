@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Dimensions,
@@ -72,12 +73,18 @@ const Back = I18nManager.isRTL ? ChevronRight : ChevronLeft;
 export const PET_HERO_H = Math.round(Math.min(460, Math.max(330, Dimensions.get('window').height * 0.46)));
 // How far the card rides up over the photo.
 const PET_CARD_OVERLAP = 30;
-const SEAM = PET_HERO_H - PET_CARD_OVERLAP;
+// Exported for the open-morph sheet, whose final frame must land exactly on
+// this page's geometry.
+export const PET_SEAM = PET_HERO_H - PET_CARD_OVERLAP;
+const SEAM = PET_SEAM;
 // The photo dissolves into the card's fill on the way down to the seam, so the
 // card's rounded top lands on a fade instead of cutting the pet in half. Long
 // enough that the card's corners are still readable through it (the card starts
 // PET_CARD_OVERLAP up from the photo's bottom, where the wash is ~3/4 in).
-const SEAM_FADE_H = 120;
+// Exported so the open-morph sheet paints the same wash and the dissolve
+// doesn't pop it in.
+export const PET_SEAM_FADE_H = 120;
+const SEAM_FADE_H = PET_SEAM_FADE_H;
 
 const FOLD_EASE = { duration: 420, easing: Easing.inOut(Easing.cubic) };
 const FOLD_DOWN = 56;
@@ -148,6 +155,7 @@ export function PetProfileView({
   onBack,
   leading,
   bottomSpace = 0,
+  warmup = false,
 }: {
   id: string;
   onBack?: () => void;
@@ -157,6 +165,10 @@ export function PetProfileView({
   leading?: React.ReactNode;
   // Extra room under the page for chrome this view doesn't own — a tab bar.
   bottomSpace?: number;
+  // True when the page arrives under the open-morph sheet: hold the skeleton
+  // until the sheet has landed, then stream the real body in. Building the
+  // full body mid-morph is what made the expand stutter.
+  warmup?: boolean;
 }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -165,6 +177,28 @@ export function PetProfileView({
 
   // Usually already in flight — the tap's press-in started it (lib/petProfileData).
   const { data, loading, error, reload } = useLoad(() => loadPetProfile(id), cachedPetProfile(id));
+
+  // Mount the real body while the page is still invisible under the morph
+  // sheet (route opacity is 0 until ~434ms; the sheet covers it until 620ms):
+  // the commit's mount-and-layout cost lands where nobody can see it, so the
+  // dissolve reveals a page with nothing left to build. Swapping at 700ms —
+  // mid-dissolve — was dropping the very frames the float-in plays on. The
+  // blocks' entering delays (floatIn) hold their visible motion until the
+  // sheet starts clearing.
+  const [settled, setSettled] = useState(!warmup);
+  useEffect(() => {
+    if (settled) return;
+    const timer = setTimeout(() => setSettled(true), 400);
+    return () => clearTimeout(timer);
+  }, [settled]);
+
+  // Blocks float in one after another, same curve as the morph. Under warmup
+  // they mount at 400ms but wait until the sheet begins to dissolve (620ms)
+  // before moving; elsewhere (tab-hosted profile) they play immediately.
+  const floatIn = (delay: number) =>
+    FadeInUp.duration(480)
+      .delay((warmup ? 220 : 0) + delay)
+      .easing(FLOAT_IN);
 
   const pet = data ? data.pet : cachedPet(id);
   const pending = !data;
@@ -255,7 +289,7 @@ export function PetProfileView({
             overflow: 'hidden',
           }}
         >
-          {loading && !pet ? (
+          {!settled ? null : loading && !pet ? (
             <View style={{ gap: 12 }}>
               <SkeletonBlocks shapes={[150, 56, 56, 56]} />
             </View>
@@ -265,7 +299,7 @@ export function PetProfileView({
             <ErrorView message={t('petProfile.notFound')} onRetry={reload} />
           ) : (
             <>
-              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+              <Animated.View entering={floatIn(0)} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fonts.serif, fontSize: 30, color: colors.ink }} numberOfLines={1}>
                     {pet.name}
@@ -280,9 +314,9 @@ export function PetProfileView({
                   ) : null}
                 </View>
                 {pet.is_primary ? <Badge label={t('petCard.primaryPet')} /> : null}
-              </View>
+              </Animated.View>
 
-              <View style={{ marginTop: 16 }}>
+              <Animated.View entering={floatIn(50)} style={{ marginTop: 16 }}>
                 <GlassCard>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 }}>
                     <InfoCell
@@ -332,17 +366,17 @@ export function PetProfileView({
                     </>
                   ) : null}
                 </GlassCard>
-              </View>
+              </Animated.View>
 
-              <View style={{ marginTop: 26 }}>
+              <Animated.View entering={floatIn(100)} style={{ marginTop: 26 }}>
                 <SectionTitle title={t('more.medicalFile')} />
-              </View>
+              </Animated.View>
               {pending ? (
                 <View style={{ marginTop: 12, gap: 10 }}>
                   <SkeletonBlocks shapes={[56, 56, 56]} />
                 </View>
               ) : (
-                <Animated.View entering={FadeInUp.duration(480).easing(FLOAT_IN)}>
+                <Animated.View entering={floatIn(140)}>
                   <MedicalFile
                     pets={[pet]}
                     events={data?.events ?? []}

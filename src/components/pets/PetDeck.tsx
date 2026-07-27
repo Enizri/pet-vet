@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -16,6 +16,8 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import { PET_HERO_H, PET_SEAM, PET_SEAM_FADE_H } from '@/components/pets/PetProfileView';
+import { morphPhoto, type MorphRect } from '@/components/ui/PhotoMorph';
 import { petPlaceholderImage } from '@/lib/assets';
 import { ageString } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -183,10 +185,22 @@ export function PetDeck({ pets }: { pets: Pet[] }) {
       }
     });
 
-  // ponytail: prefetch with no morph to hide behind, so the deck still lands on
-  // skeletons — the push is immediate, only the route's fade covers it.
-  const openPet = (pet: Pet) => {
+  // The tile becomes the page: a sheet lifts off the tapped card and grows to
+  // full bleed — photo stretching into the hero, details streaming up under
+  // it — while the route mounts behind. Without a measured rect (measure
+  // failed) it's a plain push; the route fade covers.
+  const openPet = (pet: Pet, from?: MorphRect) => {
     prefetchPetProfile(pet.id);
+    if (from) {
+      morphPhoto({
+        uri: petPhotos(pet)[0],
+        species: pet.species,
+        from,
+        heroH: PET_HERO_H,
+        seam: PET_SEAM,
+        fadeH: PET_SEAM_FADE_H,
+      });
+    }
     router.push(`/pet/${pet.id}`);
   };
 
@@ -222,7 +236,7 @@ export function PetDeck({ pets }: { pets: Pet[] }) {
                   cur={cur}
                   lift={lift}
                   drop={drop}
-                  onPress={() => openPet(pet)}
+                  onPress={(from) => openPet(pet, from)}
                 />
               ))}
             </View>
@@ -264,8 +278,12 @@ function DeckCard({
   cur: SharedValue<number>;
   lift: boolean;
   drop: boolean;
-  onPress: () => void;
+  onPress: (from?: MorphRect) => void;
 }) {
+  // For measuring the card's on-screen rect when it's tapped — the morph's
+  // start frame. The front card sits at identity transform, so the measured
+  // frame is the visual frame.
+  const boxRef = useRef<View>(null);
   const photo = petPhotos(pet)[0];
   const meta = [ageString(pet.birthdate), sexLabel(pet.sex), spayedLabel(pet)].filter(Boolean) as string[];
 
@@ -409,8 +427,15 @@ function DeckCard({
     return { opacity: o };
   }, [index, count, offX]);
 
+  const handlePress = () => {
+    const node = boxRef.current;
+    if (!node) return onPress();
+    node.measureInWindow((x, y, w, h) => onPress({ x, y, w, h, r: radius.xxl }));
+  };
+
   return (
     <Animated.View
+      ref={boxRef}
       // Only the front card takes touches. The buried ones sit under it and
       // would otherwise catch the taps meant for it; the pan on the deck
       // container gets every drag either way.
@@ -442,7 +467,7 @@ function DeckCard({
       ]}
     >
       <Pressable
-        onPress={onPress}
+        onPress={handlePress}
         style={{
           flex: 1,
           borderRadius: radius.xxl,
