@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.11.0](https://github.com/Enizri/pet-vet/compare/v0.10.0...v0.11.0) (2026-07-28)
+
+
+### Features
+
+* **client:** booking wizard reads the vet's real menu and hours ([88932e3](https://github.com/Enizri/pet-vet/commit/88932e398ca86b224b4db3f7c209b17206f13198))
+* **db:** per-vet service menu + working hours (0007) ([8e1d2d0](https://github.com/Enizri/pet-vet/commit/8e1d2d0bc015a61827c84ac449e1d5d5e8785eed))
+* **lib:** vet menu API + slot generation from vet hours ([f4653c0](https://github.com/Enizri/pet-vet/commit/f4653c0abf3d9586bb06ef0fdfc06b28773b4e38))
+* ui/ux layout as cliet-side ([091971c](https://github.com/Enizri/pet-vet/commit/091971c3e6897e69840c0cfb753d6ceda3df66f8))
+* **vet:** account tab becomes sectioned tile grid; dashboard slims to today ([924a93c](https://github.com/Enizri/pet-vet/commit/924a93c0a3e119ff6f54bf1acfe378e51b0da411))
+* **vet:** home dashboard tab as the vet landing screen ([fe5df20](https://github.com/Enizri/pet-vet/commit/fe5df20b8152748cafba07be73f60001317c50d6))
+* **vet:** services & prices + working hours editor screens ([95c9014](https://github.com/Enizri/pet-vet/commit/95c9014f739113b80aa9eeb3aff76345bef88d56))
+* **vet:** vet dashboard, service menu & hours, booking wizard wired to real data ([74f9468](https://github.com/Enizri/pet-vet/commit/74f9468c742dbd3ed65c3338799ebd0c78e9bfaf))
+
+
+### Bug Fixes
+
+* **i18n:** booking wizard fully Hebrew in Hebrew mode ([0d61543](https://github.com/Enizri/pet-vet/commit/0d61543a5b9ec73370f0b9d83e27cfec1f8df8af))
+* **vet:** day name aligns to the far edge on hours cards in RTL ([9906ebb](https://github.com/Enizri/pet-vet/commit/9906ebb7f760a0e9acefd203d6b5832478319cf4))
+* **vet:** services edit form shows the same localized text as the list ([9d73efb](https://github.com/Enizri/pet-vet/commit/9d73efbd3b3ae7fe9758a70c22eed4ca356eeb6a))
+
 ## [0.10.0](https://github.com/Enizri/pet-vet/compare/v0.9.0...v0.10.0) (2026-07-27)
 
 
