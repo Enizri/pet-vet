@@ -28,7 +28,24 @@ const TYPE_LABEL: Record<VisitType, () => string> = {
 
 // What the vet is currently typing: a fresh service (no id) or an edit of an
 // existing one. Price stays a string until save — it's a text field.
-type Draft = { id?: string; name: string; description: string; price: string };
+// stockName/stockDesc hold the STORED text of the row being edited: the form
+// shows the localized text (same as the list — no English surprise in Hebrew
+// mode), and save compares against the localized original so an untouched
+// field writes the stored string back and the stock row keeps translating.
+type Draft = {
+  id?: string;
+  name: string;
+  description: string;
+  price: string;
+  stockName?: string;
+  stockDesc?: string;
+};
+
+// What to persist for a field: edited → the vet's words, as typed; untouched →
+// the original stored text (not its translation).
+function fieldToSave(typed: string, stock: string | undefined): string {
+  return stock !== undefined && typed.trim() === localizeServiceText(stock) ? stock : typed.trim();
+}
 
 // The vet's own service menu: what clients can book, and what it costs. A root
 // stack route rather than a (vet) tab — expo-router registers every file in
@@ -58,8 +75,8 @@ export default function Services() {
       await upsertVetService(user!.id, {
         id: d.id,
         visit_type: visitType,
-        name: d.name.trim(),
-        description: d.description.trim() || null,
+        name: fieldToSave(d.name, d.stockName),
+        description: fieldToSave(d.description, d.stockDesc) || null,
         price,
         ...(d.id ? {} : { position: services.length }),
       });
@@ -138,7 +155,14 @@ export default function Services() {
             <Pressable
               key={svc.id}
               onPress={() =>
-                setDraft({ id: svc.id, name: svc.name, description: svc.description ?? '', price: String(svc.price) })
+                setDraft({
+                  id: svc.id,
+                  name: localizeServiceText(svc.name),
+                  description: localizeServiceText(svc.description),
+                  price: String(svc.price),
+                  stockName: svc.name,
+                  stockDesc: svc.description ?? '',
+                })
               }
             >
               <Card>
