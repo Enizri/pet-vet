@@ -6,18 +6,23 @@ export function DayPicker({
   days,
   selectedIdx,
   onSelect,
+  disabled,
 }: {
   days: Date[];
   selectedIdx: number;
   onSelect: (idx: number) => void;
+  // Days the vet is closed (from vet_hours): dimmed and unpressable.
+  disabled?: boolean[];
 }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
       {days.map((d, i) => {
         const selected = i === selectedIdx;
+        const off = disabled?.[i] ?? false;
         return (
           <Pressable
             key={i}
+            disabled={off}
             onPress={() => onSelect(i)}
             style={{
               flex: 1,
@@ -27,6 +32,7 @@ export function DayPicker({
               backgroundColor: selected ? colors.forest : colors.card,
               borderWidth: 1,
               borderColor: selected ? colors.forest : colors.border,
+              opacity: off ? 0.4 : 1,
             }}
           >
             <Text

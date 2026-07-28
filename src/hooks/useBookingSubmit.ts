@@ -2,15 +2,23 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { createAppointment } from '@/lib/api';
-import { DOW, slotDate, TIMES } from '@/lib/booking';
+import { DOW, slotDate, type TimeSlot } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { t } from '@/lib/i18n';
-import type { Service } from '@/lib/services';
 import type { Pet, VisitType } from '@/lib/types';
 
+// The first slot on `day` still in the future (fallback: first).
+export function firstFutureSlot(slots: TimeSlot[], day: Date): number {
+  return Math.max(
+    0,
+    slots.findIndex((slot) => slotDate(day, slot).getTime() > Date.now()),
+  );
+}
+
 // Owns the final booking step's state: the selected time slot and the submit
-// mutation. The wizard passes down the accumulated choices (vet, service, day)
-// plus the day's taken slots; loading of pet + taken slots stays in the screen.
+// mutation. The wizard passes down the accumulated choices (vet, service
+// snapshot, day) plus the day's generated slots and taken epochs; loading of
+// pet + hours + taken slots stays in the screen.
 export function useBookingSubmit({
   pet,
   vetId,
@@ -18,6 +26,7 @@ export function useBookingSubmit({
   visitType,
   service,
   day,
+  slots,
   taken,
   refetchTaken,
 }: {
@@ -25,18 +34,14 @@ export function useBookingSubmit({
   vetId: string;
   vetName: string;
   visitType: VisitType;
-  service: Service;
+  // Snapshot from the service step's params — the text the client saw.
+  service: { name: string; price: string };
   day: Date;
+  slots: TimeSlot[];
   taken: Set<number>;
   refetchTaken: () => void;
 }) {
-  // Default to the first slot on this day still in the future (fallback: first).
-  const [timeIdx, setTimeIdx] = useState(() =>
-    Math.max(
-      0,
-      TIMES.findIndex((slot) => slotDate(day, slot).getTime() > Date.now()),
-    ),
-  );
+  const [timeIdx, setTimeIdx] = useState(() => firstFutureSlot(slots, day));
   const [submitting, setSubmitting] = useState(false);
 
   async function onRequest() {
@@ -49,7 +54,10 @@ export function useBookingSubmit({
       ]);
       return;
     }
-    const slot = TIMES[timeIdx];
+    // Clamp: slot arrays differ per weekday, so a stale index from a longer day
+    // must not read past the end of a shorter one.
+    const slot = slots[Math.min(timeIdx, slots.length - 1)];
+    if (!slot) return; // closed day — the CTA is disabled, belt and braces
     const dt = slotDate(day, slot);
     if (dt.getTime() <= Date.now()) {
       Alert.alert(t('booking.pastTitle'), t('booking.pastBody'));
