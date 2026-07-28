@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { AttachmentRow } from '@/components/pets/AttachmentRow';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -54,6 +55,13 @@ export function CareTimeline({ events }: { events: CareEvent[] }) {
                         {e.subtitle}
                       </Text>
                     ) : null}
+                    {/* The vet files lab results and discharge notes against a
+                        record; the owner opens them from the same row. Coalesced
+                        because a database still short of 0008 returns rows with
+                        no such column at all. */}
+                    {(e.attachment_paths ?? []).map((path) => (
+                      <AttachmentRow key={path} path={path} />
+                    ))}
                   </View>
                   <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>
                     {formatLongDate(e.occurred_at)}

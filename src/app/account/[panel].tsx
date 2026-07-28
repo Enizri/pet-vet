@@ -43,15 +43,17 @@ export default function AccountPanel() {
   const { data, loading, error, reload } = useLoad<Profile | null>(() => getProfile(user!.id));
   const [savingName, setSavingName] = useState(false);
 
-  async function saveName(value: string): Promise<boolean> {
-    const trimmed = value.trim();
+  async function saveDetails(name: string, city: string): Promise<boolean> {
+    const trimmed = name.trim();
     if (!trimmed) {
       Alert.alert(t('account.nameRequiredTitle'), t('account.nameRequiredBody'));
       return false;
     }
     setSavingName(true);
     try {
-      await updateProfile(user!.id, { full_name: trimmed });
+      // Blank town → null, not '': the vet roster groups on it, and one empty
+      // string among the nulls would open a second "no town" bucket.
+      await updateProfile(user!.id, { full_name: trimmed, city: city.trim() || null });
       await reload();
       return true;
     } catch (e) {
@@ -110,9 +112,10 @@ export default function AccountPanel() {
                   <AccountSettings
                     autoEdit={view === 'details'}
                     profileName={data?.full_name ?? ''}
+                    profileCity={data?.city ?? ''}
                     email={user?.email ?? undefined}
                     savingName={savingName}
-                    onSaveName={saveName}
+                    onSaveDetails={saveDetails}
                     onSignOut={confirmSignOut}
                   />
                 </Reveal>

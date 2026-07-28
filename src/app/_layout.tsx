@@ -100,6 +100,12 @@ function RootNavigator() {
           Root routes for the same reason as team. */}
       <JsStack.Screen name="services" />
       <JsStack.Screen name="hours" />
+      {/* The clients tab drills down here: a town's households, then one
+          client's file. Root routes for the same reason as team — and
+          `[ownerId]`, not `[id]`, which pet/[id] already owns (see
+          records/[petId]). Destinations, so they push sideways. */}
+      <JsStack.Screen name="clients/[city]" />
+      <JsStack.Screen name="client/[ownerId]" />
       {/* Every route into the profile — Home's hero and circles, the Pets tab,
           deep links — opens with the centre-bloom above. */}
       <JsStack.Screen name="pet/[id]/index" options={EXPAND} />

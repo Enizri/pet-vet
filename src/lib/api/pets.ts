@@ -68,6 +68,31 @@ export async function updatePet(id: string, patch: Partial<NewPet>): Promise<Pet
   return remember(data);
 }
 
+// The six medical columns a treating vet may edit — an RPC, because a table
+// policy would have to hand them name/photos/owner_id too (see 0008). Every
+// field is sent every time: the RPC replaces rather than patches, so clearing
+// the allergy list is expressible.
+export type VetPetPatch = {
+  breed: string | null;
+  birthdate: string | null;
+  weight_lbs: number | null;
+  allergies: string[];
+  medical_notes: string | null;
+};
+
+export async function vetUpdatePet(petId: string, patch: VetPetPatch): Promise<Pet> {
+  const { data, error } = await supabase.rpc('vet_update_pet', {
+    p_pet_id: petId,
+    p_breed: patch.breed,
+    p_birthdate: patch.birthdate,
+    p_weight_lbs: patch.weight_lbs,
+    p_allergies: patch.allergies,
+    p_medical_notes: patch.medical_notes,
+  });
+  if (error) throw error;
+  return remember(data as Pet);
+}
+
 // ponytail: two sequential updates, no transaction — RLS scopes both to the
 // owner; worst case is a brief no-primary window that the second write closes.
 export async function setPrimaryPet(id: string): Promise<void> {

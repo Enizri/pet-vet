@@ -1,5 +1,6 @@
 // Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql +
-// 0003_vet_codes.sql + 0006_manager.sql + 0007_vet_menu.sql
+// 0003_vet_codes.sql + 0006_manager.sql + 0007_vet_menu.sql +
+// 0008_vet_client_file.sql
 
 export type Role = 'client' | 'vet' | 'manager';
 
@@ -22,6 +23,9 @@ export type Profile = {
   selected_vet_id: string | null;
   acquisition_source: AcquisitionSource;
   referred_by_vet_id: string | null;
+  // 0008: the client's town, typed by the client in "Update my details". The
+  // vet roster groups by it; null until they fill it in.
+  city: string | null;
   created_at: string;
 };
 
@@ -97,6 +101,9 @@ export type CareEvent = {
   subtitle: string | null;
   icon: CareIcon;
   occurred_at: string;
+  // 0008: paths inside the PRIVATE care-files bucket — not fetchable as-is.
+  // Sign one with careFileUrl() at the moment it's opened.
+  attachment_paths: string[];
   created_at: string;
 };
 
