@@ -106,7 +106,9 @@ export default function Hours() {
         {week.map((day, weekday) => (
           <Card key={weekday} style={{ gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={{ flex: 1, fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>
+              {/* Explicit 'left' (auto-swapped to physical right under RTL) — 'auto'
+                  leaves the Hebrew day name hugging the switch instead of the far edge. */}
+              <Text style={{ flex: 1, textAlign: 'left', fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>
                 {weekdayName(weekday)}
               </Text>
               {!day.open && (
