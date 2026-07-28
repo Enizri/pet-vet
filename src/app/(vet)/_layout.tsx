@@ -1,5 +1,6 @@
 import { Redirect } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
+import { useEffect, useRef } from 'react';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { PagerTabBar } from '@/components/ui/PagerTabBar';
 import { VET_TABS_ORDERED } from '@/components/ui/TabBar';
@@ -15,6 +16,12 @@ import { isVetSide } from '@/lib/types';
 function VetTabBar({ state, navigation, collapsed }: BottomTabBarProps & { collapsed: SharedValue<number> }) {
   const current = state.routes[state.index]?.name;
   const selected = VET_TABS_ORDERED.findIndex((tab) => tab.name === current);
+  // Where the minus goes back to. Operations is an overlay in spirit — it just
+  // happens to be a route, so the bar can stay put and the plus can flip.
+  const back = useRef('dashboard');
+  useEffect(() => {
+    if (current && current !== 'operations') back.current = current;
+  }, [current]);
   return (
     <PagerTabBar
       tabs={VET_TABS_ORDERED}
@@ -23,7 +30,8 @@ function VetTabBar({ state, navigation, collapsed }: BottomTabBarProps & { colla
         // Each screen tracks its own scroll direction, so a tab arrived at from
         // a scrolled-down one would otherwise open with no bar.
         expandTabBar(collapsed);
-        navigation.navigate(VET_TABS_ORDERED[i].name);
+        const name = VET_TABS_ORDERED[i].name;
+        navigation.navigate(name === 'operations' && current === 'operations' ? back.current : name);
       }}
     />
   );
@@ -36,7 +44,7 @@ export default function VetLayout() {
   const collapsed = useSharedValue(0);
 
   if (!session) return <Redirect href="/(auth)/login" />;
-  // A manager lives here too — same three tabs, plus Team from the account screen.
+  // A manager lives here too — same tabs, plus Team in the operations hub.
   if (role && !isVetSide(role)) return <Redirect href="/(tabs)/home" />;
   // Role still loading — render nothing rather than flash a tab bar the user may
   // not be entitled to.
@@ -62,6 +70,7 @@ export default function VetLayout() {
       >
         <Tabs.Screen name="dashboard" />
         <Tabs.Screen name="schedule" />
+        <Tabs.Screen name="operations" />
         <Tabs.Screen name="clients" />
         <Tabs.Screen name="account" />
       </Tabs>

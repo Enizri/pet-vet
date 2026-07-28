@@ -166,6 +166,25 @@ describe('role-based routing after sign-in', () => {
     await waitFor(() => expect(result.getPathname()).toBe('/account'));
   }, 15000);
 
+  // The filled + is a route like any other tab, but pressing it while it's the
+  // focused one has to go *back* where you came from — not to the first tab.
+  it('opens the operations hub and closes it back to the tab you came from', async () => {
+    mockDb.session = { user: { id: 'vet-1' } };
+    mockDb.role = 'vet';
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(result.getPathname()).toBe('/dashboard'));
+
+    fireEvent.press(result.getByLabelText('Schedule'));
+    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+
+    fireEvent.press(result.getByLabelText('All operations'));
+    await waitFor(() => expect(result.getPathname()).toBe('/operations'));
+
+    fireEvent.press(result.getByLabelText('All operations'));
+    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+  }, 15000);
+
   // The account tab's management links are the only way into the menu/hours editors.
   it('reaches the services editor from the account tab', async () => {
     mockDb.session = { user: { id: 'vet-1' } };

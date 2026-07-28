@@ -1,11 +1,14 @@
 import type { ComponentType } from 'react';
 import { I18nManager } from 'react-native';
-import { Calendar, Ellipsis, House, MessageCircle, Paw, User, type IconProps } from '@/lib/icons';
+import { Calendar, Ellipsis, House, MessageCircle, Paw, Plus, User, type IconProps } from '@/lib/icons';
 import { t } from '@/lib/i18n';
 
 // The tab definitions for both roles. The bar that paints them is
 // ui/PagerTabBar — this file is data only.
-export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> };
+// `emphasis: 'filled'` paints the icon in a filled accent circle that rotates a
+// quarter turn while focused — the vet's "All operations" entry. Client tabs
+// never set it, so their bar is unchanged by construction.
+export type Tab = { name: string; label: string; Icon: ComponentType<IconProps>; emphasis?: 'filled' };
 
 // `label` is a getter so t() re-evaluates at render time. An eager t() here would
 // run at module load — before loadLang() sets the active language — freezing every
@@ -72,6 +75,15 @@ export const VET_TABS: Tab[] = [
       return t('ui.tabSchedule');
     },
     Icon: Calendar,
+  },
+  // Dead centre of the five, so the reversal below leaves it centred in RTL too.
+  {
+    name: 'operations',
+    get label() {
+      return t('vet.allOps');
+    },
+    Icon: Plus,
+    emphasis: 'filled',
   },
   {
     name: 'clients',

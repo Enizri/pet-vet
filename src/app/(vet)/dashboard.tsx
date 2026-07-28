@@ -1,5 +1,6 @@
-import { Alert, RefreshControl, Text, View } from 'react-native';
+import { Alert, RefreshControl, Text, View, type ViewStyle } from 'react-native';
 import { ApptRow } from '@/components/appointments/ApptRow';
+import { Tile } from '@/components/more/ProfileTiles';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -14,13 +15,17 @@ import { t } from '@/lib/i18n';
 import { fonts, useTheme } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
+import { vetShortcuts } from '@/lib/vetOperations';
 
-// The vet's landing tab: today's visits at a glance, nothing else. Management
-// links (services, hours, team, clients) live on the account tab. The full
-// schedule keeps its own tab; this is the "what now" surface.
+// The vet's landing tab: a shortcut row, then today's visits. Everything else
+// lives one tap away on the operations tab (the filled + in the bar); the full
+// schedule keeps its own tab. This is the "what now" surface.
+// 3 for a vet, 4 for a manager (Team) — even either way.
+const shortcutStyle: ViewStyle = { flex: 1 };
+
 export default function VetHome() {
   const { colors } = useTheme();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<VetClient[]>(() => listVetClients(user!.id));
 
   if (loading && !data)
@@ -83,6 +88,13 @@ export default function VetHome() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
       <ScreenHeader title={greeting()} />
+
+      {/* The operations the tab bar can't reach, without opening the hub. */}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {vetShortcuts(role).map((op) => (
+          <Tile key={op.key} Icon={op.Icon} label={op.label} style={shortcutStyle} onPress={op.onPress} />
+        ))}
+      </View>
 
       <SectionTitle title={t('vet.todayGlance')} />
       <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.muted, marginTop: 8 }}>{countLine}</Text>
