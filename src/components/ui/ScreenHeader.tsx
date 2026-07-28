@@ -109,23 +109,12 @@ export function ScreenHeader({
     >
       <View style={{ width: 34, alignItems: 'flex-start' }}>{left}</View>
       <View style={{ flex: 1, alignItems: 'center' }}>
-        {eyebrow ? (
-          <Text
-            style={{
-              fontFamily: fonts.sans,
-              fontSize: 11.5,
-              letterSpacing: 0.4,
-              color: light ? 'rgba(255,255,255,0.8)' : colors.muted,
-              marginBottom: 1,
-            }}
-            numberOfLines={1}
-          >
-            {eyebrow}
-          </Text>
-        ) : null}
         {/* No numberOfLines: a long Hebrew title wrapped before this column
-            existed, and should keep wrapping rather than start truncating. */}
-        <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: light ? '#fff' : colors.ink }}>{title}</Text>
+            existed, and should keep wrapping rather than start truncating.
+            The eyebrow rides on the title's line in the title's own type. */}
+        <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: light ? '#fff' : colors.ink }}>
+          {eyebrow ? `${title} ${eyebrow}` : title}
+        </Text>
       </View>
       <View style={{ width: 34, alignItems: 'flex-end' }}>{right}</View>
     </View>
