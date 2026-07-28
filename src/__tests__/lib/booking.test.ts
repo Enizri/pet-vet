@@ -8,8 +8,8 @@ import {
   recentAppointments,
   setPendingPet,
   slotDate,
+  slotsForDay,
   takePendingPet,
-  TIMES,
   upcomingAppointments,
 } from '@/lib/booking';
 import type { Appointment } from '@/lib/types';
@@ -54,7 +54,7 @@ describe('isApptDone', () => {
 describe('slotDate', () => {
   it('combines a calendar day with a time slot', () => {
     const day = new Date('2026-07-17T00:00:00');
-    const result = slotDate(day, TIMES[0]);
+    const result = slotDate(day, { h: 9, m: 0 });
     expect(result.getHours()).toBe(9);
     expect(result.getMinutes()).toBe(0);
     expect(result.getFullYear()).toBe(2026);
@@ -64,8 +64,46 @@ describe('slotDate', () => {
 
   it('does not mutate the input day', () => {
     const day = new Date('2026-07-17T00:00:00');
-    slotDate(day, TIMES[1]);
+    slotDate(day, { h: 10, m: 0 });
     expect(day.getHours()).toBe(0);
+  });
+});
+
+describe('slotsForDay', () => {
+  // 2026-07-17 is a Friday (weekday 5); 2026-07-18 a Saturday.
+  const friday = new Date('2026-07-17T00:00:00');
+  const saturday = new Date('2026-07-18T00:00:00');
+  const week = [{ weekday: 5, open_min: 540, close_min: 780, slot_min: 60 }];
+
+  it('generates slots from open to close at slot_min strides', () => {
+    const slots = slotsForDay(week, friday);
+    expect(slots.map((s) => [s.h, s.m])).toEqual([
+      [9, 0],
+      [10, 0],
+      [11, 0],
+      [12, 0],
+    ]);
+    expect(slots[0].label).toBe('9:00 AM');
+  });
+
+  it('returns no slots for a day with no hours row (closed)', () => {
+    expect(slotsForDay(week, saturday)).toEqual([]);
+  });
+
+  it('drops a final slot that would run past closing', () => {
+    // 9:00–12:30 with 60-minute slots: 12:00 would end 13:00 > 12:30.
+    const slots = slotsForDay([{ weekday: 5, open_min: 540, close_min: 750, slot_min: 60 }], friday);
+    expect(slots.map((s) => s.h)).toEqual([9, 10, 11]);
+  });
+
+  it('keeps a final slot that ends exactly at closing', () => {
+    const slots = slotsForDay([{ weekday: 5, open_min: 540, close_min: 660, slot_min: 30 }], friday);
+    expect(slots.map((s) => [s.h, s.m])).toEqual([
+      [9, 0],
+      [9, 30],
+      [10, 0],
+      [10, 30],
+    ]);
   });
 });
 

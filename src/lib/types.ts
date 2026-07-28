@@ -1,5 +1,5 @@
 // Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql +
-// 0003_vet_codes.sql + 0006_manager.sql
+// 0003_vet_codes.sql + 0006_manager.sql + 0007_vet_menu.sql
 
 export type Role = 'client' | 'vet' | 'manager';
 
@@ -59,6 +59,31 @@ export type Appointment = {
   status: ApptStatus;
   notes: string | null;
   created_at: string;
+};
+
+// 0007: a vet's own service menu and weekly hours, edited in-app and read by
+// the client booking wizard. price is numeric in the DB (rendered as ₪ by
+// formatILS); name/description are the vet's own words, displayed as-is.
+export type VetService = {
+  id: string;
+  vet_id: string;
+  visit_type: VisitType;
+  name: string;
+  description: string | null;
+  price: number;
+  icon: import('@/lib/services').ServiceIcon;
+  position: number;
+  created_at: string;
+};
+
+// Minutes since midnight; weekday follows Date.getDay() (0 = Sunday). A closed
+// day has no row.
+export type VetHoursRow = {
+  vet_id: string;
+  weekday: number;
+  open_min: number;
+  close_min: number;
+  slot_min: number;
 };
 
 export type CareIcon = 'shieldcheck' | 'syringe' | 'pill' | 'star';

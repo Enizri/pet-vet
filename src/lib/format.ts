@@ -49,6 +49,22 @@ export function formatTime(iso: string): string {
   return fmt({ hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 }
 
+// "9:00 AM" / "9:00" for a bare hour+minute pair (locale-aware) — slot labels.
+export function formatSlotLabel(h: number, m: number): string {
+  return fmt({ hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, h, m));
+}
+
+// ₪ display for a vet_services.price, and the snapshot text an appointment
+// persists. Whole shekels stay whole; anything else keeps two decimals.
+export function formatILS(price: number): string {
+  return `₪${Number.isInteger(price) ? price : price.toFixed(2)}`;
+}
+
+// "Sunday" / "ראשון" for a Date.getDay() index (2023-01-01 was a Sunday).
+export function weekdayName(weekday: number): string {
+  return fmt({ weekday: 'long' }).format(new Date(2023, 0, 1 + weekday));
+}
+
 // "Wed, May 22 • 10:00 AM" (locale-aware)
 export function formatApptDateTime(iso: string): string {
   const day = fmt({ weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
