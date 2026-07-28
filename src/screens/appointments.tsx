@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useContext, useState } from 'react';
-import { Alert, RefreshControl, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, Text, View } from 'react-native';
 import { CatEmptyState } from '@/components/ui/CatEmptyState';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { SkeletonScreen } from '@/components/ui/Skeleton';
@@ -33,7 +33,8 @@ import { Reveal } from '@/components/ui/Reveal';
 //
 // Everything here is about one pet, so the tab establishes who before it offers
 // anything: named in the header when that's already settled, asked outright when
-// it isn't. The visit lists sit below either way — they're the whole household's.
+// it isn't. The visit lists sit below either way — they're the whole household's
+// — except that an empty one stays quiet while the question is still open.
 export default function Appointments() {
   const { data, loading, refreshing, error, reload, refresh } = useLoad<{ appts: Appointment[]; pets: Pet[] }>(
     async () => {
@@ -129,6 +130,24 @@ export default function Appointments() {
         </>
       ) : (
         <View style={{ gap: 10, marginTop: 4 }}>
+          {/* Picked the wrong pet, or home's pill picked for you — the way back
+              to the question. Only with several pets: a single-pet owner is
+              never asked, so there's nothing to go back to. */}
+          {pets.length > 1 && (
+            <Pressable onPress={() => setPicked(null)} hitSlop={8} accessibilityRole="button">
+              <Text
+                style={{
+                  fontFamily: fonts.sans,
+                  fontSize: 12.5,
+                  color: colors.muted,
+                  textDecorationLine: 'underline',
+                  marginBottom: 2,
+                }}
+              >
+                {t('appts.changePet')}
+              </Text>
+            </Pressable>
+          )}
           <Reveal order={0}>
             <CategoryCard
               Icon={Stethoscope}
@@ -156,17 +175,22 @@ export default function Appointments() {
         </View>
       )}
 
-      <Reveal order={3}>
-        <View style={{ gap: 10, marginTop: 12 }}>
-          {upcoming.length === 0 ? (
-            // Nothing booked is good news — the cat says so (it used to sit on
-            // the More tab's reminders, which is not where you look for this).
-            <CatEmptyState caption={t('appts.nothingBooked')} />
-          ) : (
-            upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => onCancel(a)} />)
-          )}
-        </View>
-      </Reveal>
+      {(!asking || upcoming.length > 0) && (
+        <Reveal order={3}>
+          <View style={{ gap: 10, marginTop: 12 }}>
+            {upcoming.length === 0 ? (
+              // Nothing booked is good news — the cat says so (it used to sit on
+              // the More tab's reminders, which is not where you look for this).
+              // Held back while the picker is up: mid-pick it answers a question
+              // nobody has asked yet. The whole block goes, not just the cat, so
+              // no empty gap is left above Recent Visits.
+              <CatEmptyState caption={t('appts.nothingBooked')} />
+            ) : (
+              upcoming.map((a) => <ApptRow key={a.id} appt={a} onPress={() => onCancel(a)} />)
+            )}
+          </View>
+        </Reveal>
+      )}
 
       {recent.length > 0 && (
         <Reveal order={4}>

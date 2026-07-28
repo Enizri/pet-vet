@@ -146,6 +146,7 @@ export const en = {
   'appts.forPet': 'For {name}',
   'appts.whoFor': "Who's this visit for?",
   'appts.whoForDesc': 'Pick the pet and we’ll take it from there.',
+  'appts.changePet': 'Choose a different pet',
   'appts.selectService': 'Select a Service',
   'appts.chooseVet': 'Choose a Vet',
   'appts.selectDateTime': 'Select Date & Time',

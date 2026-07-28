@@ -213,12 +213,21 @@ describe('booking wizard', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/appointments' });
     await waitFor(() => expect(result.getByText("Who's this visit for?")).toBeTruthy());
-    // The visit types wait behind the question.
+    // The visit types wait behind the question — and so does the cat, which
+    // only makes sense once there's something to book.
     expect(result.queryByText('In-Clinic Visit')).toBeNull();
+    expect(result.queryByText('Nothing booked yet.')).toBeNull();
 
     fireEvent.press(result.getByText('Luna'));
     await waitFor(() => expect(result.getByText(/For Luna/)).toBeTruthy());
     expect(result.getByText('In-Clinic Visit')).toBeTruthy();
+    expect(result.getByText('Nothing booked yet.')).toBeTruthy();
+
+    // Wrong pet tapped: back to the question, cat and cards away again.
+    fireEvent.press(result.getByText('Choose a different pet'));
+    await waitFor(() => expect(result.getByText("Who's this visit for?")).toBeTruthy());
+    expect(result.queryByText('In-Clinic Visit')).toBeNull();
+    expect(result.queryByText('Nothing booked yet.')).toBeNull();
   }, 15000);
 
   it('never asks a one-pet owner — the tab just says whose it is', async () => {
