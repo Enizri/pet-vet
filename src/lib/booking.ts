@@ -1,5 +1,6 @@
+import { formatSlotLabel } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import type { Appointment, VisitType } from '@/lib/types';
+import type { Appointment, VetHoursRow, VisitType } from '@/lib/types';
 
 // Whether a visit is finished: explicitly completed, or its time has passed.
 export function isApptDone(appt: Appointment, now = Date.now()): boolean {
@@ -33,17 +34,26 @@ export function bookingPetFor(pending: PendingPet | null, pets: { id: string; na
   return pets.length === 1 ? { id: pets[0].id, name: pets[0].name } : null;
 }
 
-export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export type TimeSlot = { label: string; h: number; m: number };
 
-export const TIMES = [
-  { label: '9:00 AM', h: 9, m: 0 },
-  { label: '10:00 AM', h: 10, m: 0 },
-  { label: '11:00 AM', h: 11, m: 0 },
-  { label: '2:00 PM', h: 14, m: 0 },
-  { label: '3:30 PM', h: 15, m: 30 },
-];
-
-export type TimeSlot = (typeof TIMES)[number];
+// The bookable slots a vet offers on a calendar day, generated from their
+// vet_hours row for that weekday (0007). No row means the day is closed — [].
+// The last slot must END by closing time, so a 17:00 close with 60-minute
+// slots tops out at 16:00.
+export function slotsForDay(
+  hours: Pick<VetHoursRow, 'weekday' | 'open_min' | 'close_min' | 'slot_min'>[],
+  day: Date,
+): TimeSlot[] {
+  const row = hours.find((r) => r.weekday === day.getDay());
+  if (!row) return [];
+  const slots: TimeSlot[] = [];
+  for (let min = row.open_min; min + row.slot_min <= row.close_min; min += row.slot_min) {
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    slots.push({ label: formatSlotLabel(h, m), h, m });
+  }
+  return slots;
+}
 
 // Getters so t() re-evaluates at render time. Eager t() would run at module load,
 // before loadLang() sets the active language, freezing the labels to English.

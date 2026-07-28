@@ -3,7 +3,7 @@ import { Alert, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Field } from '@/components/ui/Field';
-import { Divider, SettingRow } from '@/components/more/SettingRow';
+import { SettingRow } from '@/components/more/SettingRow';
 import { LogOut, Settings, User } from '@/lib/icons';
 import { t, useLang } from '@/lib/i18n';
 import { fonts, useTheme } from '@/lib/theme';
@@ -48,47 +48,51 @@ export function AccountSettings({
       >
         {t('account.title')}
       </Text>
-      <GlassCard style={{ paddingVertical: 4 }}>
-        {editingName !== null ? (
-          <View style={{ padding: 12, gap: 10 }}>
-            <Field
-              label={t('settings.yourName')}
-              value={editingName}
-              onChangeText={setEditingName}
-              placeholder={t('settings.fullName')}
-              autoFocus
-            />
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button
-                label={t('common.cancel')}
-                variant="secondary"
-                style={{ flex: 1 }}
-                onPress={() => setEditingName(null)}
+      {/* One card per setting — separate rectangles, not one stacked list. */}
+      <View style={{ gap: 12 }}>
+        <GlassCard style={{ paddingVertical: 4 }}>
+          {editingName !== null ? (
+            <View style={{ padding: 12, gap: 10 }}>
+              <Field
+                label={t('settings.yourName')}
+                value={editingName}
+                onChangeText={setEditingName}
+                placeholder={t('settings.fullName')}
+                autoFocus
               />
-              <Button label={t('settings.save')} style={{ flex: 1 }} loading={savingName} onPress={save} />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Button
+                  label={t('common.cancel')}
+                  variant="secondary"
+                  style={{ flex: 1 }}
+                  onPress={() => setEditingName(null)}
+                />
+                <Button label={t('settings.save')} style={{ flex: 1 }} loading={savingName} onPress={save} />
+              </View>
             </View>
-          </View>
-        ) : (
-          <SettingRow
-            icon={<User size={18} color={colors.gold} strokeWidth={1.7} />}
-            label={profileName || t('settings.yourProfile')}
-            sub={email}
-            chevron
-            onPress={() => setEditingName(profileName)}
-          />
-        )}
-        <Divider />
+          ) : (
+            <SettingRow
+              icon={<User size={18} color={colors.gold} strokeWidth={1.7} />}
+              label={profileName || t('settings.yourProfile')}
+              sub={email}
+              chevron
+              onPress={() => setEditingName(profileName)}
+            />
+          )}
+        </GlassCard>
         {/* ponytail: notifications toggle deleted — push is deferred (VISION §6);
             a persisted-nowhere switch is worse than absence. See ISSUES 010. */}
-        <SettingRow
-          icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />}
-          label={t('settings.helpSupport')}
-          chevron
-          onPress={() =>
-            Alert.alert(t('settings.helpSupport'), t('settings.helpSupportBody', { email: 'care@preferredpaws.com' }))
-          }
-        />
-      </GlassCard>
+        <GlassCard style={{ paddingVertical: 4 }}>
+          <SettingRow
+            icon={<Settings size={18} color={colors.gold} strokeWidth={1.7} />}
+            label={t('settings.helpSupport')}
+            chevron
+            onPress={() =>
+              Alert.alert(t('settings.helpSupport'), t('settings.helpSupportBody', { email: 'care@preferredpaws.com' }))
+            }
+          />
+        </GlassCard>
+      </View>
 
       <Button label={t('common.signOut')} variant="secondary" onPress={onSignOut} style={{ marginTop: 16 }} />
       <View

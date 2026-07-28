@@ -1,40 +1,70 @@
 import { Redirect } from 'expo-router';
-import { Tabs } from 'expo-router/js-tabs';
-import { TabBar, VET_TABS } from '@/components/ui/TabBar';
+import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
+import { useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { PagerTabBar } from '@/components/ui/PagerTabBar';
+import { VET_TABS_ORDERED } from '@/components/ui/TabBar';
+import { expandTabBar, TabBarVisibilityProvider } from '@/components/ui/TabBarVisibility';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
-import { ThemeProvider, vetTheme } from '@/lib/theme';
+import { colors } from '@/lib/theme';
+import { isVetSide } from '@/lib/types';
+
+// The client's bar takes a display index; expo-router's Tabs speaks route
+// names. Navigate by name so the RTL-reversed display order stays decoupled
+// from the (fixed) route order.
+function VetTabBar({ state, navigation, collapsed }: BottomTabBarProps & { collapsed: SharedValue<number> }) {
+  const current = state.routes[state.index]?.name;
+  const selected = VET_TABS_ORDERED.findIndex((tab) => tab.name === current);
+  return (
+    <PagerTabBar
+      tabs={VET_TABS_ORDERED}
+      selected={selected}
+      onTabPress={(i) => {
+        // Each screen tracks its own scroll direction, so a tab arrived at from
+        // a scrolled-down one would otherwise open with no bar.
+        expandTabBar(collapsed);
+        navigation.navigate(VET_TABS_ORDERED[i].name);
+      }}
+    />
+  );
+}
 
 export default function VetLayout() {
   useLang(); // re-render tab bar labels when language changes
   const { session, role } = useAuth();
+  // Owned here, not in the bar, so a tab change can open it back up.
+  const collapsed = useSharedValue(0);
 
   if (!session) return <Redirect href="/(auth)/login" />;
-  if (role && role !== 'vet') return <Redirect href="/(tabs)/home" />;
+  // A manager lives here too — same three tabs, plus Team from the account screen.
+  if (role && !isVetSide(role)) return <Redirect href="/(tabs)/home" />;
   // Role still loading — render nothing rather than flash a tab bar the user may
   // not be entitled to.
   if (!role) return null;
 
-  // ponytail: no fling-to-navigate here (the client tabs have it) — three tabs,
-  // and the gesture isn't what makes this side work. Lift it from (tabs) if a
-  // vet asks.
+  // ponytail: plain Tabs, not the client's page-strip pager. That exists for
+  // five tabs that must stay mounted (pet reels mid-decode, a chat draft) under
+  // one unbroken wash; three stateless lists don't need it. The look is the
+  // same either way — same bar, same palette, same auto-hide.
   return (
-    <ThemeProvider value={vetTheme}>
+    <TabBarVisibilityProvider value={collapsed}>
       <Tabs
-        tabBar={(props) => <TabBar {...props} tabs={VET_TABS} />}
+        tabBar={(props) => <VetTabBar {...props} collapsed={collapsed} />}
         // Same reason as the client tabs — see ISSUE 003 there.
         screenOptions={{
           headerShown: false,
           animation: 'none' as const,
-          // Root stack contentStyle is the client bg — repaint so vet never
-          // flashes it between tabs.
-          sceneStyle: { backgroundColor: vetTheme.colors.bg },
+          // Same fill as the root stack now that both roles share a palette, so
+          // this can't flash — kept explicit so a future palette split doesn't
+          // silently regress it.
+          sceneStyle: { backgroundColor: colors.bg },
         }}
       >
+        <Tabs.Screen name="dashboard" />
         <Tabs.Screen name="schedule" />
         <Tabs.Screen name="clients" />
         <Tabs.Screen name="account" />
       </Tabs>
-    </ThemeProvider>
+    </TabBarVisibilityProvider>
   );
 }

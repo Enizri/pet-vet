@@ -1,24 +1,27 @@
 import { Pressable, Text, View } from 'react-native';
-import { isSlotPast, slotDate, TIMES } from '@/lib/booking';
+import { isSlotPast, slotDate, type TimeSlot } from '@/lib/booking';
 import { colors, fonts, radius } from '@/lib/theme';
 
-// Vertical stack of full-width time-slot buttons for the selected day. Slots
-// already in the past — or already booked (taken, as ms epochs) — are disabled
-// and dimmed. Selection is controlled; the booking is confirmed via the CTA.
+// Vertical stack of full-width time-slot buttons for the selected day — the
+// slots come generated from the vet's hours (slotsForDay). Slots already in
+// the past — or already booked (taken, as ms epochs) — are disabled and
+// dimmed. Selection is controlled; the booking is confirmed via the CTA.
 export function TimeSlotPicker({
   day,
+  slots,
   selectedIdx,
   onSelect,
   taken,
 }: {
   day: Date;
+  slots: TimeSlot[];
   selectedIdx: number;
   onSelect: (idx: number) => void;
   taken?: Set<number>;
 }) {
   return (
     <View style={{ gap: 8, marginTop: 10 }}>
-      {TIMES.map((t, i) => {
+      {slots.map((t, i) => {
         const selected = i === selectedIdx;
         const unavailable = isSlotPast(day, t) || (taken?.has(slotDate(day, t).getTime()) ?? false);
         return (

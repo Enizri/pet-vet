@@ -71,6 +71,7 @@ export const en = {
   'common.signOut': 'Sign out',
   'common.signOutConfirm': 'Sign out of petVet?',
   'common.cancel': 'Cancel',
+  'common.done': 'Done',
 
   // Auth (login / signup / vet / index)
   'auth.clinicCodeRejectedTitle': 'Clinic code rejected',
@@ -160,6 +161,9 @@ export const en = {
   'appts.chooseDate': 'Choose a Date',
   'appts.chooseTime': 'Choose a Time',
   'appts.noSlots': 'No open times on this day — go back and pick another date.',
+  'appts.noServices': 'This vet has no services for this visit type yet — go back and pick another.',
+  'appts.closedDay': 'The clinic is closed on this day.',
+  'appts.closedWeek': 'No open days in the next few days — check back soon.',
 
   // Messages tab (messages screen + components/messages)
   'chat.title': 'Messages',
@@ -190,6 +194,76 @@ export const en = {
   'vet.updateFailTitle': 'Could not update',
   'vet.close': 'Close',
   'vet.markCompleted': 'Mark completed',
+
+  // Vet — home dashboard ((vet)/home.tsx)
+  'vet.todayGlance': 'Today at the clinic',
+  'vet.noVisitsToday': 'No visits today.',
+  'vet.visitsToday': '{count} visits today',
+  'vet.visitToday': '1 visit today',
+  'vet.quickActions': 'Manage',
+  'vet.manageServices': 'Services & prices',
+  'vet.manageServicesSub': 'What you offer, and what it costs',
+  'vet.workingHours': 'Working hours',
+  'vet.workingHoursSub': 'Open days, hours, and visit length',
+  'vet.viewClients': 'Clients',
+  'vet.viewClientsSub': 'Everyone who books with you',
+
+  // Vet — services editor (app/services.tsx)
+  'services.title': 'Services & Prices',
+  'services.subtitle': 'What clients can book with you',
+  'services.add': 'Add a service',
+  'services.nameField': 'Service name',
+  'services.namePlaceholder': 'Dental Cleaning',
+  'services.descField': 'Description',
+  'services.descPlaceholder': 'What does this visit include?',
+  'services.priceField': 'Price (₪)',
+  'services.save': 'Save',
+  'services.invalidTitle': 'Check the details',
+  'services.invalidBody': 'A service needs a name and a price of 0 or more.',
+  'services.saveFailTitle': 'Could not save',
+  'services.delete': 'Delete',
+  'services.deleteTitle': 'Delete this service?',
+  'services.deleteBody': '"{name}" will no longer be bookable. Past visits keep it.',
+  'services.deleteFailTitle': 'Could not delete',
+  'services.empty': 'No services for this visit type yet. Add one and clients can book it.',
+
+  // Vet — hours editor (app/hours.tsx)
+  'hours.title': 'Working Hours',
+  'hours.subtitle': 'When clients can book you',
+  'hours.closed': 'Closed',
+  'hours.openLabel': 'Opens',
+  'hours.closeLabel': 'Closes',
+  'hours.slotLabel': 'Visit length (minutes)',
+  'hours.invalidTitle': 'Check the hours',
+  'hours.invalidBody': 'Times look like 9:00 or 17:30, and closing must come after opening.',
+  'hours.save': 'Save hours',
+  'hours.saved': 'Hours saved.',
+  'hours.saveFailTitle': 'Could not save',
+
+  // Manager → Team (app/team.tsx)
+  'team.title': 'Team',
+  'team.rowSub': 'Invite veterinarians to the clinic',
+  'team.subtitle': 'Veterinarians at this clinic',
+  'team.inviteButton': 'Invite a veterinarian',
+  'team.labelField': 'Their name',
+  'team.labelPlaceholder': 'Dr. Sophia Harper (optional)',
+  'team.generate': 'Create code',
+  'team.freshCodeBlurb': 'Share this code with them. It works once.',
+  'team.share': 'Share',
+  'team.shareMessage':
+    'Join our clinic on Preferred Paws: install the app, choose "Sign up as Veterinarian", and enter code {code}.',
+  'team.inviteFailTitle': 'Could not create a code',
+  'team.pendingSection': 'Waiting to be used',
+  'team.unlabelled': 'No name yet',
+  'team.revoke': 'Revoke',
+  'team.revokeTitle': 'Revoke this code?',
+  'team.revokeBody': 'Code {code} will stop working. Nobody has used it yet.',
+  'team.revokeFailTitle': 'Could not revoke',
+  'team.teamSection': 'Veterinarians',
+  'team.vetFallback': 'Veterinarian',
+  'team.joinedOn': 'Joined {date}',
+  'team.emptyTitle': 'Just you so far',
+  'team.emptyBody': 'Create a code and share it — whoever enters it joins as a veterinarian.',
   'vet.cancelVisit': 'Cancel visit',
 
   // Pet detail / form (app/pet/[id].tsx)
@@ -300,11 +374,10 @@ export const en = {
   'errors.petNameRequiredBody': "Please enter your pet's name.",
 
   // Canned care-team replies (lib/services)
-  'svc.reply1': 'Thanks for the update! Keep an eye on her water intake too.',
-  'svc.reply2': "Wonderful to hear. I'll make a note in Luna's chart.",
-  'svc.reply3': "Got it. Let's keep monitoring and check back in a few days.",
-  'svc.reply4': "Sounds good. Reach out anytime — we're always here for you.",
-
+  // Seeded service-menu strings. The menu itself lives in vet_services (0007)
+  // as the vet's own text; these keys translate the STOCK rows every vet is
+  // seeded with (matched by exact EN string — see localizeServiceText). A
+  // service the vet typed themselves has no key and renders as typed.
   'svc.wellness': 'Wellness Check',
   'svc.wellnessClinicDesc': 'Routine exam and wellness review in the comfort of our clinic.',
   'svc.wellnessHomeDesc': 'Routine exam and wellness review in the comfort of your home.',
@@ -322,6 +395,11 @@ export const en = {
   'svc.nutritionDesc': 'Diet, weight management, or feeding questions.',
   'svc.virtualWellness': 'General Wellness Check',
   'svc.virtualWellnessDesc': 'General questions & wellness advice.',
+
+  'svc.reply1': 'Thanks for the update! Keep an eye on her water intake too.',
+  'svc.reply2': "Wonderful to hear. I'll make a note in Luna's chart.",
+  'svc.reply3': "Got it. Let's keep monitoring and check back in a few days.",
+  'svc.reply4': "Sounds good. Reach out anytime — we're always here for you.",
 
   // Phrase helpers (lib/format)
   'format.greetingMorning': 'Good morning',

@@ -14,7 +14,8 @@ export async function listVets(): Promise<VetOption[]> {
   const { data, error } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url')
-    .eq('role', 'vet')
+    // A manager sees patients too, so they're bookable like any other vet.
+    .in('role', ['vet', 'manager'])
     .order('full_name');
   if (error) throw error;
   return data ?? [];

@@ -7,8 +7,7 @@ import { I18nManager } from 'react-native';
 // accent. Sampled off Airbnb iOS screens (page #FFFFFF, secondary #F7F7F7,
 // hairline #EBEBEB/#DDDDDD, Reserve button #E61E4D→#FF385C).
 // Key names kept from the original cream/forest design (forest = primary,
-// gold = accent) so the ~260 existing references don't churn; the vet side
-// keeps the old values via vetTheme below.
+// gold = accent) so the ~260 existing references don't churn.
 export const colors = {
   bg: '#FFFFFF', // app background
   card: '#FFFFFF', // card surface — separated by hairline + shadow, not tone
@@ -122,13 +121,14 @@ export const glass = {
 export const sp = (n: number) => n * 4;
 
 // --- Role theming -----------------------------------------------------------
-// The default exports above are the CLIENT look. The vet side keeps the
-// original cream/forest/gold palette, delivered via ThemeProvider in
-// (vet)/_layout.tsx. Shared ui/ primitives read useTheme(); client-only files
-// keep the static imports.
+// One look for both roles. The vet side used to inject its own cream/forest
+// palette here (vetTheme, deleted); it now renders the same tokens as the
+// client, so the seam below has a single value. Kept as a context anyway —
+// ~25 shared ui/ primitives read useTheme(), and rewriting them all to static
+// imports is churn for no gain. Client-only files keep the static imports.
 
-// Widened shapes: the exported client tokens are `as const` (literal types),
-// so vet values need string/number-typed mirrors of the same keys.
+// Widened shapes: the exported client tokens are `as const` (literal types), so
+// a theme value needs string/number-typed mirrors of the same keys.
 type ThemeColors = Record<keyof typeof colors, string>;
 type ThemeGradients = {
   wash: readonly [string, string, string];
@@ -143,60 +143,9 @@ export type Theme = {
   colors: ThemeColors;
   gradients: ThemeGradients;
   glass: ThemeGlass;
-  // Ambient corner glows in ScreenBackground. Off for the flat iOS client look;
-  // undefined (vet) keeps them.
+  // Ambient corner glows in ScreenBackground. Off for the flat iOS look; a
+  // theme that omits it keeps them.
   ambientGlow?: boolean;
-};
-
-const vetColors: ThemeColors = {
-  bg: '#F5EFE3',
-  card: '#FBF7EF',
-  cardAlt: '#F2EAD8',
-  field: '#F5EFE3',
-
-  promoBg: '#EFE7D5',
-  promoInk: '#5E5645',
-
-  forest: '#2F3A2A',
-  cta: '#2F3A2A',
-  ink: '#2B2D26',
-  cream: '#F1ECDE',
-
-  gold: '#A98F5F',
-  goldDeep: '#9A7C4A',
-  accent: '#A98F5F',
-  tan: '#B79A66',
-  sand: '#CBB78C',
-
-  border: '#ECE4D3',
-  borderAlt: '#EAE2D1',
-  borderSoft: '#E5DBC6',
-
-  muted: '#8B8475',
-  muted2: '#9A937F',
-  placeholder: '#A79F8C',
-
-  pillScheduledBg: '#EDE4CF',
-  pillScheduledFg: '#7A6A45',
-  pillDoneBg: '#E7EDE2',
-  pillDoneFg: '#4D6647',
-
-  danger: '#B4543E',
-};
-
-const vetGradients: ThemeGradients = {
-  wash: [vetColors.bg, vetColors.promoBg, vetColors.borderSoft],
-  washLocations: [0, 0.55, 1],
-  skyFog: ['#D9E7F0', '#E9F0F1', 'rgba(245,239,227,0)'],
-  skyFogLocations: [0, 0.5, 1],
-  scrim: ['transparent', 'rgba(20,18,12,0.55)'],
-  scrimLocations: [0.35, 1],
-};
-
-const vetGlass: ThemeGlass = {
-  tint: 'rgba(251,247,239,0.55)',
-  border: 'rgba(229,219,198,0.65)',
-  fallbackBg: 'rgba(251,247,239,0.82)',
 };
 
 export const clientTheme: Theme = {
@@ -205,7 +154,6 @@ export const clientTheme: Theme = {
   glass,
   ambientGlow: false,
 };
-export const vetTheme: Theme = { colors: vetColors, gradients: vetGradients, glass: vetGlass };
 
 const ThemeContext = createContext<Theme>(clientTheme);
 export const ThemeProvider = ThemeContext.Provider;

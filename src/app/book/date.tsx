@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { BookScreen } from '@/components/appointments/BookScreen';
 import { DayPicker } from '@/components/appointments/DayPicker';
@@ -8,51 +8,67 @@ import { Button } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { SkeletonBlocks } from '@/components/ui/Skeleton';
-import { getBookedSlots, getPet, getPrimaryPet } from '@/lib/api';
-import { CTA_LABEL, isSlotPast, nextDays, slotDate, TIMES } from '@/lib/booking';
+import { getBookedSlots, getPet, getPrimaryPet, getVetHours } from '@/lib/api';
+import { CTA_LABEL, isSlotPast, nextDays, slotDate, slotsForDay } from '@/lib/booking';
 import { t } from '@/lib/i18n';
-import { asVisitType, SERVICES } from '@/lib/services';
+import { asVisitType } from '@/lib/services';
 import { colors, fonts } from '@/lib/theme';
-import type { Pet } from '@/lib/types';
+import type { Pet, VetHoursRow } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
-import { useBookingSubmit } from '@/hooks/useBookingSubmit';
+import { firstFutureSlot, useBookingSubmit } from '@/hooks/useBookingSubmit';
 
 // Wizard step 4 (final): pick day + hour on one screen. Days sit in a row up
-// top; the hours below update to the selected day. The vet's taken slots are
-// fetched once across the whole window — TimeSlotPicker keys on absolute epochs,
-// so a single Set covers every day without a refetch on each day tap.
+// top; the hours below are generated from the vet's weekly hours (vet_hours)
+// for the selected day, minus taken slots. Taken slots are fetched once across
+// the whole window — TimeSlotPicker keys on absolute epochs, so a single Set
+// covers every day without a refetch on each day tap.
 export default function BookDate() {
   const params = useLocalSearchParams<{
     visitType: string;
     vetId: string;
     vetName: string;
-    serviceIdx: string;
+    serviceId: string;
+    serviceName: string;
+    servicePrice: string;
     petId?: string;
     petName?: string;
   }>();
   const visitType = asVisitType(params.visitType);
   const vetId = params.vetId ?? '';
   const vetName = params.vetName ?? '';
-  const service = SERVICES[visitType][Number(params.serviceIdx)];
+  // Snapshot carried from the service step — what the client saw is what the
+  // booking will persist, even if the vet edits the menu meanwhile.
+  const service = { name: params.serviceName ?? '', price: params.servicePrice ?? '' };
 
   const days = nextDays(5);
   const [dayIdx, setDayIdx] = useState(0);
-  const day = days[dayIdx];
 
-  const { data, loading, error, reload } = useLoad<{ pet: Pet | null; taken: Set<number> }>(async () => {
-    const to = new Date(days[days.length - 1]);
-    to.setDate(to.getDate() + 1);
-    // Best-effort hint: a failed fetch just leaves nothing extra grayed out —
-    // the DB unique index is the real double-book guard.
-    const [pet, taken] = await Promise.all([
-      // The pet home's picker chose, if the booking started there.
-      params.petId ? getPet(params.petId) : getPrimaryPet(),
-      getBookedSlots(vetId, days[0], to).catch(() => new Set<number>()),
-    ]);
-    return { pet, taken };
-  });
+  const { data, loading, error, reload } = useLoad<{ pet: Pet | null; hours: VetHoursRow[]; taken: Set<number> }>(
+    async () => {
+      const to = new Date(days[days.length - 1]);
+      to.setDate(to.getDate() + 1);
+      // Taken slots are a best-effort hint: a failed fetch just leaves nothing
+      // extra grayed out — the DB unique index is the real double-book guard.
+      const [pet, hours, taken] = await Promise.all([
+        // The pet home's picker chose, if the booking started there.
+        params.petId ? getPet(params.petId) : getPrimaryPet(),
+        getVetHours(vetId),
+        getBookedSlots(vetId, days[0], to).catch(() => new Set<number>()),
+      ]);
+      return { pet, hours, taken };
+    },
+  );
 
+  const hours = data?.hours ?? [];
   const taken = data?.taken ?? new Set<number>();
+  // Closed days (no vet_hours row for that weekday) are unpickable; if today is
+  // closed, land on the first open day of the window.
+  const closed = days.map((d) => slotsForDay(hours, d).length === 0);
+  const firstOpen = closed.findIndex((c) => !c);
+  const effectiveDayIdx = closed[dayIdx] && firstOpen !== -1 ? firstOpen : dayIdx;
+  const day = days[effectiveDayIdx];
+  const slots = slotsForDay(hours, day);
+
   const { timeIdx, setTimeIdx, submitting, onRequest } = useBookingSubmit({
     pet: data?.pet ?? null,
     vetId,
@@ -60,9 +76,18 @@ export default function BookDate() {
     visitType,
     service,
     day,
+    slots,
     taken,
     refetchTaken: reload,
   });
+
+  // The default slot is "first still in the future", but the hours aren't known
+  // until the fetch lands — re-derive the default once it does.
+  const loaded = !!data;
+  useEffect(() => {
+    if (loaded) setTimeIdx(firstFutureSlot(slots, day));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on load
+  }, [loaded]);
 
   // Which pet this is for, when it isn't simply the primary one. The name comes
   // with the params (the step that picked the pet already had it) — data.pet is
@@ -82,15 +107,26 @@ export default function BookDate() {
     );
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
-  const allGone = TIMES.every((slot) => isSlotPast(day, slot) || taken.has(slotDate(day, slot).getTime()));
+  const allClosed = firstOpen === -1;
+  const allGone = allClosed || slots.every((slot) => isSlotPast(day, slot) || taken.has(slotDate(day, slot).getTime()));
 
   return (
     <BookScreen title={t('appts.selectDateTime')} subtitle={subtitle}>
       <Reveal order={0}>
-        <DayPicker days={days} selectedIdx={dayIdx} onSelect={setDayIdx} />
+        <DayPicker
+          days={days}
+          selectedIdx={effectiveDayIdx}
+          disabled={closed}
+          onSelect={(i) => {
+            setDayIdx(i);
+            // Slot grids differ per weekday — re-land on the new day's first
+            // future slot instead of carrying an index across days.
+            setTimeIdx(firstFutureSlot(slotsForDay(hours, days[i]), days[i]));
+          }}
+        />
       </Reveal>
       <Reveal order={1}>
-        <TimeSlotPicker day={day} selectedIdx={timeIdx} onSelect={setTimeIdx} taken={taken} />
+        <TimeSlotPicker day={day} slots={slots} selectedIdx={timeIdx} onSelect={setTimeIdx} taken={taken} />
       </Reveal>
       {allGone ? (
         <Text
@@ -102,7 +138,7 @@ export default function BookDate() {
             marginTop: 14,
           }}
         >
-          {t('appts.noSlots')}
+          {t(allClosed ? 'appts.closedWeek' : 'appts.noSlots')}
         </Text>
       ) : null}
       <Reveal order={2}>

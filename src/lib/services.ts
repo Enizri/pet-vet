@@ -1,9 +1,10 @@
 import { t } from '@/lib/i18n';
+import type { TKey } from '@/lib/i18n/en';
 import type { VisitType } from '@/lib/types';
 
-// The curated service menu is a static constant — it never changes at runtime,
-// so it lives in code, not the database. Appointments persist service_name +
-// price as text.
+// The service menu itself lives in the vet_services table (0007) — each vet
+// curates their own in app/services.tsx and the booking wizard reads it per
+// vet. Only the visit-type vocabulary and icon names remain code.
 
 export const VISIT_TYPES: VisitType[] = ['In-Clinic', 'Home Visit', 'Virtual'];
 
@@ -14,51 +15,35 @@ export function asVisitType(v: unknown): VisitType {
 
 export type ServiceIcon = 'heart' | 'shield' | 'cross' | 'paw' | 'brain' | 'bowl';
 
-export type Service = {
-  name: string;
-  desc: string;
-  price: string;
-  icon: ServiceIcon;
+// The exact EN strings seed_vet_defaults (0007) stamps into every new vet's
+// menu, mapped back to their catalog keys so the STOCK menu follows the app
+// language. A row the vet edited or created themselves won't match and renders
+// as typed — their words, one language, by design.
+const SEED_TEXT: Record<string, TKey> = {
+  'Wellness Check': 'svc.wellness',
+  'Routine exam and wellness review in the comfort of our clinic.': 'svc.wellnessClinicDesc',
+  'Routine exam and wellness review in the comfort of your home.': 'svc.wellnessHomeDesc',
+  'Vaccine & Prevention': 'svc.vaccine',
+  'Core vaccines and parasite prevention.': 'svc.vaccineDesc',
+  'Sick Visit': 'svc.sick',
+  'For new or existing health concerns.': 'svc.sickDesc',
+  'Senior Pet Care': 'svc.senior',
+  'Comprehensive senior wellness and diagnostics.': 'svc.seniorDesc',
+  'Behavior Consultation': 'svc.behavior',
+  'Anxiety, behavior changes, or training support.': 'svc.behaviorDesc',
+  'Skin & Allergy Support': 'svc.skin',
+  'Itching, rashes, or skin irritations.': 'svc.skinDesc',
+  'Nutrition Guidance': 'svc.nutrition',
+  'Diet, weight management, or feeding questions.': 'svc.nutritionDesc',
+  'General Wellness Check': 'svc.virtualWellness',
+  'General questions & wellness advice.': 'svc.virtualWellnessDesc',
 };
 
-// name/desc resolve through t() at property read, not module load — same getter
-// trick as CTA_LABEL in lib/booking, so the menu follows the active language.
-// Bookings persist service_name as the text the client saw when booking.
-function svc(name: Parameters<typeof t>[0], desc: Parameters<typeof t>[0], price: string, icon: ServiceIcon): Service {
-  return {
-    get name() {
-      return t(name);
-    },
-    get desc() {
-      return t(desc);
-    },
-    price,
-    icon,
-  };
+export function localizeServiceText(text: string | null): string {
+  if (!text) return '';
+  const key = SEED_TEXT[text];
+  return key ? t(key) : text;
 }
-
-// Exact menu from the petVet prototype (In-Clinic & Home Visit share the
-// same services; only the description wording for "Wellness Check" differs by venue).
-export const SERVICES: Record<VisitType, Service[]> = {
-  'In-Clinic': [
-    svc('svc.wellness', 'svc.wellnessClinicDesc', '$250', 'heart'),
-    svc('svc.vaccine', 'svc.vaccineDesc', '$275', 'shield'),
-    svc('svc.sick', 'svc.sickDesc', '$300', 'cross'),
-    svc('svc.senior', 'svc.seniorDesc', '$350', 'paw'),
-  ],
-  'Home Visit': [
-    svc('svc.wellness', 'svc.wellnessHomeDesc', '$250', 'heart'),
-    svc('svc.vaccine', 'svc.vaccineDesc', '$275', 'shield'),
-    svc('svc.sick', 'svc.sickDesc', '$300', 'cross'),
-    svc('svc.senior', 'svc.seniorDesc', '$350', 'paw'),
-  ],
-  Virtual: [
-    svc('svc.behavior', 'svc.behaviorDesc', '$200', 'brain'),
-    svc('svc.skin', 'svc.skinDesc', '$175', 'shield'),
-    svc('svc.nutrition', 'svc.nutritionDesc', '$150', 'bowl'),
-    svc('svc.virtualWellness', 'svc.virtualWellnessDesc', '$150', 'heart'),
-  ],
-};
 
 // Canned care-team replies — picked in rotation so "send → get a reply" lands
 // without a vet client. Translation keys (not literals) so the reply is rendered
