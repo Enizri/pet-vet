@@ -71,6 +71,7 @@ export const en = {
   'common.signOut': 'Sign out',
   'common.signOutConfirm': 'Sign out of petVet?',
   'common.cancel': 'Cancel',
+  'common.done': 'Done',
 
   // Auth (login / signup / vet / index)
   'auth.clinicCodeRejectedTitle': 'Clinic code rejected',
@@ -190,6 +191,31 @@ export const en = {
   'vet.updateFailTitle': 'Could not update',
   'vet.close': 'Close',
   'vet.markCompleted': 'Mark completed',
+
+  // Manager → Team (app/team.tsx)
+  'team.title': 'Team',
+  'team.rowSub': 'Invite veterinarians to the clinic',
+  'team.subtitle': 'Veterinarians at this clinic',
+  'team.inviteButton': 'Invite a veterinarian',
+  'team.labelField': 'Their name',
+  'team.labelPlaceholder': 'Dr. Sophia Harper (optional)',
+  'team.generate': 'Create code',
+  'team.freshCodeBlurb': 'Share this code with them. It works once.',
+  'team.share': 'Share',
+  'team.shareMessage':
+    'Join our clinic on Preferred Paws: install the app, choose "Sign up as Veterinarian", and enter code {code}.',
+  'team.inviteFailTitle': 'Could not create a code',
+  'team.pendingSection': 'Waiting to be used',
+  'team.unlabelled': 'No name yet',
+  'team.revoke': 'Revoke',
+  'team.revokeTitle': 'Revoke this code?',
+  'team.revokeBody': 'Code {code} will stop working. Nobody has used it yet.',
+  'team.revokeFailTitle': 'Could not revoke',
+  'team.teamSection': 'Veterinarians',
+  'team.vetFallback': 'Veterinarian',
+  'team.joinedOn': 'Joined {date}',
+  'team.emptyTitle': 'Just you so far',
+  'team.emptyBody': 'Create a code and share it — whoever enters it joins as a veterinarian.',
   'vet.cancelVisit': 'Cancel visit',
 
   // Pet detail / form (app/pet/[id].tsx)

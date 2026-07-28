@@ -10,9 +10,17 @@
 
 -- A spare clinic code a tester can redeem to sign up as a brand-new vet
 -- (Veterinarian → Create Account → enter 482910). See 0003_vet_codes.sql.
+-- Its created_by is null, so it belongs to no manager and won't appear on the
+-- Team screen — that's correct, it predates managers entirely.
 insert into public.vet_codes (code, label)
 values ('482910', 'Demo Clinic — available to claim')
 on conflict (code) do nothing;
+
+-- The first manager is promoted by hand — there is deliberately no self-serve
+-- path to the role. Fill in your own auth uid (Auth → Users) and uncomment. A
+-- manager keeps their vet_code and roster, so promoting an existing vet costs
+-- them nothing. See 0006_manager.sql.
+-- update public.profiles set role = 'manager' where id = '00000000-0000-0000-0000-000000000000';
 
 do $$
 declare

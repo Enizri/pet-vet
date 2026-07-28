@@ -24,9 +24,10 @@ jest.mock('expo-font', () => ({
 // the role stored in the profiles row, and the rpc spy (claim_vet / bind_vet).
 const mockDb: {
   session: { user: { id: string } } | null;
-  role: 'client' | 'vet';
+  role: 'client' | 'vet' | 'manager';
   rpc: jest.Mock;
   pets: Record<string, unknown>[];
+  invites: Record<string, unknown>[];
 } = {
   session: null,
   role: 'client',
@@ -34,6 +35,8 @@ const mockDb: {
   // The owner's pets, for the screens that branch on how many there are.
   // Empty by default: every other test predates the pets query and expects none.
   pets: [],
+  // vet_codes rows, as the manager's team screen reads them.
+  invites: [],
 };
 
 jest.mock('@/lib/supabase', () => {
@@ -69,7 +72,10 @@ jest.mock('@/lib/supabase', () => {
           error: null,
         }),
       then: (resolve: any, reject: any) =>
-        Promise.resolve({ data: table === 'pets' ? mockDb.pets : [], error: null }).then(resolve, reject),
+        Promise.resolve({
+          data: table === 'pets' ? mockDb.pets : table === 'vet_codes' ? mockDb.invites : [],
+          error: null,
+        }).then(resolve, reject),
     };
     for (const m of ['select', 'eq', 'neq', 'in', 'gte', 'lte', 'order', 'limit', 'single', 'update', 'insert'])
       b[m] = () => b;
@@ -94,6 +100,7 @@ beforeEach(async () => {
   mockDb.role = 'client';
   mockDb.rpc.mockReset();
   mockDb.pets = [];
+  mockDb.invites = [];
   await clearPendingInvite();
   takePendingPet(); // module var: drain it so one test's pick can't leak into the next
   await AsyncStorage.setItem('lang', 'en');
@@ -137,6 +144,23 @@ describe('role-based routing after sign-in', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/' });
     await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+  }, 15000);
+
+  // The vet bar is the client's PagerTabBar, which speaks display indices while
+  // expo-router speaks route names — and RTL reverses the display order. Tapping
+  // a label is the one check that the adapter maps between them correctly.
+  it('moves between vet tabs from the bar', async () => {
+    mockDb.session = { user: { id: 'vet-1' } };
+    mockDb.role = 'vet';
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+
+    fireEvent.press(result.getByLabelText('Clients'));
+    await waitFor(() => expect(result.getPathname()).toBe('/clients'));
+
+    fireEvent.press(result.getByLabelText('Account'));
+    await waitFor(() => expect(result.getPathname()).toBe('/account'));
   }, 15000);
 });
 
@@ -397,5 +421,74 @@ describe('vet signup code redemption', () => {
 
     await waitFor(() => expect(result.getPathname()).toBe('/home'));
     expect(mockDb.rpc).toHaveBeenCalledWith('bind_vet', { p_code: '482910' });
+  }, 15000);
+});
+
+describe('manager', () => {
+  it('lands in the vet app, same as a vet', async () => {
+    mockDb.session = { user: { id: 'mgr-1' } };
+    mockDb.role = 'manager';
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+  }, 15000);
+
+  it('reaches the team screen from the account tab', async () => {
+    mockDb.session = { user: { id: 'mgr-1' } };
+    mockDb.role = 'manager';
+
+    const result = renderRouter('src/app', { initialUrl: '/account' });
+    await waitFor(() => expect(result.getByText('Team')).toBeTruthy());
+
+    fireEvent.press(result.getByText('Team'));
+    await waitFor(() => expect(result.getPathname()).toBe('/team'));
+    expect(result.getByText('Invite a veterinarian')).toBeTruthy();
+  }, 15000);
+
+  // The row is the only thing separating the two roles in the vet app, so its
+  // absence for a plain vet is the whole guard, not a cosmetic detail.
+  it('hides the team row from a plain vet', async () => {
+    mockDb.session = { user: { id: 'vet-1' } };
+    mockDb.role = 'vet';
+
+    const result = renderRouter('src/app', { initialUrl: '/account' });
+    await waitFor(() => expect(result.getByText('Sign out')).toBeTruthy());
+    expect(result.queryByText('Team')).toBeNull();
+  }, 15000);
+
+  it('mints a code and shows it to read out', async () => {
+    mockDb.session = { user: { id: 'mgr-1' } };
+    mockDb.role = 'manager';
+    mockDb.rpc.mockImplementation((fn: string) =>
+      fn === 'create_vet_invite'
+        ? Promise.resolve({ data: { code: '731905', label: null, claimed_by: null }, error: null })
+        : Promise.resolve({ data: null, error: null }),
+    );
+
+    const result = renderRouter('src/app', { initialUrl: '/team' });
+    await waitFor(() => expect(result.getByText('Invite a veterinarian')).toBeTruthy());
+
+    fireEvent.press(result.getByText('Invite a veterinarian'));
+    await waitFor(() => expect(result.getByText('Create code')).toBeTruthy());
+    fireEvent.press(result.getByText('Create code'));
+
+    await waitFor(() => expect(result.getByText('731905')).toBeTruthy());
+    expect(mockDb.rpc).toHaveBeenCalledWith('create_vet_invite', { p_label: null });
+  }, 15000);
+
+  it('separates codes waiting to be used from vets who joined', async () => {
+    mockDb.session = { user: { id: 'mgr-1' } };
+    mockDb.role = 'manager';
+    mockDb.invites = [
+      { code: '111111', label: 'Dr. Pending', created_by: 'mgr-1', claimed_by: null, claimed_at: null },
+      { code: '222222', label: null, created_by: 'mgr-1', claimed_by: 'vet-9', claimed_at: new Date().toISOString() },
+    ];
+
+    const result = renderRouter('src/app', { initialUrl: '/team' });
+
+    await waitFor(() => expect(result.getByText('Waiting to be used')).toBeTruthy());
+    expect(result.getByText('111111')).toBeTruthy();
+    // Claimed: shown by who holds it, not by the spent code.
+    expect(result.queryByText('222222')).toBeNull();
   }, 15000);
 });

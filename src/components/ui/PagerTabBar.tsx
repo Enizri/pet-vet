@@ -8,18 +8,19 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CLIENT_TABS_ORDERED } from '@/components/ui/TabBar';
+import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
 import { useTabBarCollapsed } from '@/components/ui/TabBarVisibility';
 import { colors, fonts } from '@/lib/theme';
 
 // Flat bottom bar: one icon + caption per tab on an opaque surface, focused tab
 // in the accent and the rest muted. Scrolling down slides the whole bar off the bottom
 // edge; scrolling up (or landing on a new page) slides it back — driven by the
-// same `collapsed` shared value every scrollable client screen feeds via
+// same `collapsed` shared value every scrollable screen feeds via
 // applyHideOnScroll.
 // Tapping is the only way between tabs — the page strip doesn't take a swipe.
-// Forced LTR; RTL mirrors the *tab order* (CLIENT_TABS_ORDERED), so bar index ↔
-// LTR page strip offset stay 1:1.
+// Forced LTR; RTL mirrors the *tab order* (CLIENT_TABS_ORDERED / VET_TABS_ORDERED),
+// so bar index ↔ LTR page strip offset stay 1:1.
+// Both roles render this bar; the caller passes its own already-ordered list.
 
 const ICON = 24;
 const PAD_TOP = 10;
@@ -31,15 +32,7 @@ export function useTabBarSpace() {
   return PAD_TOP + ICON + 4 + CAPTION + HAIRLINE + Math.max(insets.bottom, 10);
 }
 
-function TabButton({
-  tab,
-  focused,
-  onPress,
-}: {
-  tab: (typeof CLIENT_TABS_ORDERED)[number];
-  focused: boolean;
-  onPress: () => void;
-}) {
+function TabButton({ tab, focused, onPress }: { tab: Tab; focused: boolean; onPress: () => void }) {
   const Icon = tab.Icon;
   // Rausch on the tab you're on, gray on the rest — Airbnb's one brand accent.
   const color = focused ? colors.accent : colors.muted;
@@ -54,8 +47,9 @@ function TabButton({
       <Icon size={ICON} color={color} strokeWidth={focused ? 2.2 : 1.7} />
       <Text
         numberOfLines={1}
-        // 'Appointments' is ~64pt at 10px and the column is width/5 (~70pt at
-        // 375, ~64 on a 320 phone) — shrink rather than clip on the narrow ones.
+        // 'Appointments' is ~64pt at 10px and the client column is width/5
+        // (~70pt at 375, ~64 on a 320 phone) — shrink rather than clip on the
+        // narrow ones. The vet's three columns are wider, so this never bites there.
         adjustsFontSizeToFit
         style={{
           fontFamily: focused ? fonts.sansBold : fonts.sansMed,
@@ -72,7 +66,15 @@ function TabButton({
   );
 }
 
-export function PagerTabBar({ selected, onTabPress }: { selected: number; onTabPress: (index: number) => void }) {
+export function PagerTabBar({
+  selected,
+  onTabPress,
+  tabs = CLIENT_TABS_ORDERED,
+}: {
+  selected: number;
+  onTabPress: (index: number) => void;
+  tabs?: Tab[];
+}) {
   const insets = useSafeAreaInsets();
   const barSpace = useTabBarSpace();
   const collapsed = useTabBarCollapsed();
@@ -125,7 +127,7 @@ export function PagerTabBar({ selected, onTabPress }: { selected: number; onTabP
         slide,
       ]}
     >
-      {CLIENT_TABS_ORDERED.map((tab, i) => (
+      {tabs.map((tab, i) => (
         <TabButton key={tab.name} tab={tab} focused={i === selected} onPress={() => onTabPress(i)} />
       ))}
     </Animated.View>

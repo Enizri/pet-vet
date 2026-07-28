@@ -1,6 +1,12 @@
-// Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql + 0003_vet_codes.sql
+// Row shapes mirroring supabase/migrations/0001_init.sql + 0002_roles.sql +
+// 0003_vet_codes.sql + 0006_manager.sql
 
-export type Role = 'client' | 'vet';
+export type Role = 'client' | 'vet' | 'manager';
+
+// A manager practices like a vet — same schedule, same roster, same policies —
+// and additionally invites vets (see app/team.tsx). Both live in the (vet) app,
+// so route guards ask this, not `role === 'vet'`. Null while the role loads.
+export const isVetSide = (role: Role | null) => role === 'vet' || role === 'manager';
 
 export type AcquisitionSource = 'organic' | 'vet_referral';
 

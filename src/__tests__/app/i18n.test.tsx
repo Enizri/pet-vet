@@ -16,7 +16,7 @@ jest.mock('expo-font', () => ({
 
 const mockDb: {
   session: { user: { id: string } } | null;
-  role: 'client' | 'vet';
+  role: 'client' | 'vet' | 'manager';
 } = {
   session: null,
   role: 'client',

@@ -6,6 +6,7 @@ import { bindVet, claimVet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { clearPendingInvite, getPendingInvite } from '@/lib/invite';
+import { isVetSide } from '@/lib/types';
 
 export default function Index() {
   const { session, role, refreshRole } = useAuth();
@@ -65,5 +66,5 @@ export default function Index() {
   // tabs before the promotion lands. Generic page shapes — the destination
   // (client home or vet schedule) isn't known yet.
   if (redeeming || !role) return <SkeletonScreen shapes={[210, 96, 96, 96]} />;
-  return <Redirect href={role === 'vet' ? '/(vet)/schedule' : '/(tabs)/home'} />;
+  return <Redirect href={isVetSide(role) ? '/(vet)/schedule' : '/(tabs)/home'} />;
 }

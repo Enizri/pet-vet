@@ -1,11 +1,10 @@
-import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { ComponentType } from 'react';
-import { I18nManager, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { I18nManager } from 'react-native';
 import { Calendar, Ellipsis, House, MessageCircle, Paw, User, type IconProps } from '@/lib/icons';
 import { t } from '@/lib/i18n';
-import { fonts, useTheme } from '@/lib/theme';
 
+// The tab definitions for both roles. The bar that paints them is
+// ui/PagerTabBar — this file is data only.
 export type Tab = { name: string; label: string; Icon: ComponentType<IconProps> };
 
 // `label` is a getter so t() re-evaluates at render time. An eager t() here would
@@ -82,47 +81,6 @@ export const VET_TABS: Tab[] = [
   },
 ];
 
-export function TabBar({ state, navigation, tabs = CLIENT_TABS }: BottomTabBarProps & { tabs?: Tab[] }) {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        backgroundColor: colors.forest,
-        paddingTop: 13,
-        paddingHorizontal: 12,
-        paddingBottom: Math.max(insets.bottom, 12),
-        shadowColor: '#14120C',
-        shadowOpacity: 0.3,
-        shadowRadius: 20,
-        shadowOffset: { width: 0, height: -6 },
-        elevation: 12,
-      }}
-    >
-      {state.routes.map((route, index) => {
-        const tab = tabs.find((t) => t.name === route.name);
-        if (!tab) return null;
-        const focused = state.index === index;
-        const color = focused ? colors.cream : 'rgba(241,236,222,0.5)';
-        const Icon = tab.Icon;
-
-        const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
-        };
-
-        return (
-          <Pressable key={route.key} onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 5, paddingTop: 2 }}>
-            <Icon size={22} color={color} strokeWidth={1.7} />
-            <Text style={{ fontFamily: fonts.sansMed, fontSize: 10, color, letterSpacing: 0.2 }}>{tab.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
+// Same mirroring as CLIENT_TABS_ORDERED — the bar is physically LTR, so RTL
+// flips the order rather than the layout.
+export const VET_TABS_ORDERED: Tab[] = I18nManager.isRTL ? [...VET_TABS].reverse() : VET_TABS;
