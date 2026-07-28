@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
   runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
 import { useTabBarCollapsed } from '@/components/ui/TabBarVisibility';
-import { Minus } from '@/lib/icons';
 import { colors, fonts, radius } from '@/lib/theme';
 
 // Flat bottom bar: one icon + caption per tab on an opaque surface, focused tab
@@ -24,7 +26,9 @@ import { colors, fonts, radius } from '@/lib/theme';
 // Both roles render this bar; the caller passes its own already-ordered list.
 
 const ICON = 24;
-const DISC = 34; // filled action tab — pulled back into the ICON slot below
+// The ringed action tab fills the icon slot exactly — no overhang, so its top,
+// its baseline and its caption gap all line up with the plain icons beside it.
+const DISC = ICON;
 const PAD_TOP = 10;
 const CAPTION = 14; // caption line box, keeps the row a fixed height
 const HAIRLINE = 1; // borderTopWidth — counted so the slide clears it fully
@@ -35,40 +39,65 @@ export function useTabBarSpace() {
 }
 
 function TabButton({ tab, focused, onPress }: { tab: Tab; focused: boolean; onPress: () => void }) {
-  // A filled tab reads as an action, not a place: while you're on it the plus
-  // becomes a minus, so the same button closes what it opened.
   const filled = tab.emphasis === 'filled';
-  const Icon = filled && focused ? Minus : tab.Icon;
   // Rausch on the tab you're on, gray on the rest — Airbnb's one brand accent.
   const color = focused ? colors.accent : colors.muted;
+  const pressed = useSharedValue(0);
+
+  // The filled tab reads as an action, not a place, so it moves: the disc dips
+  // under the finger and the plus turns a quarter turn into a ✕ while you're on
+  // it. Swapping in a Minus glyph instead was a hard cut mid-press — one glyph
+  // rotating is the same "this closes what it opened" with nothing to snap.
+  const disc = useAnimatedStyle(() => ({
+    transform: [{ scale: withSpring(1 - pressed.value * 0.1, { damping: 18, stiffness: 320 }) }],
+  }));
+  const glyph = useAnimatedStyle(
+    () => ({
+      transform: [{ rotate: withTiming(focused ? '45deg' : '0deg', { duration: 200 }) }],
+    }),
+    [focused],
+  );
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: focused }}
       accessibilityLabel={tab.label}
       onPress={onPress}
-      // The filled disc overhangs its 24pt icon slot by 5pt top and bottom.
+      onPressIn={() => {
+        pressed.value = 1;
+      }}
+      onPressOut={() => {
+        pressed.value = 0;
+      }}
       hitSlop={filled ? 6 : undefined}
       style={{ flex: 1, alignItems: 'center', gap: 4 }}
     >
       {filled ? (
-        // Negative margin keeps the taller disc inside the row's icon slot, so
-        // useTabBarSpace() — and every screen's bottom padding — is unaffected.
-        <View
-          style={{
-            width: DISC,
-            height: DISC,
-            borderRadius: radius.pill,
-            marginVertical: -(DISC - ICON) / 2,
-            backgroundColor: focused ? colors.accent : colors.cta,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+        <Animated.View
+          style={[
+            {
+              width: DISC,
+              height: DISC,
+              borderRadius: radius.pill,
+              // Ring, not a fill: an outline around the bar's own background,
+              // glyph in the same colour as the ring. Gray with every other
+              // resting tab; accent only once you're on it.
+              backgroundColor: colors.bg,
+              borderWidth: 2,
+              borderColor: color,
+              alignItems: 'center',
+              justifyContent: 'center',
+            },
+            disc,
+          ]}
         >
-          <Icon size={20} color={colors.cream} strokeWidth={2.2} />
-        </View>
+          <Animated.View style={glyph}>
+            <tab.Icon size={14} color={color} strokeWidth={2.4} />
+          </Animated.View>
+        </Animated.View>
       ) : (
-        <Icon size={ICON} color={color} strokeWidth={focused ? 2.2 : 1.7} />
+        <tab.Icon size={ICON} color={color} strokeWidth={focused ? 2.2 : 1.7} />
       )}
       <Text
         numberOfLines={1}

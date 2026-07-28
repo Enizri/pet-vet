@@ -5,8 +5,8 @@ import { t } from '@/lib/i18n';
 
 // The tab definitions for both roles. The bar that paints them is
 // ui/PagerTabBar — this file is data only.
-// `emphasis: 'filled'` paints the icon in a filled accent circle and swaps it
-// for a minus while focused — the vet's "All operations" entry. Client tabs
+// `emphasis: 'filled'` paints the icon in a filled accent circle that rotates a
+// quarter turn while focused — the vet's "All operations" entry. Client tabs
 // never set it, so their bar is unchanged by construction.
 export type Tab = { name: string; label: string; Icon: ComponentType<IconProps>; emphasis?: 'filled' };
 
