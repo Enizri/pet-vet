@@ -138,12 +138,12 @@ describe('role-based routing after sign-in', () => {
     await waitFor(() => expect(result.getPathname()).toBe('/home'));
   }, 15000);
 
-  it('routes a vet profile to the vet schedule', async () => {
+  it('routes a vet profile to the vet dashboard', async () => {
     mockDb.session = { user: { id: 'vet-1' } };
     mockDb.role = 'vet';
 
     const result = renderRouter('src/app', { initialUrl: '/' });
-    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+    await waitFor(() => expect(result.getPathname()).toBe('/dashboard'));
   }, 15000);
 
   // The vet bar is the client's PagerTabBar, which speaks display indices while
@@ -154,6 +154,9 @@ describe('role-based routing after sign-in', () => {
     mockDb.role = 'vet';
 
     const result = renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(result.getPathname()).toBe('/dashboard'));
+
+    fireEvent.press(result.getByLabelText('Schedule'));
     await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
 
     fireEvent.press(result.getByLabelText('Clients'));
@@ -161,6 +164,20 @@ describe('role-based routing after sign-in', () => {
 
     fireEvent.press(result.getByLabelText('Account'));
     await waitFor(() => expect(result.getPathname()).toBe('/account'));
+  }, 15000);
+
+  // The dashboard's quick actions are the only way into the menu/hours editors.
+  it('reaches the services editor from the dashboard', async () => {
+    mockDb.session = { user: { id: 'vet-1' } };
+    mockDb.role = 'vet';
+
+    const result = renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(result.getPathname()).toBe('/dashboard'));
+    await waitFor(() => expect(result.getByText('Services & prices')).toBeTruthy());
+
+    fireEvent.press(result.getByText('Services & prices'));
+    await waitFor(() => expect(result.getPathname()).toBe('/services'));
+    expect(result.getByText('Services & Prices')).toBeTruthy();
   }, 15000);
 });
 
@@ -182,7 +199,7 @@ describe('booking wizard', () => {
     setPendingPet({ id: 'p1', name: 'Rex' });
 
     const result = renderRouter('src/app', { initialUrl: '/appointments' });
-    await waitFor(() => expect(result.getByText('For Rex')).toBeTruthy());
+    await waitFor(() => expect(result.getByText(/For Rex/)).toBeTruthy());
 
     fireEvent.press(result.getByText('In-Clinic Visit'));
     await waitFor(() => expect(result.getPathname()).toBe('/book/vet'));
@@ -200,7 +217,7 @@ describe('booking wizard', () => {
     expect(result.queryByText('In-Clinic Visit')).toBeNull();
 
     fireEvent.press(result.getByText('Luna'));
-    await waitFor(() => expect(result.getByText('For Luna')).toBeTruthy());
+    await waitFor(() => expect(result.getByText(/For Luna/)).toBeTruthy());
     expect(result.getByText('In-Clinic Visit')).toBeTruthy();
   }, 15000);
 
@@ -210,7 +227,7 @@ describe('booking wizard', () => {
     mockDb.pets = [petRow('p1', 'Rex')];
 
     const result = renderRouter('src/app', { initialUrl: '/appointments' });
-    await waitFor(() => expect(result.getByText('For Rex')).toBeTruthy());
+    await waitFor(() => expect(result.getByText(/For Rex/)).toBeTruthy());
     expect(result.queryByText("Who's this visit for?")).toBeNull();
     expect(result.getByText('In-Clinic Visit')).toBeTruthy();
   }, 15000);
@@ -388,7 +405,7 @@ describe('vet signup code redemption', () => {
 
     const result = renderRouter('src/app', { initialUrl: '/' });
 
-    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+    await waitFor(() => expect(result.getPathname()).toBe('/dashboard'));
     expect(mockDb.rpc).toHaveBeenCalledWith('claim_vet', { p_code: '482910' });
     expect(await getPendingInvite()).toBeNull();
   }, 15000);
@@ -430,7 +447,7 @@ describe('manager', () => {
     mockDb.role = 'manager';
 
     const result = renderRouter('src/app', { initialUrl: '/' });
-    await waitFor(() => expect(result.getPathname()).toBe('/schedule'));
+    await waitFor(() => expect(result.getPathname()).toBe('/dashboard'));
   }, 15000);
 
   it('reaches the team screen from the account tab', async () => {

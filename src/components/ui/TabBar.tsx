@@ -55,9 +55,17 @@ export const CLIENT_TABS: Tab[] = [
 // tabs run right→left and every index downstream stays physical.
 export const CLIENT_TABS_ORDERED: Tab[] = I18nManager.isRTL ? [...CLIENT_TABS].reverse() : CLIENT_TABS;
 
-// 'account', not 'more': route groups are silent URL segments, so a (vet)/more
-// would share the /more path with the client tab and make that URL ambiguous.
+// 'account', not 'more' — and 'dashboard', not 'home': route groups are silent
+// URL segments, so a (vet)/more or (vet)/home would share its path with the
+// client tab of the same name and make that URL ambiguous.
 export const VET_TABS: Tab[] = [
+  {
+    name: 'dashboard',
+    get label() {
+      return t('ui.tabHome');
+    },
+    Icon: House,
+  },
   {
     name: 'schedule',
     get label() {

@@ -64,7 +64,7 @@ export default function Index() {
   if (!session) return <Redirect href="/(auth)/welcome" />;
   // Wait for the redeem + role fetch, or a freshly-claimed vet flashes the client
   // tabs before the promotion lands. Generic page shapes — the destination
-  // (client home or vet schedule) isn't known yet.
+  // (client home or vet dashboard) isn't known yet.
   if (redeeming || !role) return <SkeletonScreen shapes={[210, 96, 96, 96]} />;
-  return <Redirect href={isVetSide(role) ? '/(vet)/schedule' : '/(tabs)/home'} />;
+  return <Redirect href={isVetSide(role) ? '/(vet)/dashboard' : '/(tabs)/home'} />;
 }

@@ -60,6 +60,7 @@ export default function VetLayout() {
           sceneStyle: { backgroundColor: colors.bg },
         }}
       >
+        <Tabs.Screen name="dashboard" />
         <Tabs.Screen name="schedule" />
         <Tabs.Screen name="clients" />
         <Tabs.Screen name="account" />

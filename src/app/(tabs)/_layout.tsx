@@ -7,7 +7,7 @@ export default function TabsLayout() {
   const { session, role } = useAuth();
 
   if (!session) return <Redirect href="/(auth)/login" />;
-  if (isVetSide(role)) return <Redirect href="/(vet)/schedule" />;
+  if (isVetSide(role)) return <Redirect href="/(vet)/dashboard" />;
 
   return (
     <Stack
