@@ -374,6 +374,28 @@ export const en = {
   'errors.petNameRequiredBody': "Please enter your pet's name.",
 
   // Canned care-team replies (lib/services)
+  // Seeded service-menu strings. The menu itself lives in vet_services (0007)
+  // as the vet's own text; these keys translate the STOCK rows every vet is
+  // seeded with (matched by exact EN string — see localizeServiceText). A
+  // service the vet typed themselves has no key and renders as typed.
+  'svc.wellness': 'Wellness Check',
+  'svc.wellnessClinicDesc': 'Routine exam and wellness review in the comfort of our clinic.',
+  'svc.wellnessHomeDesc': 'Routine exam and wellness review in the comfort of your home.',
+  'svc.vaccine': 'Vaccine & Prevention',
+  'svc.vaccineDesc': 'Core vaccines and parasite prevention.',
+  'svc.sick': 'Sick Visit',
+  'svc.sickDesc': 'For new or existing health concerns.',
+  'svc.senior': 'Senior Pet Care',
+  'svc.seniorDesc': 'Comprehensive senior wellness and diagnostics.',
+  'svc.behavior': 'Behavior Consultation',
+  'svc.behaviorDesc': 'Anxiety, behavior changes, or training support.',
+  'svc.skin': 'Skin & Allergy Support',
+  'svc.skinDesc': 'Itching, rashes, or skin irritations.',
+  'svc.nutrition': 'Nutrition Guidance',
+  'svc.nutritionDesc': 'Diet, weight management, or feeding questions.',
+  'svc.virtualWellness': 'General Wellness Check',
+  'svc.virtualWellnessDesc': 'General questions & wellness advice.',
+
   'svc.reply1': 'Thanks for the update! Keep an eye on her water intake too.',
   'svc.reply2': "Wonderful to hear. I'll make a note in Luna's chart.",
   'svc.reply3': "Got it. Let's keep monitoring and check back in a few days.",

@@ -65,6 +65,11 @@ export function weekdayName(weekday: number): string {
   return fmt({ weekday: 'long' }).format(new Date(2023, 0, 1 + weekday));
 }
 
+// "Sun" / "א׳" — the day strip and booking confirmations.
+export function weekdayShort(date: Date): string {
+  return fmt({ weekday: 'short' }).format(date);
+}
+
 // "Wed, May 22 • 10:00 AM" (locale-aware)
 export function formatApptDateTime(iso: string): string {
   const day = fmt({ weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));

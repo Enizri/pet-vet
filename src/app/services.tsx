@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { formatILS } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { VISIT_TYPES } from '@/lib/services';
+import { localizeServiceText, VISIT_TYPES } from '@/lib/services';
 import { fonts, useTheme } from '@/lib/theme';
 import { isVetSide, type VetService, type VisitType } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -73,7 +73,7 @@ export default function Services() {
   }
 
   function confirmDelete(svc: VetService) {
-    Alert.alert(t('services.deleteTitle'), t('services.deleteBody', { name: svc.name }), [
+    Alert.alert(t('services.deleteTitle'), t('services.deleteBody', { name: localizeServiceText(svc.name) }), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('services.delete'),
@@ -144,10 +144,14 @@ export default function Services() {
               <Card>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>{svc.name}</Text>
+                    {/* Stock rows translate for display; opening the edit form
+                        shows (and saves) the stored text itself. */}
+                    <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>
+                      {localizeServiceText(svc.name)}
+                    </Text>
                     {svc.description ? (
                       <Text style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.muted, marginTop: 2 }}>
-                        {svc.description}
+                        {localizeServiceText(svc.description)}
                       </Text>
                     ) : null}
                   </View>

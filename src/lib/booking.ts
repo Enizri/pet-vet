@@ -34,8 +34,6 @@ export function bookingPetFor(pending: PendingPet | null, pets: { id: string; na
   return pets.length === 1 ? { id: pets[0].id, name: pets[0].name } : null;
 }
 
-export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 export type TimeSlot = { label: string; h: number; m: number };
 
 // The bookable slots a vet offers on a calendar day, generated from their

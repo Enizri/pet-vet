@@ -3,11 +3,13 @@ import { IconChip } from '@/components/ui/IconChip';
 import { Reveal } from '@/components/ui/Reveal';
 import { formatILS } from '@/lib/format';
 import { ServiceIconMap } from '@/lib/icons';
+import { localizeServiceText } from '@/lib/services';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { VetService } from '@/lib/types';
 
 // The chosen vet's own menu (vet_services rows) for one visit type. name and
-// description are the vet's words — user data, shown as-is in any language.
+// description are the vet's words — shown as typed, except the seeded stock
+// rows, which localizeServiceText translates into the app language.
 export function ServicePicker({
   services,
   selectedId,
@@ -41,7 +43,9 @@ export function ServicePicker({
                 <Icon size={20} color={selected ? colors.cream : colors.gold} strokeWidth={1.6} />
               </IconChip>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>{svc.name}</Text>
+                <Text style={{ fontFamily: fonts.sansBold, fontSize: 13.5, color: colors.ink }}>
+                  {localizeServiceText(svc.name)}
+                </Text>
                 {svc.description ? (
                   <Text
                     style={{
@@ -51,7 +55,7 @@ export function ServicePicker({
                       marginTop: 2,
                     }}
                   >
-                    {svc.description}
+                    {localizeServiceText(svc.description)}
                   </Text>
                 ) : null}
               </View>

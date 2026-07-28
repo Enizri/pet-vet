@@ -7,7 +7,7 @@ import { SkeletonBlocks } from '@/components/ui/Skeleton';
 import { listVetServices } from '@/lib/api';
 import { formatILS } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { asVisitType } from '@/lib/services';
+import { asVisitType, localizeServiceText } from '@/lib/services';
 import { colors, fonts } from '@/lib/theme';
 import type { VetService } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -28,7 +28,15 @@ export default function BookService() {
     const svc = services.find((s) => s.id === id)!;
     router.push({
       pathname: '/book/date',
-      params: { ...params, visitType, serviceId: id, serviceName: svc.name, servicePrice: formatILS(svc.price) },
+      params: {
+        ...params,
+        visitType,
+        serviceId: id,
+        // Localized: the snapshot the booking persists is the text the client
+        // actually saw (Hebrew mode books "ביקור חולה", not "Sick Visit").
+        serviceName: localizeServiceText(svc.name),
+        servicePrice: formatILS(svc.price),
+      },
     });
   };
 

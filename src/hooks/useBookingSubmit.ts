@@ -2,8 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { createAppointment } from '@/lib/api';
-import { DOW, slotDate, type TimeSlot } from '@/lib/booking';
+import { slotDate, type TimeSlot } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
+import { weekdayShort } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import type { Pet, VisitType } from '@/lib/types';
 
@@ -82,7 +83,7 @@ export function useBookingSubmit({
         t('booking.requestedTitle'),
         t('booking.requestedBody', {
           service: service.name,
-          when: `${DOW[dt.getDay()]} ${dt.getDate()}`,
+          when: `${weekdayShort(dt)} ${dt.getDate()}`,
           time: slot.label,
         }),
       );

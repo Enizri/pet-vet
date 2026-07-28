@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { DOW } from '@/lib/booking';
+import { weekdayShort } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export function DayPicker({
@@ -42,7 +42,7 @@ export function DayPicker({
                 color: selected ? 'rgba(249,243,241,0.75)' : colors.muted,
               }}
             >
-              {DOW[d.getDay()]}
+              {weekdayShort(d)}
             </Text>
             <Text
               style={{
