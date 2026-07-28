@@ -191,6 +191,20 @@ export const he: Record<TKey, string> = {
   'vet.viewClients': 'לקוחות',
   'vet.viewClientsSub': 'כל מי שקובע אצלכם תור',
 
+  // Vet — all operations ((vet)/operations.tsx + the dashboard shortcut row)
+  'vet.allOps': 'כל הפעולות',
+  'vet.opsVisits': 'ביקורים',
+  'vet.opsClients': 'לקוחות',
+  'vet.opsClinic': 'המרפאה',
+  'vet.opsAccount': 'חשבון',
+  'vet.opTodayVisits': 'הביקורים היום',
+  'vet.opSchedule': 'היומן המלא',
+  'vet.opNewVisit': 'ביקור חדש ללקוח',
+  'vet.opMessageClient': 'הודעה ללקוח',
+  'vet.opRecords': 'תיקים רפואיים',
+  'vet.soonBadge': 'בקרוב',
+  'vet.soonBody': 'הפעולה הזו עדיין לא מוכנה. היא תגיע לאפליקציית המרפאה בקרוב.',
+
   // Vet — services editor (app/services.tsx)
   'services.title': 'שירותים ומחירים',
   'services.subtitle': 'מה לקוחות יכולים להזמין אצלכם',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -10,7 +10,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CLIENT_TABS_ORDERED, type Tab } from '@/components/ui/TabBar';
 import { useTabBarCollapsed } from '@/components/ui/TabBarVisibility';
-import { colors, fonts } from '@/lib/theme';
+import { Minus } from '@/lib/icons';
+import { colors, fonts, radius } from '@/lib/theme';
 
 // Flat bottom bar: one icon + caption per tab on an opaque surface, focused tab
 // in the accent and the rest muted. Scrolling down slides the whole bar off the bottom
@@ -23,6 +24,7 @@ import { colors, fonts } from '@/lib/theme';
 // Both roles render this bar; the caller passes its own already-ordered list.
 
 const ICON = 24;
+const DISC = 34; // filled action tab — pulled back into the ICON slot below
 const PAD_TOP = 10;
 const CAPTION = 14; // caption line box, keeps the row a fixed height
 const HAIRLINE = 1; // borderTopWidth — counted so the slide clears it fully
@@ -33,7 +35,10 @@ export function useTabBarSpace() {
 }
 
 function TabButton({ tab, focused, onPress }: { tab: Tab; focused: boolean; onPress: () => void }) {
-  const Icon = tab.Icon;
+  // A filled tab reads as an action, not a place: while you're on it the plus
+  // becomes a minus, so the same button closes what it opened.
+  const filled = tab.emphasis === 'filled';
+  const Icon = filled && focused ? Minus : tab.Icon;
   // Rausch on the tab you're on, gray on the rest — Airbnb's one brand accent.
   const color = focused ? colors.accent : colors.muted;
   return (
@@ -42,9 +47,29 @@ function TabButton({ tab, focused, onPress }: { tab: Tab; focused: boolean; onPr
       accessibilityState={{ selected: focused }}
       accessibilityLabel={tab.label}
       onPress={onPress}
+      // The filled disc overhangs its 24pt icon slot by 5pt top and bottom.
+      hitSlop={filled ? 6 : undefined}
       style={{ flex: 1, alignItems: 'center', gap: 4 }}
     >
-      <Icon size={ICON} color={color} strokeWidth={focused ? 2.2 : 1.7} />
+      {filled ? (
+        // Negative margin keeps the taller disc inside the row's icon slot, so
+        // useTabBarSpace() — and every screen's bottom padding — is unaffected.
+        <View
+          style={{
+            width: DISC,
+            height: DISC,
+            borderRadius: radius.pill,
+            marginVertical: -(DISC - ICON) / 2,
+            backgroundColor: focused ? colors.accent : colors.cta,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon size={20} color={colors.cream} strokeWidth={2.2} />
+        </View>
+      ) : (
+        <Icon size={ICON} color={color} strokeWidth={focused ? 2.2 : 1.7} />
+      )}
       <Text
         numberOfLines={1}
         // 'Appointments' is ~64pt at 10px and the client column is width/5

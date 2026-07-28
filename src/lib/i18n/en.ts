@@ -208,6 +208,20 @@ export const en = {
   'vet.viewClients': 'Clients',
   'vet.viewClientsSub': 'Everyone who books with you',
 
+  // Vet — all operations ((vet)/operations.tsx + the dashboard shortcut row)
+  'vet.allOps': 'All operations',
+  'vet.opsVisits': 'Visits',
+  'vet.opsClients': 'Clients',
+  'vet.opsClinic': 'Clinic',
+  'vet.opsAccount': 'Account',
+  'vet.opTodayVisits': "Today's visits",
+  'vet.opSchedule': 'Full schedule',
+  'vet.opNewVisit': 'New visit for a client',
+  'vet.opMessageClient': 'Message a client',
+  'vet.opRecords': 'Medical records',
+  'vet.soonBadge': 'soon',
+  'vet.soonBody': "This one isn't ready yet. It's coming to the clinic app soon.",
+
   // Vet — services editor (app/services.tsx)
   'services.title': 'Services & Prices',
   'services.subtitle': 'What clients can book with you',
