@@ -96,6 +96,10 @@ function RootNavigator() {
       {/* Manager-only, reached from the vet account screen. A root route, not a
           fourth (vet) tab — see team.tsx. */}
       <JsStack.Screen name="team" />
+      {/* The vet's own menu + hours editors, reached from the vet home tab.
+          Root routes for the same reason as team. */}
+      <JsStack.Screen name="services" />
+      <JsStack.Screen name="hours" />
       {/* Every route into the profile — Home's hero and circles, the Pets tab,
           deep links — opens with the centre-bloom above. */}
       <JsStack.Screen name="pet/[id]/index" options={EXPAND} />
