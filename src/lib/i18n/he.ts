@@ -132,6 +132,7 @@ export const he: Record<TKey, string> = {
   'appts.forPet': 'עבור {name}',
   'appts.whoFor': 'עבור מי התור?',
   'appts.whoForDesc': 'בוחרים חיה וממשיכים משם.',
+  'appts.changePet': 'בחירת חיה אחרת',
   'appts.selectService': 'בחירת שירות',
   'appts.chooseVet': 'בחירת וטרינר/ית',
   'appts.selectDateTime': 'בחירת תאריך ושעה',

@@ -97,10 +97,16 @@ jest.mock('@/components/ui/CatEmptyState', () => {
 });
 
 describe('Appointments / empty state', () => {
-  it('shows the cat when nothing is booked', async () => {
+  // Two pets in the fixture, so the tab asks who the visit is for first — and
+  // holds the cat back until it has been told.
+  it('shows the cat when nothing is booked, once a pet is picked', async () => {
     mockAppts.length = 0;
     const screen = render(<Appointments />);
-    await waitFor(() => expect(screen.getByTestId('cat-empty-state')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Who's this visit for?")).toBeTruthy());
+    expect(screen.queryByTestId('cat-empty-state')).toBeNull();
+
+    fireEvent.press(screen.getByText('Rex'));
+    expect(screen.getByTestId('cat-empty-state')).toBeTruthy();
     expect(screen.getByText('Nothing booked yet.')).toBeTruthy();
   });
 
