@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/Enizri/pet-vet/compare/v0.11.0...v0.12.0) (2026-07-28)
+
+
+### Features
+
+* **client:** hold the cat until the visit's pet is picked ([c071c56](https://github.com/Enizri/pet-vet/commit/c071c5663c0815452e977ff0342ab71d41362776))
+* **client:** hold the cat until the visit's pet is picked ([8ee6d44](https://github.com/Enizri/pet-vet/commit/8ee6d4426a1a28ff0b9bc0dcff500f036143f6cd))
+
 ## [0.11.0](https://github.com/Enizri/pet-vet/compare/v0.10.0...v0.11.0) (2026-07-28)
 
 
