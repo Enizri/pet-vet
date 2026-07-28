@@ -1,5 +1,5 @@
 import { type ComponentType } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { IconChip } from '@/components/ui/IconChip';
@@ -46,12 +46,23 @@ export function ProfileTiles({
   );
 }
 
-function Tile({ Icon, label, onPress }: { Icon: ComponentType<IconProps>; label: string; onPress: () => void }) {
+// Also the building block of the vet account tab's sectioned tile grid.
+export function Tile({
+  Icon,
+  label,
+  onPress,
+  style,
+}: {
+  Icon: ComponentType<IconProps>;
+  label: string;
+  onPress: () => void;
+  style?: ViewStyle;
+}) {
   const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.65 : 1 })}
+      style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.65 : 1 }, style]}
       accessibilityRole="button"
       accessibilityLabel={label}
     >

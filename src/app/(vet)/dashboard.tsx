@@ -1,9 +1,6 @@
-import { router } from 'expo-router';
 import { Alert, RefreshControl, Text, View } from 'react-native';
 import { ApptRow } from '@/components/appointments/ApptRow';
-import { SettingRow } from '@/components/more/SettingRow';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { GlassCard } from '@/components/ui/GlassCard';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -13,18 +10,17 @@ import { useAuth } from '@/lib/auth';
 import { isApptDone } from '@/lib/booking';
 import { errorMessage } from '@/lib/errors';
 import { formatApptDateTime, greeting } from '@/lib/format';
-import { Clock, Stethoscope, User, Users } from '@/lib/icons';
 import { t } from '@/lib/i18n';
 import { fonts, useTheme } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
-// The vet's landing tab: today's visits at a glance, then the levers they own
-// — services & prices, working hours, team (manager), clients. The full
+// The vet's landing tab: today's visits at a glance, nothing else. Management
+// links (services, hours, team, clients) live on the account tab. The full
 // schedule keeps its own tab; this is the "what now" surface.
 export default function VetHome() {
   const { colors } = useTheme();
-  const { user, role } = useAuth();
+  const { user } = useAuth();
   const { data, loading, refreshing, error, reload, refresh } = useLoad<VetClient[]>(() => listVetClients(user!.id));
 
   if (loading && !data)
@@ -32,7 +28,7 @@ export default function VetHome() {
       <Screen stagger={false} scrollEnabled={false}>
         <ScreenHeader title={greeting()} />
         <View style={{ gap: 12 }}>
-          <SkeletonBlocks shapes={[74, 74, 56, 56, 56]} />
+          <SkeletonBlocks shapes={[74, 74, 74]} />
         </View>
       </Screen>
     );
@@ -97,42 +93,6 @@ export default function VetHome() {
           ))}
         </View>
       )}
-
-      <View style={{ marginTop: 22 }}>
-        <SectionTitle title={t('vet.quickActions')} />
-      </View>
-      <GlassCard style={{ paddingVertical: 4, marginTop: 12 }}>
-        <SettingRow
-          icon={<Stethoscope size={18} color={colors.gold} strokeWidth={1.7} />}
-          label={t('vet.manageServices')}
-          sub={t('vet.manageServicesSub')}
-          chevron
-          onPress={() => router.push('/services')}
-        />
-        <SettingRow
-          icon={<Clock size={18} color={colors.gold} strokeWidth={1.7} />}
-          label={t('vet.workingHours')}
-          sub={t('vet.workingHoursSub')}
-          chevron
-          onPress={() => router.push('/hours')}
-        />
-        {role === 'manager' && (
-          <SettingRow
-            icon={<Users size={18} color={colors.gold} strokeWidth={1.7} />}
-            label={t('team.title')}
-            sub={t('team.rowSub')}
-            chevron
-            onPress={() => router.push('/team')}
-          />
-        )}
-        <SettingRow
-          icon={<User size={18} color={colors.gold} strokeWidth={1.7} />}
-          label={t('vet.viewClients')}
-          sub={t('vet.viewClientsSub')}
-          chevron
-          onPress={() => router.navigate('/(vet)/clients')}
-        />
-      </GlassCard>
     </Screen>
   );
 }

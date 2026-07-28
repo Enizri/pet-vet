@@ -166,13 +166,13 @@ describe('role-based routing after sign-in', () => {
     await waitFor(() => expect(result.getPathname()).toBe('/account'));
   }, 15000);
 
-  // The dashboard's quick actions are the only way into the menu/hours editors.
-  it('reaches the services editor from the dashboard', async () => {
+  // The account tab's management links are the only way into the menu/hours editors.
+  it('reaches the services editor from the account tab', async () => {
     mockDb.session = { user: { id: 'vet-1' } };
     mockDb.role = 'vet';
 
-    const result = renderRouter('src/app', { initialUrl: '/' });
-    await waitFor(() => expect(result.getPathname()).toBe('/dashboard'));
+    const result = renderRouter('src/app', { initialUrl: '/account' });
+    await waitFor(() => expect(result.getPathname()).toBe('/account'));
     await waitFor(() => expect(result.getByText('Services & prices')).toBeTruthy());
 
     fireEvent.press(result.getByText('Services & prices'));
