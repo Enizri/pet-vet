@@ -3,6 +3,13 @@
 // so components using them render under jest-expo.
 require('react-native-reanimated').setUpTests();
 
+// The home hero's 3D side imports this. The native module isn't there under jest.
+jest.mock('react-native-webview', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return { WebView: (props) => React.createElement(View, props) };
+});
+
 // expo-video has no jest mock; its native view class is undefined under jest-expo
 // and crashes at import time.
 jest.mock('expo-video', () => ({

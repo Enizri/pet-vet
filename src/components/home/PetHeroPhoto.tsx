@@ -1,8 +1,11 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HeroChip } from '@/components/home/HeroChip';
 import { petPlaceholderImage } from '@/lib/assets';
+import { t } from '@/lib/i18n';
 import { Paw } from '@/lib/icons';
 import { prefetchPetProfile } from '@/lib/petProfileData';
 import { colors } from '@/lib/theme';
@@ -31,7 +34,58 @@ function hexRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: () => void }) {
+// Shared by the photo and the 3D hero so the sweep and the wash stay one shape.
+export function HeroFrame({ children, overlay }: { children: ReactNode; overlay?: ReactNode }) {
+  const [wr, wg, wb] = hexRgb(colors.bg);
+  const washTone = (a: number) => `rgba(${wr},${wg},${wb},${a})`;
+  return (
+    <View
+      style={{
+        // bleed across Screen's 20px horizontal padding; sits flush under the status bar
+        marginHorizontal: -20,
+        height: HERO_H,
+      }}
+    >
+      <View
+        style={{
+          // Extends 2px above the shell so the clip's square top edge lands
+          // under the status bar rather than as a line below the Dynamic Island.
+          position: 'absolute',
+          top: -2,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          borderBottomLeftRadius: SWEEP,
+          borderBottomRightRadius: SWEEP,
+          overflow: 'hidden',
+          backgroundColor: colors.cardAlt,
+        }}
+      >
+        {children}
+        {/* Dissolves into the wash before the sweep cuts it — inside the clip,
+            so the fade follows the rounded corners instead of squaring them
+            off. Fully opaque at the bottom edge, hiding the hard cut. */}
+        <LinearGradient
+          colors={[washTone(0), washTone(0.14), washTone(0.42), washTone(0.74), washTone(0.93), washTone(1)]}
+          locations={[0, 0.3, 0.53, 0.72, 0.87, 1]}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }}
+          pointerEvents="none"
+        />
+      </View>
+      {overlay}
+    </View>
+  );
+}
+
+export function PetHeroPhoto({
+  pet,
+  onViewProfile,
+  onShow3D,
+}: {
+  pet: Pet;
+  onViewProfile: () => void;
+  onShow3D?: () => void;
+}) {
   // Gallery slideshow: photo_urls in order, legacy single photo_url as fallback.
   const photos = pet.photo_urls?.length ? pet.photo_urls : pet.photo_url ? [pet.photo_url] : [];
   const [index, setIndex] = useState(0);
@@ -54,37 +108,13 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
     if (uri) Image.prefetch(uri);
   }
 
-  // The photo dissolves into the page behind it. ScreenBackground paints one
-  // flat tone now (gradients.wash), so that tone is simply colors.bg — no need
-  // to sample where the hero's bottom edge lands.
-  const [wr, wg, wb] = hexRgb(colors.bg);
-  const washTone = (a: number) => `rgba(${wr},${wg},${wb},${a})`;
+  const insets = useSafeAreaInsets();
 
   return (
-    <Pressable
-      onPressIn={warm}
-      onPress={onViewProfile}
-      style={{
-        // bleed across Screen's 20px horizontal padding; sits flush under the status bar
-        marginHorizontal: -20,
-        height: HERO_H,
-      }}
+    <HeroFrame
+      overlay={onShow3D ? <HeroChip label={t('home.show3d')} onPress={onShow3D} top={insets.top + 10} /> : undefined}
     >
-      <View
-        style={{
-          // Extends 2px above the shell so the clip's square top edge lands
-          // under the status bar rather than as a line below the Dynamic Island.
-          position: 'absolute',
-          top: -2,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          borderBottomLeftRadius: SWEEP,
-          borderBottomRightRadius: SWEEP,
-          overflow: 'hidden',
-          backgroundColor: colors.cardAlt,
-        }}
-      >
+      <Pressable onPressIn={warm} onPress={onViewProfile} style={StyleSheet.absoluteFill}>
         {source ? (
           // cover fills the whole block edge-to-edge (crops to fit, no blur bars).
           // scale 1.1 oversizes it so the downward shift stays covered — no top gap.
@@ -99,16 +129,7 @@ export function PetHeroPhoto({ pet, onViewProfile }: { pet: Pet; onViewProfile: 
             <Paw size={64} color={colors.sand} />
           </View>
         )}
-        {/* Photo dissolves into the wash before the sweep cuts it — inside the
-            clip, so the fade follows the rounded corners instead of squaring
-            them off. Fully opaque at the bottom edge, hiding the hard cut. */}
-        <LinearGradient
-          colors={[washTone(0), washTone(0.14), washTone(0.42), washTone(0.74), washTone(0.93), washTone(1)]}
-          locations={[0, 0.3, 0.53, 0.72, 0.87, 1]}
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }}
-          pointerEvents="none"
-        />
-      </View>
-    </Pressable>
+      </Pressable>
+    </HeroFrame>
   );
 }
