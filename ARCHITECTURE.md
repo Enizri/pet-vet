@@ -142,10 +142,13 @@ These are intentional MVP simplifications, marked `ponytail:` in code where they
 - **Push reminders are out** — the one feature needing server code (Expo
   Notifications + a scheduled Supabase Edge Function). See `VISION.md` §6.
 
-## 9. 3D Demo dog
+## 9. 3D dog on the home hero
 
-- 3D dog with 4 different colors
-- Demo animation Idle/Walk/Sit
+A dog's home hero can swap between the pet's photo and a 3D view, and back.
+The viewer is Google `<model-viewer>` in a WebView (an iframe on web). The
+model is a CC0 Siberian Husky, a still pose with no skeleton
+(`src/lib/petModels.ts`). The line under the hero says whether a vaccine date
+is missing or up to date. Cats stay on the photo.
 
 ## 10. Key decisions, recapped
 

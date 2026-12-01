@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
-import { Alert, RefreshControl } from 'react-native';
+import { useState } from 'react';
+import { Alert, RefreshControl, Text } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { SkeletonScreen } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { HomeGreeting } from '@/components/home/HomeGreeting';
+import { PetHero3D } from '@/components/home/PetHero3D';
 import { HERO_H, PetHeroPhoto } from '@/components/home/PetHeroPhoto';
 import { QuickActions } from '@/components/home/QuickActions';
 import { UpcomingApptCard } from '@/components/home/UpcomingApptCard';
@@ -12,10 +14,16 @@ import { EmptyPetState } from '@/components/pets/EmptyPetState';
 import { useHomeData } from '@/hooks/useHomeData';
 import { setPendingPet } from '@/lib/booking';
 import { t } from '@/lib/i18n';
-import { colors } from '@/lib/theme';
+import { dogMood, petModelAvailable } from '@/lib/petModels';
+import { colors, fonts } from '@/lib/theme';
 
 export default function Home() {
   const router = useRouter();
+  // Photo by default. A chip on a dog's hero swaps in the 3D model; not persisted.
+  const [show3D, setShow3D] = useState(false);
+  // While a finger is on the model, freeze the page so the drag orbits instead
+  // of scrolling.
+  const [scrollLock, setScrollLock] = useState(false);
 
   const { data, loading, refreshing, error, reload, refresh } = useHomeData();
 
@@ -37,17 +45,33 @@ export default function Home() {
   const nextAppt = data?.nextAppt ?? null;
   // First name only — the greeting line has one line to work with.
   const name = data?.profile?.full_name?.trim().split(/\s+/)[0] || t('home.greetingFallbackName');
+  const can3D = !!pet && petModelAvailable(pet.species);
+  const mood = dogMood(data?.events ?? []);
+
+  function close3D() {
+    setShow3D(false);
+    setScrollLock(false);
+  }
 
   return (
     <Screen
       edges={pet ? [] : ['top']}
       contentStyle={pet ? { paddingTop: 0 } : undefined}
+      scrollEnabled={!scrollLock}
       scrollY={pet ? scrollY : undefined}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
     >
       {pet ? (
         <Animated.View style={heroFx}>
-          <PetHeroPhoto pet={pet} onViewProfile={() => router.push(`/pet/${pet.id}`)} />
+          {can3D && show3D ? (
+            <PetHero3D mood={mood} onShowPhoto={close3D} onTouchLock={setScrollLock} />
+          ) : (
+            <PetHeroPhoto
+              pet={pet}
+              onViewProfile={() => router.push(`/pet/${pet.id}`)}
+              onShow3D={can3D ? () => setShow3D(true) : undefined}
+            />
+          )}
         </Animated.View>
       ) : (
         <EmptyPetState
@@ -57,6 +81,20 @@ export default function Home() {
           style={{ marginTop: 18 }}
         />
       )}
+
+      {can3D ? (
+        <Text
+          style={{
+            fontFamily: fonts.sansMed,
+            fontSize: 13,
+            color: mood === 'sad' ? colors.danger : colors.muted,
+            textAlign: 'center',
+            marginTop: 14,
+          }}
+        >
+          {t(mood === 'sad' ? 'home.moodSad' : 'home.moodHappy')}
+        </Text>
+      ) : null}
 
       <HomeGreeting
         name={name}

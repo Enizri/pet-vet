@@ -114,7 +114,7 @@ export default function VetAccount() {
         <LogOut size={13} color={colors.muted2} strokeWidth={1.7} />
         <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: colors.muted2 }}>{t('settings.version')}</Text>
       </View>
-      {/* CC-BY attribution for 3D pet models — see CREDITS.md */}
+      {/* Credit line for the home-hero husky (CC0). */}
       <Text style={{ fontFamily: fonts.sans, fontSize: 10, color: colors.muted2, textAlign: 'center', marginTop: 6 }}>
         {t('settings.attribution')}
       </Text>
